@@ -32,6 +32,9 @@
   #rtabs button:hover{background:rgba(255,255,255,.12);}
   #rtabs button.on{background:var(--rib); color:var(--text); font-weight:600;}
   #rtabs .sp{flex:1;}
+  #rtabs #lang-btn{background:rgba(255,255,255,.14); color:#fff; border-radius:7px; margin:0 2px 5px; padding:4px 12px; font-size:13px;}
+  #rtabs #lang-btn:hover{background:rgba(255,255,255,.26);}
+  #lang-btn .lb-short{display:none;}
   .rpanel{display:none; align-items:stretch; padding:6px 6px 4px; overflow-x:auto; min-height:76px;}
   .rpanel.on{display:flex;}
   .grp{display:flex; flex-direction:column; align-items:center; padding:0 7px; border-right:1px solid var(--line); flex:none;}
@@ -171,6 +174,9 @@
     #panel{position:absolute; right:0; top:0; bottom:0; width:86vw; max-width:330px; z-index:30; box-shadow:-8px 0 24px rgba(0,0,0,.18);}
     .rb{min-width:44px;}
     #rtabs .brand{display:none;}
+    #rtabs #lang-btn{position:sticky; right:0; flex-shrink:0; padding:4px 9px; background:var(--brand); border:1px solid rgba(255,255,255,.35); box-shadow:-6px 0 8px rgba(0,0,0,.18);}
+    #lang-btn .lb-full{display:none;}
+    #lang-btn .lb-short{display:inline;}
     #st-msg, #st-count{display:none;}
   }
 </style>
@@ -179,13 +185,14 @@
 
 <div id="ribbon">
   <div id="rtabs">
-    <span class="brand">🧠 ผังความคิดโปร</span>
-    <button data-tab="home" class="on">หน้าแรก</button>
-    <button data-tab="insert">แทรก</button>
-    <button data-tab="format">รูปแบบ</button>
-    <button data-tab="view">มุมมอง</button>
-    <button data-tab="file">ไฟล์</button>
+    <span class="brand" data-i>🧠 ผังความคิดโปร</span>
+    <button data-tab="home" class="on" data-i>หน้าแรก</button>
+    <button data-tab="insert" data-i>แทรก</button>
+    <button data-tab="format" data-i>รูปแบบ</button>
+    <button data-tab="view" data-i>มุมมอง</button>
+    <button data-tab="file" data-i>ไฟล์</button>
     <span class="sp"></span>
+    <button id="lang-btn" title="สลับภาษา / Switch language">🌐 English</button>
   </div>
   <div class="rpanel on" id="rp-home"></div>
   <div class="rpanel" id="rp-insert"></div>
@@ -203,36 +210,36 @@
     <div id="outline"></div>
   </div>
   <div id="panel">
-    <div class="ph"><span>🧰 คุณสมบัติหัวข้อ</span><button id="p-close" title="ซ่อนแผง">✕</button></div>
-    <div id="p-empty" class="empty">คลิกเลือกหัวข้อก่อน</div>
+    <div class="ph"><span data-i>🧰 คุณสมบัติหัวข้อ</span><button id="p-close" title="ซ่อนแผง" data-it>✕</button></div>
+    <div id="p-empty" class="empty" data-i>คลิกเลือกหัวข้อก่อน</div>
     <div id="p-body">
-      <div class="sec"><h4>ข้อความ</h4>
+      <div class="sec"><h4 data-i>ข้อความ</h4>
         <textarea id="p-text" rows="2"></textarea>
         <div class="row" style="margin-top:6px">
-          <button class="sb" id="p-bold" title="ตัวหนา (Ctrl+B)"><b>B</b></button>
-          <button class="sb" data-size="12" title="เล็ก">ก-</button>
-          <button class="sb" data-size="" title="ปกติ">ก</button>
-          <button class="sb" data-size="18" title="ใหญ่">ก+</button>
-          <button class="sb" data-size="24" title="ใหญ่มาก">ก++</button>
+          <button class="sb" id="p-bold" title="ตัวหนา (Ctrl+B)" data-it><b>B</b></button>
+          <button class="sb" data-size="12" title="เล็ก" data-it data-i>ก-</button>
+          <button class="sb" data-size="" title="ปกติ" data-it data-i>ก</button>
+          <button class="sb" data-size="18" title="ใหญ่" data-it data-i>ก+</button>
+          <button class="sb" data-size="24" title="ใหญ่มาก" data-it data-i>ก++</button>
         </div>
       </div>
-      <div class="sec"><h4>รูปร่าง</h4><div class="row" id="p-shapes"></div></div>
-      <div class="sec"><h4>สีพื้น</h4><div class="row" id="p-fills"></div></div>
-      <div class="sec"><h4>สีตัวอักษร</h4><div class="row" id="p-colors"></div></div>
-      <div class="sec"><h4>ความสำคัญ</h4><div class="row" id="p-pri"></div></div>
-      <div class="sec"><h4>ความคืบหน้า</h4><div class="row" id="p-prog"></div></div>
-      <div class="sec"><h4>ไอคอน</h4><div class="mini-grid" id="p-icons"></div></div>
-      <div class="sec"><h4>📝 โน้ต</h4><textarea id="p-note" rows="5" placeholder="รายละเอียดเพิ่มเติมของหัวข้อนี้..."></textarea></div>
-      <div class="sec"><h4>🔗 ลิงก์</h4><div class="linkrow"><input type="text" id="p-link" placeholder="https://..."><button class="sb" id="p-open" title="เปิดลิงก์">↗</button></div></div>
-      <div class="sec"><h4>📅 กำหนดส่ง</h4><input type="date" id="p-due"></div>
-      <div class="sec" style="margin-top:14px"><button class="btn" id="p-reset">↺ ล้างรูปแบบหัวข้อนี้</button></div>
+      <div class="sec"><h4 data-i>รูปร่าง</h4><div class="row" id="p-shapes"></div></div>
+      <div class="sec"><h4 data-i>สีพื้น</h4><div class="row" id="p-fills"></div></div>
+      <div class="sec"><h4 data-i>สีตัวอักษร</h4><div class="row" id="p-colors"></div></div>
+      <div class="sec"><h4 data-i>ความสำคัญ</h4><div class="row" id="p-pri"></div></div>
+      <div class="sec"><h4 data-i>ความคืบหน้า</h4><div class="row" id="p-prog"></div></div>
+      <div class="sec"><h4 data-i>ไอคอน</h4><div class="mini-grid" id="p-icons"></div></div>
+      <div class="sec"><h4 data-i>📝 โน้ต</h4><textarea id="p-note" rows="5" placeholder="รายละเอียดเพิ่มเติมของหัวข้อนี้..." data-ip></textarea></div>
+      <div class="sec"><h4 data-i>🔗 ลิงก์</h4><div class="linkrow"><input type="text" id="p-link" placeholder="https://..."><button class="sb" id="p-open" title="เปิดลิงก์" data-it>↗</button></div></div>
+      <div class="sec"><h4 data-i>📅 กำหนดส่ง</h4><input type="date" id="p-due"></div>
+      <div class="sec" style="margin-top:14px"><button class="btn" id="p-reset" data-i>↺ ล้างรูปแบบหัวข้อนี้</button></div>
     </div>
   </div>
 </div>
 
 <div id="tabsbar">
   <div id="tabs"></div>
-  <button id="tab-add" title="แผนผังใหม่">＋</button>
+  <button id="tab-add" title="แผนผังใหม่" data-it>＋</button>
   <div id="status"><span id="st-msg"></span><span id="st-count"></span><span id="st-zoom"></span></div>
 </div>
 
@@ -275,6 +282,111 @@ const THEMES = {
 };
 const LAYOUTS = [["map","🗺️","แผนผัง"],["right","➡️","ขยายขวา"],["org","🏢","ผังองค์กร"]];
 const HG0 = 56, HG = 32, VG1 = 16, VG = 8, OG = 18, OV = 46;
+
+// ================= Language (ไทย / English) =================
+const LANG_KEY = "mmpro_lang";
+let lang = (() => { try{ return localStorage.getItem(LANG_KEY) === "en" ? "en" : "th"; }catch(e){ return "th"; } })();
+// key = ข้อความภาษาไทยในโค้ด → ค่า = ภาษาอังกฤษ ({n} {t} = ตัวแปร)
+const EN = {
+  "🧠 ผังความคิดโปร":"🧠 Mind Map Pro", "ผังความคิดโปร":"Mind Map Pro", "ผังความคิด":"Mind Map", "แผนผัง":"Map",
+  "หน้าแรก":"Home", "แทรก":"Insert", "รูปแบบ":"Format", "มุมมอง":"View", "ไฟล์":"File",
+  "🧰 คุณสมบัติหัวข้อ":"🧰 Topic Properties", "ซ่อนแผง":"Hide panel", "คลิกเลือกหัวข้อก่อน":"Select a topic first",
+  "ข้อความ":"Text", "ตัวหนา (Ctrl+B)":"Bold (Ctrl+B)", "เล็ก":"Small", "ปกติ":"Normal", "ใหญ่":"Large", "ใหญ่มาก":"Extra large",
+  "ก-":"A-", "ก":"A", "ก+":"A+", "ก++":"A++",
+  "รูปร่าง":"Shape", "สีพื้น":"Fill color", "สีตัวอักษร":"Text color", "ความสำคัญ":"Priority", "ความคืบหน้า":"Progress",
+  "ไอคอน":"Icons", "📝 โน้ต":"📝 Notes", "รายละเอียดเพิ่มเติมของหัวข้อนี้...":"More details about this topic...",
+  "🔗 ลิงก์":"🔗 Link", "เปิดลิงก์":"Open link", "📅 กำหนดส่ง":"📅 Due date", "↺ ล้างรูปแบบหัวข้อนี้":"↺ Reset this topic's format",
+  "แผนผังใหม่":"New map", "ตามธีม":"Theme default",
+  "▢ มน":"▢ Rounded", "□ เหลี่ยม":"□ Square", "⬭ แคปซูล":"⬭ Pill", "＿ ขีดเส้น":"＿ Underline", "ไม่มีกรอบ":"No border",
+  "คลาสสิก":"Classic", "สีสัน":"Colorful", "สดใส":"Fresh", "มืด":"Dark", "ขาวดำ (พิมพ์)":"B&W (print)",
+  "ขยายขวา":"Right", "ผังองค์กร":"Org chart",
+  "หัวข้อหลัก":"Main Topic", "หัวข้อย่อย":"Subtopic", "หัวข้อ":"Topic", "(ไม่มีชื่อ)":"(untitled)",
+  "⚠️ บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็ม?) — กรุณาบันทึกเป็นไฟล์":"⚠️ Could not save in this browser (storage full?) — please save to a file",
+  "ความสำคัญ {n}":"Priority {n}", "คืบหน้า {n}%":"Progress {n}%", "ขยายกิ่ง (Space)":"Expand branch (Space)", "ยุบกิ่ง (Space)":"Collapse branch (Space)",
+  "ความสัมพันธ์ — คลิกเลือก แล้วกด Delete เพื่อลบ":"Relationship — click to select, then press Delete to remove",
+  "ลบเส้นความสัมพันธ์แล้ว — Ctrl+Z เพื่อย้อนกลับ":"Relationship deleted — Ctrl+Z to undo",
+  "ลบหัวข้อกลางไม่ได้ — ใช้ ＋ เพื่อเริ่มแผนผังใหม่":"The central topic can't be deleted — use ＋ to start a new map",
+  "ลบ {n} หัวข้อ — กด Ctrl+Z เพื่อย้อนกลับ":"Deleted {n} topic(s) — press Ctrl+Z to undo",
+  "เลือกหัวข้อต้นทางก่อน":"Select the source topic first",
+  "↝ คลิกหัวข้อปลายทางเพื่อเชื่อมความสัมพันธ์ (Esc = ยกเลิก)":"↝ Click the target topic to connect (Esc = cancel)",
+  "เชื่อมความสัมพันธ์แล้ว":"Relationship added",
+  "✏️ กำลังแก้ข้อความ — Enter = ตกลง · Shift+Enter = ขึ้นบรรทัดใหม่ · Esc = ยกเลิก":"✏️ Editing — Enter = OK · Shift+Enter = new line · Esc = cancel",
+  "ลากไปวางบนหัวข้อปลายทาง (ปล่อยที่ว่าง = ยกเลิก)":"Drop onto a target topic (release on empty space = cancel)",
+  "ปล่อยเพื่อย้ายทั้งกิ่งไปเป็นหัวข้อย่อยของ “{t}”":"Release to move the whole branch under “{t}”",
+  "ปล่อยเพื่อแทรกไว้ก่อน “{t}”":"Release to insert before “{t}”", "ปล่อยเพื่อแทรกไว้หลัง “{t}”":"Release to insert after “{t}”",
+  // ribbon
+  "ใหม่":"New", "แผนผังใหม่ (เลือกแม่แบบ)":"New map (choose a template)", "เปิด":"Open",
+  "เปิดไฟล์ .json / .mmap / .xmind / .mm / .opml":"Open a .json / .mmap / .xmind / .mm / .opml file",
+  "บันทึก":"Save", "บันทึกเป็นไฟล์ (Ctrl+S)":"Save as file (Ctrl+S)", "แก้ไข":"Edit",
+  "ย้อนกลับ":"Undo", "ย้อนกลับ (Ctrl+Z)":"Undo (Ctrl+Z)", "เดินหน้า":"Redo", "เดินหน้า (Ctrl+Y)":"Redo (Ctrl+Y)",
+  "หัวข้อใหม่ระดับเดียวกัน (Enter)":"New topic at the same level (Enter)", "หัวข้อย่อย (Tab / Insert)":"Subtopic (Tab / Insert)",
+  "แก้ข้อความ":"Edit text", "แก้ข้อความ (F2 หรือดับเบิลคลิก)":"Edit text (F2 or double-click)", "ลบ":"Delete",
+  "ลบหัวข้อพร้อมกิ่งย่อย (Delete)":"Delete topic and its branch (Delete)", "จัดลำดับ":"Order", "ขึ้น":"Up", "ลง":"Down",
+  "เลื่อนขึ้น (Ctrl+↑)":"Move up (Ctrl+↑)", "เลื่อนลง (Ctrl+↓)":"Move down (Ctrl+↓)", "เชื่อมโยง":"Connect",
+  "ความสัมพันธ์":"Relationship", "ลากเส้นความสัมพันธ์ไปยังหัวข้ออื่น":"Draw a relationship line to another topic",
+  "แสดง":"Show", "ยุบ/ขยาย":"Collapse", "ยุบ/ขยายกิ่ง (Space)":"Collapse / expand branch (Space)",
+  "พอดีจอ":"Fit", "จัดให้พอดีหน้าจอ (Ctrl+0)":"Fit map to screen (Ctrl+0)", "ค้นหา (Ctrl+F)":"Find (Ctrl+F)",
+  "🔍 ค้นหาหัวข้อ...":"🔍 Find topic...", "ไม่พบ":"Not found",
+  "รายละเอียด":"Details", "โน้ต":"Notes", "เพิ่มโน้ตให้หัวข้อ":"Add notes to the topic", "ลิงก์":"Link",
+  "ใส่ลิงก์เว็บไซต์":"Add a web link", "กำหนดส่ง":"Due date", "ใส่วันกำหนดส่ง":"Set a due date",
+  "ล้าง":"Clear", "ล้างไอคอน":"Clear icons", "ล้างไอคอน ความสำคัญ ความคืบหน้า":"Clear icons, priority and progress",
+  "ธีม":"Theme", "รูปแบบผัง":"Layout", "จัดรูปแบบ":"Format", "เปิด/ปิดแผงจัดรูปแบบหัวข้อ":"Show / hide the topic format panel",
+  "ซูม":"Zoom", "ซูมออก":"Zoom out", "ซูมเข้า":"Zoom in", "มุมมองแผนผัง":"Map view", "โครงร่าง":"Outline",
+  "มุมมองโครงร่าง (รายการหัวข้อ)":"Outline view (topic list)", "กิ่ง":"Branches", "ขยายทั้งหมด":"Expand all",
+  "ยุบทั้งหมด":"Collapse all", "แผง":"Panel", "คุณสมบัติ":"Properties", "แสดง/ซ่อนแผงคุณสมบัติ":"Show / hide the properties panel",
+  "เปิด / นำเข้า":"Open / Import", "เปิดไฟล์":"Open file",
+  "รองรับ .json .mmap (MindManager) .xmind .mm (FreeMind) .opml .txt":"Supports .json .mmap (MindManager) .xmind .mm (FreeMind) .opml .txt",
+  "วางข้อความ":"Paste text", "สร้างแผนผังจากข้อความแบบย่อหน้า/หัวข้อ":"Create a map from indented text / headings",
+  "บันทึก / ส่งออก":"Save / Export", "ไฟล์ .json":".json file", "บันทึกไว้เปิดแก้ไขภายหลัง (Ctrl+S)":"Save to edit later (Ctrl+S)",
+  "รูปภาพ PNG":"PNG image", "ส่งออกเป็นเอกสาร Word (.doc)":"Export as a Word document (.doc)",
+  "สำหรับเปิดในโปรแกรมผังความคิดอื่น":"For other mind map programs", "ช่วยเหลือ":"Help", "คีย์ลัด":"Shortcuts", "รายการคีย์ลัด (F1)":"Keyboard shortcuts (F1)",
+  // tabs, dialogs, toasts
+  "{n} หัวข้อ":"{n} topics", "ปิดแผนผังนี้":"Close this map",
+  "ปิดแผนผัง “{t}” และลบออกจากเครื่องนี้?\n\n(ถ้ายังต้องใช้ ให้กด “บันทึก” เป็นไฟล์ก่อน)":"Close map “{t}” and remove it from this browser?\n\n(If you still need it, click “Save” to a file first)",
+  "คลิกหัวข้อเพื่อกลับไปที่หัวข้อนั้นในแผนผัง":"Click a topic to jump to it in the map",
+  "🆕 แผนผังใหม่ — เลือกแม่แบบ":"🆕 New map — choose a template", "ยกเลิก":"Cancel", "ปิด":"Close",
+  "สร้างแผนผังใหม่แล้ว — ดูแท็บด้านล่างซ้าย":"New map created — see the tabs at the bottom left",
+  "📋 สร้างแผนผังจากข้อความ":"📋 Create a map from text",
+  "บรรทัดแรก = หัวข้อกลาง · ย่อหน้า (Tab/เว้นวรรค) หรือ “-” = หัวข้อย่อย · รองรับหัวข้อแบบ # ของ Markdown (เช่น คำตอบจาก ChatGPT/Claude)":"First line = central topic · indent (Tab/spaces) or “-” = subtopic · Markdown # headings work too (e.g. answers from ChatGPT/Claude)",
+  "สร้างแผนผัง":"Create map", "ยังไม่มีข้อความ":"No text yet", "สร้างแผนผังจากข้อความแล้ว":"Map created from text",
+  "⌨️ คีย์ลัดและการใช้งาน":"⌨️ Shortcuts and how to use",
+  "หัวข้อใหม่ระดับเดียวกัน":"New topic at the same level", "พิมพ์ได้เลย / <kbd>F2</kbd> / ดับเบิลคลิก":"Just type / <kbd>F2</kbd> / double-click",
+  "แก้ข้อความ (Shift+Enter = ขึ้นบรรทัดใหม่)":"Edit text (Shift+Enter = new line)", "ลบหัวข้อพร้อมกิ่งย่อย":"Delete topic and its branch",
+  "ยุบ/ขยายกิ่ง":"Collapse / expand branch", "ลูกศร ← → ↑ ↓":"Arrow keys ← → ↑ ↓", "เลื่อนไปหัวข้อข้างเคียง":"Move to the nearby topic",
+  "เลื่อนลำดับหัวข้อ":"Reorder topics", "ย้อนกลับ / เดินหน้า":"Undo / Redo", "ตัวหนา":"Bold",
+  "ค้นหา (Enter = ถัดไป, Shift+Enter = ก่อนหน้า)":"Find (Enter = next, Shift+Enter = previous)", "บันทึกเป็นไฟล์ .json":"Save as a .json file",
+  "ลากหัวข้อ → วางกลางหัวข้ออื่น":"Drag a topic → drop on the middle of another", "ย้ายทั้งกิ่งไปเป็นหัวข้อย่อย":"Move the whole branch as its subtopic",
+  "ลากหัวข้อ → ขอบบน/ล่างของหัวข้ออื่น":"Drag a topic → top / bottom edge of another", "แทรกก่อน/หลัง (ผังองค์กร = ขอบซ้าย/ขวา)":"Insert before / after (org chart = left / right edge)",
+  "ลากพื้นที่ว่าง / หัวข้อกลาง":"Drag empty space / central topic", "เลื่อนจอ":"Pan", "ล้อเมาส์ / บีบนิ้ว":"Mouse wheel / pinch", "ยกเลิกโหมด / ยกเลิกการแก้ข้อความ":"Cancel mode / cancel editing",
+  "ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้ · ถ้าจะย้ายเครื่องหรือเก็บถาวร ให้กด “บันทึก” เป็นไฟล์ .json":"Your maps are saved automatically in this browser · to move to another device or keep a backup, click “Save” to a .json file",
+  "บันทึกไฟล์ .json แล้ว (ดูในโฟลเดอร์ดาวน์โหลด)":"Saved the .json file (see your Downloads folder)",
+  "[ความสำคัญ {n}] ":"[Priority {n}] ", " (กำหนดส่ง {d})":" (due {d})",
+  "ส่งออก Word แล้ว (เปิดด้วย Microsoft Word ได้เลย)":"Exported to Word (open it with Microsoft Word)",
+  "แผนผังใหญ่เกินไปสำหรับรูปภาพ ลองยุบบางกิ่งก่อน":"The map is too large for an image — try collapsing some branches",
+  "บันทึกรูป PNG แล้ว":"Saved the PNG image", "บันทึกรูปไม่สำเร็จ":"Could not save the image",
+  "เปิด “{t}” แล้ว":"Opened “{t}”", "เปิดไฟล์ “{t}” ไม่สำเร็จ":"Could not open “{t}”",
+  "ไม่พบ Document.xml ในไฟล์ .mmap":"Document.xml not found in the .mmap file", "ไม่พบเนื้อหาในไฟล์ .xmind":"No content found in the .xmind file",
+  "ไฟล์ว่างเปล่า":"The file is empty", "ไฟล์ไม่ใช่รูปแบบ ZIP ที่ถูกต้อง":"Not a valid ZIP file",
+  "เบราว์เซอร์นี้แตกไฟล์ไม่ได้ — ลองใช้ Chrome/Edge รุ่นใหม่":"This browser can't unzip files — try a recent Chrome or Edge",
+  "อ่านโครงสร้าง XML ไม่ได้":"Could not read the XML structure",
+  "ไม่พบหัวข้อกลางในไฟล์ MindManager":"Central topic not found in the MindManager file", "ไม่พบหัวข้อกลางในไฟล์ XMind":"Central topic not found in the XMind file",
+  "ไม่พบหัวข้อในไฟล์ FreeMind":"No topics found in the FreeMind file", "ไม่พบหัวข้อในไฟล์ OPML":"No topics found in the OPML file",
+  "ไม่ใช่ไฟล์ผังความคิดที่รู้จัก":"Not a recognized mind map file", "ภาษา: English":"Language: ไทย"
+};
+function L(s, v){
+  let r = (lang === "en" && EN[s] !== undefined) ? EN[s] : s;
+  if(v) r = r.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
+  return r;
+}
+function applyStatic(){
+  document.querySelectorAll("[data-i]").forEach((el) => { if(el.dataset.i0 === undefined) el.dataset.i0 = el.textContent; el.textContent = L(el.dataset.i0); });
+  document.querySelectorAll("[data-it]").forEach((el) => { if(el.dataset.it0 === undefined) el.dataset.it0 = el.title; el.title = L(el.dataset.it0); });
+  document.querySelectorAll("[data-ip]").forEach((el) => { if(el.dataset.ip0 === undefined) el.dataset.ip0 = el.placeholder; el.placeholder = L(el.dataset.ip0); });
+  document.documentElement.lang = lang;
+  document.getElementById("lang-btn").innerHTML = lang === "en"
+    ? '🌐 <span class="lb-full">ภาษาไทย</span><span class="lb-short">TH</span>'
+    : '🌐 <span class="lb-full">English</span><span class="lb-short">EN</span>';
+}
 
 // ================= DOM =================
 const $ = (s) => document.querySelector(s);
@@ -350,6 +462,39 @@ const WELCOME = ["ผังความคิดโปร — เริ่มต
   ["ไฟล์",["เปิดไฟล์ MindManager (.mmap)","เปิด XMind / FreeMind / OPML","ส่งออก PNG · Word · Markdown"]],
   ["หลายแผนผัง",["แท็บด้านล่างซ้าย เหมือนชีตใน Excel","กด ＋ เพื่อเลือกแม่แบบ"]]
 ]];
+// English versions (same order as TEMPLATES)
+const TEMPLATES_EN = [
+  { name:"Blank", desc:"Start with a single central topic", tree:["Central Topic",[]] },
+  { name:"PDCA", desc:"Plan – Do – Check – Act", tree:["Project / Task name",[
+    ["P Plan",["Objectives","Targets / KPIs","Resources"]],
+    ["D Do",["Activities","Owner","Timeline"]],
+    ["C Check",["How to measure","Results"]],
+    ["A Act",["What to fix","Scale up"]]]] },
+  { name:"Project plan", desc:"Standard project proposal outline", tree:["Project name",[
+    "Rationale","Objectives",["Targets",["Quantitative","Qualitative"]],
+    ["Method",["Planning","Implementation","Evaluation & report"]],
+    "Timeline / Venue","Budget","Expected outcomes","Evaluation"]] },
+  { name:"SWOT", desc:"Strengths, weaknesses, opportunities, threats", tree:["SWOT analysis",[
+    ["Strengths (S)",["..."]],["Weaknesses (W)",["..."]],["Opportunities (O)",["..."]],["Threats (T)",["..."]]]] },
+  { name:"5W1H", desc:"Who, what, where, when, why, how", tree:["Topic",[
+    "Who","What","Where","When","Why","How"]] },
+  { name:"Meeting agenda", desc:"Agenda items 1–5", tree:["Meeting no. .../....",[
+    "Item 1 Announcements from the chair","Item 2 Approval of previous minutes",
+    "Item 3 Matters arising","Item 4 Matters for consideration","Item 5 Other business"]] },
+  { name:"Lesson plan", desc:"One learning unit", tree:["Unit ... title",[
+    "Learning objectives","Content",
+    ["Learning activities",["Introduction","Teaching / demonstration","Practice","Summary"]],
+    "Media and resources",["Assessment",["Work pieces","Tests","Attitude & ethics"]]]] }
+];
+const WELCOME_EN = ["Mind Map Pro — start here",[
+  ["Create topics",["Enter = new topic at the same level","Tab or Insert = subtopic","Just type to replace / F2 = edit text"]],
+  ["Organize",["Drag a topic onto another = move the whole branch","Drag to the top/bottom edge = insert before/after","Space = collapse / expand"]],
+  ["Always undoable",["Ctrl+Z undo","Ctrl+Y redo"]],
+  ["Decorate",["5 themes · 3 layouts","Icons, priority, progress","Notes, links, due dates"]],
+  ["Files",["Open MindManager files (.mmap)","Open XMind / FreeMind / OPML","Export PNG · Word · Markdown"]],
+  ["Many maps",["Tabs at the bottom left, like Excel sheets","Click ＋ to pick a template"]]
+]];
+const tpls = () => lang === "en" ? TEMPLATES_EN : TEMPLATES;
 
 // ================= Storage =================
 let saveTimer = null;
@@ -357,7 +502,7 @@ function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try{ localStorage.setItem(LS_KEY, JSON.stringify(app, replacer)); }
-    catch(e){ toast("⚠️ บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็ม?) — กรุณาบันทึกเป็นไฟล์"); }
+    catch(e){ toast(L("⚠️ บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็ม?) — กรุณาบันทึกเป็นไฟล์")); }
   }, 250);
 }
 function load(){
@@ -447,8 +592,8 @@ function makeTopic(n){
   if(s.size) el.style.fontSize = s.size + "px";
 
   const pre = document.createElement("span"); pre.className = "bds";
-  if(n.pri){ const b = document.createElement("span"); b.className = "bd pri p" + n.pri; b.textContent = n.pri; b.title = "ความสำคัญ " + n.pri; pre.appendChild(b); }
-  if(n.prog >= 0){ const b = document.createElement("span"); b.className = "bd prog"; b.style.setProperty("--p", n.prog + "%"); b.title = "คืบหน้า " + n.prog + "%"; pre.appendChild(b); }
+  if(n.pri){ const b = document.createElement("span"); b.className = "bd pri p" + n.pri; b.textContent = n.pri; b.title = L("ความสำคัญ {n}", { n: n.pri }); pre.appendChild(b); }
+  if(n.prog >= 0){ const b = document.createElement("span"); b.className = "bd prog"; b.style.setProperty("--p", n.prog + "%"); b.title = L("คืบหน้า {n}%", { n: n.prog }); pre.appendChild(b); }
   (n.icons || []).forEach((ic) => { const b = document.createElement("span"); b.className = "bd ico"; b.textContent = ic; pre.appendChild(b); });
   if(pre.childNodes.length) el.appendChild(pre);
 
@@ -465,14 +610,16 @@ function makeTopic(n){
     const tg = document.createElement("button");
     tg.className = "tog"; tg.tabIndex = -1;
     tg.textContent = n.collapsed ? "+" + countDesc(n) : "−";
-    tg.title = n.collapsed ? "ขยายกิ่ง (Space)" : "ยุบกิ่ง (Space)";
+    tg.title = L(n.collapsed ? "ขยายกิ่ง (Space)" : "ยุบกิ่ง (Space)");
     el.appendChild(tg);
   }
   return el;
 }
 function fmtDate(iso){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-  return m ? `${+m[3]}/${+m[2]}/${+m[1] + 543}` : iso;
+  if(!m) return iso;
+  if(lang === "en") return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return `${+m[3]}/${+m[2]}/${+m[1] + 543}`;
 }
 
 function render(){
@@ -606,7 +753,7 @@ function drawWires(vis){
     const g = relGeom(r);
     relRecs.push(g);
     html += `<path class="rel${r.id === selRel ? " sel" : ""}" d="${g.d}" marker-end="url(#arr)"/>`;
-    html += `<path class="relhit" data-rel="${esc(r.id)}" d="${g.d}"><title>ความสัมพันธ์ — คลิกเลือก แล้วกด Delete เพื่อลบ</title></path>`;
+    html += `<path class="relhit" data-rel="${esc(r.id)}" d="${g.d}"><title>${esc(L("ความสัมพันธ์ — คลิกเลือก แล้วกด Delete เพื่อลบ"))}</title></path>`;
   }
   wiresEl.innerHTML = html;
 }
@@ -671,7 +818,7 @@ function addChild(pid){
   const p = map.nodes[pid]; if(!p) return;
   pushHistory();
   p.collapsed = false;
-  const n = newNode(map, p.parent ? "หัวข้อย่อย" : "หัวข้อหลัก", p.id);
+  const n = newNode(map, L(p.parent ? "หัวข้อย่อย" : "หัวข้อหลัก"), p.id);
   p.children.push(n.id);
   map.sel = n.id; selRel = null;
   render(); ensureVisible(n.id); startEdit(n.id, null, true); save();
@@ -681,7 +828,7 @@ function addSibling(){
   if(!s.parent) return addChild(s.id);
   pushHistory();
   const p = N(s.parent);
-  const n = newNode(map, p.parent ? "หัวข้อย่อย" : "หัวข้อหลัก", p.id);
+  const n = newNode(map, L(p.parent ? "หัวข้อย่อย" : "หัวข้อหลัก"), p.id);
   p.children.splice(p.children.indexOf(s.id) + 1, 0, n.id);
   map.sel = n.id; selRel = null;
   render(); ensureVisible(n.id); startEdit(n.id, null, true); save();
@@ -691,11 +838,11 @@ function delSel(){
     pushHistory();
     map.rels = map.rels.filter((r) => r.id !== selRel);
     selRel = null; render(); save();
-    toast("ลบเส้นความสัมพันธ์แล้ว — Ctrl+Z เพื่อย้อนกลับ");
+    toast(L("ลบเส้นความสัมพันธ์แล้ว — Ctrl+Z เพื่อย้อนกลับ"));
     return;
   }
   const s = cur(); if(!s) return;
-  if(!s.parent){ toast("ลบหัวข้อกลางไม่ได้ — ใช้ ＋ เพื่อเริ่มแผนผังใหม่"); return; }
+  if(!s.parent){ toast(L("ลบหัวข้อกลางไม่ได้ — ใช้ ＋ เพื่อเริ่มแผนผังใหม่")); return; }
   pushHistory();
   const p = N(s.parent), idx = p.children.indexOf(s.id);
   p.children.splice(idx, 1);
@@ -704,7 +851,7 @@ function delSel(){
   map.rels = map.rels.filter((r) => !gone.has(r.from) && !gone.has(r.to));
   map.sel = p.children[idx] || p.children[idx - 1] || p.id;
   render(); save();
-  toast(`ลบ ${gone.size} หัวข้อ — กด Ctrl+Z เพื่อย้อนกลับ`);
+  toast(L("ลบ {n} หัวข้อ — กด Ctrl+Z เพื่อย้อนกลับ", { n: gone.size }));
 }
 // move id under {parent} (append) or next to {ref} ('before'|'after')
 function moveNode(id, dest){
@@ -780,10 +927,10 @@ function setLayout(l){ pushHistory(); map.layout = l; render(); fit(); save(); }
 
 // ---- relationships ----
 function startRel(){
-  const s = cur(); if(!s){ toast("เลือกหัวข้อต้นทางก่อน"); return; }
+  const s = cur(); if(!s){ toast(L("เลือกหัวข้อต้นทางก่อน")); return; }
   mode = "rel"; relFrom = s.id;
   stage.classList.add("relmode");
-  status("↝ คลิกหัวข้อปลายทางเพื่อเชื่อมความสัมพันธ์ (Esc = ยกเลิก)");
+  status(L("↝ คลิกหัวข้อปลายทางเพื่อเชื่อมความสัมพันธ์ (Esc = ยกเลิก)"));
 }
 function endMode(){ mode = null; relFrom = null; stage.classList.remove("relmode"); status(""); }
 function finishRel(to){
@@ -793,7 +940,7 @@ function finishRel(to){
   pushHistory();
   map.rels.push({ id: uid(), from, to });
   render(); save();
-  toast("เชื่อมความสัมพันธ์แล้ว");
+  toast(L("เชื่อมความสัมพันธ์แล้ว"));
 }
 
 // ---- spatial keyboard navigation ----
@@ -829,7 +976,7 @@ function startEdit(id, firstChar, isNew){
   const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
   t.addEventListener("keydown", onEditKey);
   t.addEventListener("blur", () => commitEdit(), { once: true });
-  status("✏️ กำลังแก้ข้อความ — Enter = ตกลง · Shift+Enter = ขึ้นบรรทัดใหม่ · Esc = ยกเลิก");
+  status(L("✏️ กำลังแก้ข้อความ — Enter = ตกลง · Shift+Enter = ขึ้นบรรทัดใหม่ · Esc = ยกเลิก"));
 }
 function onEditKey(e){
   e.stopPropagation();
@@ -1001,9 +1148,9 @@ function dragMove(drag, ev){
     drag.target = target; drag.where = where;
     if(target) domEls[target].classList.add("drop-" + where);
     const tt = target ? N(target).text : "";
-    status(!target ? "ลากไปวางบนหัวข้อปลายทาง (ปล่อยที่ว่าง = ยกเลิก)"
-      : where === "child" ? `ปล่อยเพื่อย้ายทั้งกิ่งไปเป็นหัวข้อย่อยของ “${tt}”`
-      : where === "before" ? `ปล่อยเพื่อแทรกไว้ก่อน “${tt}”` : `ปล่อยเพื่อแทรกไว้หลัง “${tt}”`);
+    status(!target ? L("ลากไปวางบนหัวข้อปลายทาง (ปล่อยที่ว่าง = ยกเลิก)")
+      : where === "child" ? L("ปล่อยเพื่อย้ายทั้งกิ่งไปเป็นหัวข้อย่อยของ “{t}”", { t: tt })
+      : where === "before" ? L("ปล่อยเพื่อแทรกไว้ก่อน “{t}”", { t: tt }) : L("ปล่อยเพื่อแทรกไว้หลัง “{t}”", { t: tt }));
   }
 }
 function endDrag(drag, ok){
@@ -1069,9 +1216,9 @@ const ACTIONS = {
   md: () => exportMD(), opml: () => exportOPML(), help: () => helpDlg(), up: () => moveSib(-1), down: () => moveSib(1)
 };
 function rb(icon, label, act, title, id){
-  return `<button class="rb" data-act="${act}"${id ? ` id="${id}"` : ""} title="${esc(title || label)}"><span class="i">${icon}</span>${label}</button>`;
+  return `<button class="rb" data-act="${act}"${id ? ` id="${id}"` : ""} title="${esc(L(title || label))}"><span class="i">${icon}</span>${esc(L(label))}</button>`;
 }
-function grp(label, inner){ return `<div class="grp"><div class="btns">${inner}</div><div class="gl">${label}</div></div>`; }
+function grp(label, inner){ return `<div class="grp"><div class="btns">${inner}</div><div class="gl">${esc(L(label))}</div></div>`; }
 function buildRibbon(){
   $("#rp-home").innerHTML =
     grp("ไฟล์", rb("🆕","ใหม่","newMap","แผนผังใหม่ (เลือกแม่แบบ)") + rb("📂","เปิด","openFile","เปิดไฟล์ .json / .mmap / .xmind / .mm / .opml") + rb("💾","บันทึก","saveFile","บันทึกเป็นไฟล์ (Ctrl+S)")) +
@@ -1080,9 +1227,9 @@ function buildRibbon(){
     grp("จัดลำดับ", rb("⬆️","ขึ้น","up","เลื่อนขึ้น (Ctrl+↑)") + rb("⬇️","ลง","down","เลื่อนลง (Ctrl+↓)")) +
     grp("เชื่อมโยง", rb("↝","ความสัมพันธ์","rel","ลากเส้นความสัมพันธ์ไปยังหัวข้ออื่น")) +
     grp("แสดง", rb("⊟","ยุบ/ขยาย","toggle","ยุบ/ขยายกิ่ง (Space)") + rb("🎯","พอดีจอ","fit","จัดให้พอดีหน้าจอ (Ctrl+0)")) +
-    grp("ค้นหา (Ctrl+F)", `<input id="find" type="search" placeholder="🔍 ค้นหาหัวข้อ..." autocomplete="off"><span id="find-info"></span>`);
+    grp("ค้นหา (Ctrl+F)", `<input id="find" type="search" placeholder="${esc(L("🔍 ค้นหาหัวข้อ..."))}" autocomplete="off"><span id="find-info"></span>`);
   let pri = "", prog = "", ico = "";
-  for(let i = 1; i <= 5; i++) pri += `<button class="sb" data-pri="${i}" title="ความสำคัญ ${i}"><span class="bd pri p${i}">${i}</span></button>`;
+  for(let i = 1; i <= 5; i++) pri += `<button class="sb" data-pri="${i}" title="${esc(L("ความสำคัญ {n}", { n: i }))}"><span class="bd pri p${i}">${i}</span></button>`;
   [0, 25, 50, 75, 100].forEach((p) => { prog += `<button class="sb" data-prog="${p}" title="${p}%"><span class="bd prog" style="--p:${p}%"></span></button>`; });
   MARKERS.forEach((m) => { ico += `<button class="sb" data-icon="${m}">${m}</button>`; });
   $("#rp-insert").innerHTML =
@@ -1092,10 +1239,10 @@ function buildRibbon(){
     grp("ล้าง", rb("🧹","ล้างไอคอน","clearIcons","ล้างไอคอน ความสำคัญ ความคืบหน้า"));
   let th = "", lay = "";
   for(const key in THEMES){
-    const t = THEMES[key];
-    th += `<button class="rb" data-theme="${key}" title="ธีม${t.name}"><span class="i" style="display:inline-block;width:30px;height:20px;border-radius:5px;background:${t.bg};border:2px solid ${t.root.fill === "#ffffff" ? "#000" : t.root.fill}"></span>${t.name}</button>`;
+    const tm = THEMES[key];
+    th += `<button class="rb" data-theme="${key}" title="${esc(L(tm.name))}"><span class="i" style="display:inline-block;width:30px;height:20px;border-radius:5px;background:${tm.bg};border:2px solid ${tm.root.fill === "#ffffff" ? "#000" : tm.root.fill}"></span>${esc(L(tm.name))}</button>`;
   }
-  LAYOUTS.forEach(([k, i, l]) => { lay += `<button class="rb" data-layout="${k}"><span class="i">${i}</span>${l}</button>`; });
+  LAYOUTS.forEach(([k, i, l]) => { lay += `<button class="rb" data-layout="${k}"><span class="i">${i}</span>${esc(L(l))}</button>`; });
   $("#rp-format").innerHTML = grp("ธีม", th) + grp("รูปแบบผัง", lay) + grp("หัวข้อ", rb("🎨","จัดรูปแบบ","panel","เปิด/ปิดแผงจัดรูปแบบหัวข้อ"));
   $("#rp-view").innerHTML =
     grp("ซูม", rb("➖","ซูมออก","zoomOut") + rb("➕","ซูมเข้า","zoomIn") + rb("1:1","100%","zoom100") + rb("🎯","พอดีจอ","fit")) +
@@ -1107,7 +1254,7 @@ function buildRibbon(){
     grp("บันทึก / ส่งออก", rb("💾","ไฟล์ .json","saveFile","บันทึกไว้เปิดแก้ไขภายหลัง (Ctrl+S)") + rb("🖼️","รูปภาพ PNG","png") + rb("📄","Word","doc","ส่งออกเป็นเอกสาร Word (.doc)") + rb("Ⓜ️","Markdown","md") + rb("🌳","OPML","opml","สำหรับเปิดในโปรแกรมผังความคิดอื่น")) +
     grp("ช่วยเหลือ", rb("⌨️","คีย์ลัด","help","รายการคีย์ลัด (F1)"));
 
-  document.querySelectorAll(".rpanel").forEach((p) => p.addEventListener("click", (e) => {
+  if(!buildRibbon.bound) document.querySelectorAll(".rpanel").forEach((p) => p.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if(!b || b.disabled) return;
     b.blur();
     if(b.dataset.act && ACTIONS[b.dataset.act]) ACTIONS[b.dataset.act]();
@@ -1117,6 +1264,7 @@ function buildRibbon(){
     else if(b.dataset.theme) setTheme(b.dataset.theme);
     else if(b.dataset.layout) setLayout(b.dataset.layout);
   }));
+  buildRibbon.bound = true;
   const find = $("#find");
   find.addEventListener("keydown", (e) => {
     if(e.key === "Enter"){ e.preventDefault(); doFind(find.value, e.shiftKey ? -1 : 1); }
@@ -1140,7 +1288,7 @@ function doFind(q, dir){
     findState = { q, hits, i: -1 };
   }
   const h = findState.hits;
-  if(!h.length){ $("#find-info").textContent = "ไม่พบ"; return; }
+  if(!h.length){ $("#find-info").textContent = L("ไม่พบ"); return; }
   findState.i = (findState.i + dir + h.length) % h.length;
   const id = h[findState.i];
   let p = N(id).parent, opened = false;
@@ -1152,16 +1300,19 @@ function doFind(q, dir){
 }
 
 // ================= Panel =================
-function buildPanel(){
-  $("#p-shapes").innerHTML = SHAPES.map(([k, l]) => `<button class="sb" data-shape="${k}">${l}</button>`).join("") + `<button class="sb" data-shape="" title="ตามธีม">ตามธีม</button>`;
-  $("#p-fills").innerHTML = `<button class="sw def" data-fill="" title="ตามธีม"></button>` + FILLS.map((c) => `<button class="sw" data-fill="${c}" style="background:${c}" title="${c}"></button>`).join("");
-  $("#p-colors").innerHTML = `<button class="sw def" data-color="" title="ตามธีม"></button>` + COLORS.map((c) => `<button class="sw" data-color="${c}" style="background:${c}" title="${c}"></button>`).join("");
+function buildPanelContent(){
+  const def = esc(L("ตามธีม"));
+  $("#p-shapes").innerHTML = SHAPES.map(([k, l]) => `<button class="sb" data-shape="${k}">${esc(L(l))}</button>`).join("") + `<button class="sb" data-shape="" title="${def}">${def}</button>`;
+  $("#p-fills").innerHTML = `<button class="sw def" data-fill="" title="${def}"></button>` + FILLS.map((c) => `<button class="sw" data-fill="${c}" style="background:${c}" title="${c}"></button>`).join("");
+  $("#p-colors").innerHTML = `<button class="sw def" data-color="" title="${def}"></button>` + COLORS.map((c) => `<button class="sw" data-color="${c}" style="background:${c}" title="${c}"></button>`).join("");
   let pri = "", prog = "", ico = "";
   for(let i = 1; i <= 5; i++) pri += `<button class="sb" data-pri="${i}"><span class="bd pri p${i}">${i}</span></button>`;
   [0, 25, 50, 75, 100].forEach((p) => { prog += `<button class="sb" data-prog="${p}" title="${p}%"><span class="bd prog" style="--p:${p}%"></span></button>`; });
   MARKERS.forEach((m) => { ico += `<button class="sb" data-icon="${m}">${m}</button>`; });
   $("#p-pri").innerHTML = pri; $("#p-prog").innerHTML = prog; $("#p-icons").innerHTML = ico;
-
+}
+function buildPanel(){
+  buildPanelContent();
   $("#p-body").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if(!b) return;
     b.blur();
@@ -1190,7 +1341,7 @@ function buildPanel(){
     });
     el.addEventListener("change", () => {
       const n = cur();
-      if(n && prop === "text" && !n.text.trim()){ n.text = "หัวข้อ"; }
+      if(n && prop === "text" && !n.text.trim()){ n.text = L("หัวข้อ"); }
       if(before !== null && before !== snap()){ const h = H(); h.u.push(before); h.r = []; before = snap(); }
       render(); save();
     });
@@ -1236,8 +1387,8 @@ function updateUI(){
   if(bp) bp.classList.toggle("on", !panel.classList.contains("hide"));
   updatePanel();
   renderTabs();
-  $("#st-count").textContent = Object.keys(map.nodes).length + " หัวข้อ";
-  document.title = (N(map.root).text || "ผังความคิด") + " — ผังความคิดโปร";
+  $("#st-count").textContent = L("{n} หัวข้อ", { n: Object.keys(map.nodes).length });
+  document.title = (N(map.root).text || L("ผังความคิด")) + " — " + L("ผังความคิดโปร");
 }
 function status(msg){ $("#st-msg").textContent = msg || ""; }
 let toastTimer = null;
@@ -1259,9 +1410,9 @@ function renderTabs(){
   app.maps.forEach((m) => {
     const t = document.createElement("div");
     t.className = "tab" + (m === map ? " on" : "");
-    const s = document.createElement("span"); s.textContent = (m.nodes[m.root] && m.nodes[m.root].text) || "แผนผัง";
+    const s = document.createElement("span"); s.textContent = (m.nodes[m.root] && m.nodes[m.root].text) || L("แผนผัง");
     t.title = s.textContent;
-    const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.title = "ปิดแผนผังนี้";
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.title = L("ปิดแผนผังนี้");
     t.appendChild(s); t.appendChild(x);
     t.addEventListener("click", (e) => {
       if(e.target === x){ closeMap(m); return; }
@@ -1282,12 +1433,12 @@ function switchMap(id){
 }
 function addMap(m){ app.maps.push(m); switchMap(m.id); }
 function closeMap(m){
-  const title = (m.nodes[m.root] && m.nodes[m.root].text) || "แผนผัง";
-  if(!confirm(`ปิดแผนผัง “${title}” และลบออกจากเครื่องนี้?\n\n(ถ้ายังต้องใช้ ให้กด “บันทึก” เป็นไฟล์ก่อน)`)) return;
+  const title = (m.nodes[m.root] && m.nodes[m.root].text) || L("แผนผัง");
+  if(!confirm(L("ปิดแผนผัง “{t}” และลบออกจากเครื่องนี้?\n\n(ถ้ายังต้องใช้ ให้กด “บันทึก” เป็นไฟล์ก่อน)", { t: title }))) return;
   const i = app.maps.indexOf(m);
   app.maps.splice(i, 1);
   delete hist[m.id];
-  if(!app.maps.length) app.maps.push(mapFromTree(TEMPLATES[0].tree));
+  if(!app.maps.length) app.maps.push(mapFromTree(tpls()[0].tree));
   if(m === map) switchMap(app.maps[Math.max(0, i - 1)].id); else { renderTabs(); save(); }
 }
 
@@ -1305,7 +1456,7 @@ function renderOutline(){
   const h = document.createElement("h2"); h.textContent = r.text; outlineEl.appendChild(h);
   if(r.note){ const p = document.createElement("div"); p.className = "on"; p.textContent = r.note; outlineEl.appendChild(p); }
   const tip = document.createElement("div"); tip.className = "on"; tip.style.marginBottom = "10px";
-  tip.textContent = "คลิกหัวข้อเพื่อกลับไปที่หัวข้อนั้นในแผนผัง"; outlineEl.appendChild(tip);
+  tip.textContent = L("คลิกหัวข้อเพื่อกลับไปที่หัวข้อนั้นในแผนผัง"); outlineEl.appendChild(tip);
   outlineEl.appendChild((function list(ids){
     const ul = document.createElement("ul");
     ids.forEach((id) => {
@@ -1335,25 +1486,28 @@ function openModal(html){ $("#modal-box").innerHTML = html; $("#modal").classLis
 function closeModal(){ $("#modal").classList.remove("on"); $("#modal-box").innerHTML = ""; }
 $("#modal").addEventListener("pointerdown", (e) => { if(e.target.id === "modal") closeModal(); });
 function newMapDlg(){
-  openModal(`<h3>🆕 แผนผังใหม่ — เลือกแม่แบบ</h3><div class="tpl-grid">${TEMPLATES.map((t, i) => `<button class="tpl" data-tpl="${i}"><b>${esc(t.name)}</b>${esc(t.desc)}</button>`).join("")}</div><div class="mbtns"><button class="btn" data-close>ยกเลิก</button></div>`);
+  openModal(`<h3>${esc(L("🆕 แผนผังใหม่ — เลือกแม่แบบ"))}</h3><div class="tpl-grid">${tpls().map((tp, i) => `<button class="tpl" data-tpl="${i}"><b>${esc(tp.name)}</b>${esc(tp.desc)}</button>`).join("")}</div><div class="mbtns"><button class="btn" data-close>${esc(L("ยกเลิก"))}</button></div>`);
   $("#modal-box").onclick = (e) => {
     const b = e.target.closest("[data-tpl]");
-    if(b){ closeModal(); addMap(mapFromTree(TEMPLATES[+b.dataset.tpl].tree)); toast("สร้างแผนผังใหม่แล้ว — ดูแท็บด้านล่างซ้าย"); }
+    if(b){ closeModal(); addMap(mapFromTree(tpls()[+b.dataset.tpl].tree)); toast(L("สร้างแผนผังใหม่แล้ว — ดูแท็บด้านล่างซ้าย")); }
     else if(e.target.closest("[data-close]")) closeModal();
   };
 }
 function importTextDlg(){
-  openModal(`<h3>📋 สร้างแผนผังจากข้อความ</h3>
-    <p style="font-size:13px;color:#6b7280;margin:0 0 8px">บรรทัดแรก = หัวข้อกลาง · ย่อหน้า (Tab/เว้นวรรค) หรือ “-” = หัวข้อย่อย · รองรับหัวข้อแบบ # ของ Markdown (เช่น คำตอบจาก ChatGPT/Claude)</p>
-    <textarea id="imp-text" placeholder="โครงการพัฒนาทักษะงานเชื่อม&#10;  วัตถุประสงค์&#10;    เพิ่มทักษะ&#10;  กิจกรรม&#10;    ฝึกเชื่อม SMAW&#10;    ฝึกเชื่อม MIG"></textarea>
-    <div class="mbtns"><button class="btn" data-close>ยกเลิก</button><button class="btn pri" data-ok>สร้างแผนผัง</button></div>`);
+  const sample = lang === "en"
+    ? "Welding skills project&#10;  Objectives&#10;    Improve skills&#10;  Activities&#10;    SMAW practice&#10;    MIG practice"
+    : "โครงการพัฒนาทักษะงานเชื่อม&#10;  วัตถุประสงค์&#10;    เพิ่มทักษะ&#10;  กิจกรรม&#10;    ฝึกเชื่อม SMAW&#10;    ฝึกเชื่อม MIG";
+  openModal(`<h3>${esc(L("📋 สร้างแผนผังจากข้อความ"))}</h3>
+    <p style="font-size:13px;color:#6b7280;margin:0 0 8px">${esc(L("บรรทัดแรก = หัวข้อกลาง · ย่อหน้า (Tab/เว้นวรรค) หรือ “-” = หัวข้อย่อย · รองรับหัวข้อแบบ # ของ Markdown (เช่น คำตอบจาก ChatGPT/Claude)"))}</p>
+    <textarea id="imp-text" placeholder="${sample}"></textarea>
+    <div class="mbtns"><button class="btn" data-close>${esc(L("ยกเลิก"))}</button><button class="btn pri" data-ok>${esc(L("สร้างแผนผัง"))}</button></div>`);
   setTimeout(() => $("#imp-text").focus(), 30);
   $("#modal-box").onclick = (e) => {
     if(e.target.closest("[data-close]")) closeModal();
     else if(e.target.closest("[data-ok]")){
       const tree = parseOutlineText($("#imp-text").value);
-      if(!tree){ toast("ยังไม่มีข้อความ"); return; }
-      closeModal(); addMap(treeToMap(tree, [])); toast("สร้างแผนผังจากข้อความแล้ว");
+      if(!tree){ toast(L("ยังไม่มีข้อความ")); return; }
+      closeModal(); addMap(treeToMap(tree, [])); toast(L("สร้างแผนผังจากข้อความแล้ว"));
     }
   };
 }
@@ -1368,9 +1522,9 @@ function helpDlg(){
     ["ลากหัวข้อ → ขอบบน/ล่างของหัวข้ออื่น","แทรกก่อน/หลัง (ผังองค์กร = ขอบซ้าย/ขวา)"],["ลากพื้นที่ว่าง / หัวข้อกลาง","เลื่อนจอ"],
     ["ล้อเมาส์ / บีบนิ้ว","ซูม"],["<kbd>Esc</kbd>","ยกเลิกโหมด / ยกเลิกการแก้ข้อความ"]
   ];
-  openModal(`<h3>⌨️ คีย์ลัดและการใช้งาน</h3><table class="keys">${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
-    <p style="font-size:12.5px;color:#6b7280">ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้ · ถ้าจะย้ายเครื่องหรือเก็บถาวร ให้กด “บันทึก” เป็นไฟล์ .json</p>
-    <div class="mbtns"><button class="btn pri" data-close>ปิด</button></div>`);
+  openModal(`<h3>${esc(L("⌨️ คีย์ลัดและการใช้งาน"))}</h3><table class="keys">${rows.map((r) => `<tr><td>${L(r[0])}</td><td>${L(r[1])}</td></tr>`).join("")}</table>
+    <p style="font-size:12.5px;color:#6b7280">${esc(L("ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้ · ถ้าจะย้ายเครื่องหรือเก็บถาวร ให้กด “บันทึก” เป็นไฟล์ .json"))}</p>
+    <div class="mbtns"><button class="btn pri" data-close>${esc(L("ปิด"))}</button></div>`);
   $("#modal-box").onclick = (e) => { if(e.target.closest("[data-close]")) closeModal(); };
 }
 
@@ -1389,15 +1543,15 @@ function exportJSON(){
   if(editing) commitEdit();
   const data = { format: "mmpro", version: 1, savedAt: new Date().toISOString(), map: JSON.parse(JSON.stringify(map, replacer)) };
   download(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), fileBase() + ".json");
-  toast("บันทึกไฟล์ .json แล้ว (ดูในโฟลเดอร์ดาวน์โหลด)");
+  toast(L("บันทึกไฟล์ .json แล้ว (ดูในโฟลเดอร์ดาวน์โหลด)"));
 }
 function labelText(n){
   let s = "";
-  if(n.pri) s += "[ความสำคัญ " + n.pri + "] ";
+  if(n.pri) s += L("[ความสำคัญ {n}] ", { n: n.pri });
   if(n.icons && n.icons.length) s += n.icons.join("") + " ";
   s += n.text;
   if(n.prog >= 0) s += " (" + n.prog + "%)";
-  if(n.due) s += " (กำหนดส่ง " + fmtDate(n.due) + ")";
+  if(n.due) s += L(" (กำหนดส่ง {d})", { d: fmtDate(n.due) });
   return s;
 }
 function exportMD(){
@@ -1406,7 +1560,7 @@ function exportMD(){
   (function w(ids, d){
     ids.forEach((id) => {
       const n = N(id), ind = "  ".repeat(d);
-      out += ind + "- " + labelText(n) + (n.link ? ` ([ลิงก์](${n.link}))` : "") + "\n";
+      out += ind + "- " + labelText(n) + (n.link ? ` ([${L("ลิงก์")}](${n.link}))` : "") + "\n";
       if(n.note) out += n.note.split("\n").map((l) => ind + "  > " + l).join("\n") + "\n";
       w(n.children, d + 1);
     });
@@ -1428,7 +1582,7 @@ function exportOPML(){
 function exportDoc(){
   const r = N(map.root);
   const note = (n) => n.note ? `<p class="note">${esc(n.note).replace(/\n/g, "<br>")}</p>` : "";
-  const link = (n) => n.link ? ` <a href="${esc(n.link)}">[ลิงก์]</a>` : "";
+  const link = (n) => n.link ? ` <a href="${esc(n.link)}">[${esc(L("ลิงก์"))}]</a>` : "";
   const list = (ids) => ids.length ? "<ul>" + ids.map((id) => { const n = N(id); return `<li>${esc(labelText(n))}${link(n)}${note(n)}${list(n.children)}</li>`; }).join("") + "</ul>" : "";
   let body = `<h1>${esc(r.text)}</h1>${note(r)}`;
   r.children.forEach((c1) => {
@@ -1442,7 +1596,7 @@ function exportDoc(){
   const html = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(r.text)}</title>
 <style>body{font-family:"TH Sarabun New","TH SarabunPSK",Sarabun,sans-serif;font-size:16pt;line-height:1.3}h1{font-size:22pt;text-align:center}h2{font-size:18pt;margin:14pt 0 4pt}h3{font-size:16pt;margin:8pt 0 2pt 18pt}ul{margin:0 0 0 36pt}.note{color:#444;margin:0 0 4pt 18pt;font-style:italic}</style></head><body>${body}</body></html>`;
   download(new Blob([html], { type: "application/msword" }), fileBase() + ".doc");
-  toast("ส่งออก Word แล้ว (เปิดด้วย Microsoft Word ได้เลย)");
+  toast(L("ส่งออก Word แล้ว (เปิดด้วย Microsoft Word ได้เลย)"));
 }
 function wrapText(ctx, text, maxW){
   const out = [];
@@ -1465,7 +1619,7 @@ async function exportPNG(){
   try{ await document.fonts.ready; }catch(e){ /* ignore */ }
   const b = bounds(), pad = 40, scale = 2;
   const W = b.maxX - b.minX + pad * 2, Hh = b.maxY - b.minY + pad * 2;
-  if(W * scale * Hh * scale > 120e6){ toast("แผนผังใหญ่เกินไปสำหรับรูปภาพ ลองยุบบางกิ่งก่อน"); return; }
+  if(W * scale * Hh * scale > 120e6){ toast(L("แผนผังใหญ่เกินไปสำหรับรูปภาพ ลองยุบบางกิ่งก่อน")); return; }
   const cv = document.createElement("canvas");
   cv.width = Math.ceil(W * scale); cv.height = Math.ceil(Hh * scale);
   const ctx = cv.getContext("2d");
@@ -1527,7 +1681,7 @@ async function exportPNG(){
       ctx.fillText(line, ox + t.offsetLeft, oy + t.offsetTop + lh * i + lh / 2 + 0.5);
     });
   }
-  cv.toBlob((blob) => { if(blob){ download(blob, fileBase() + ".png"); toast("บันทึกรูป PNG แล้ว"); } else toast("บันทึกรูปไม่สำเร็จ"); }, "image/png");
+  cv.toBlob((blob) => { if(blob){ download(blob, fileBase() + ".png"); toast(L("บันทึกรูป PNG แล้ว")); } else toast(L("บันทึกรูปไม่สำเร็จ")); }, "image/png");
 }
 
 // ================= Import =================
@@ -1535,8 +1689,8 @@ $("#file-input").addEventListener("change", async (e) => {
   const files = [...e.target.files];
   e.target.value = "";
   for(const f of files){
-    try{ const m = await importFile(f); addMap(m); toast(`เปิด “${f.name}” แล้ว`); }
-    catch(err){ console.error(err); alert(`เปิดไฟล์ “${f.name}” ไม่สำเร็จ\n${err.message || err}`); }
+    try{ const m = await importFile(f); addMap(m); toast(L("เปิด “{t}” แล้ว", { t: f.name })); }
+    catch(err){ console.error(err); alert(L("เปิดไฟล์ “{t}” ไม่สำเร็จ", { t: f.name }) + "\n" + (err.message || err)); }
   }
 });
 async function importFile(file){
@@ -1546,20 +1700,20 @@ async function importFile(file){
   if(name.endsWith(".mmap")){
     const files = await unzip(buf, (n) => /document\.xml$/i.test(n));
     const key = Object.keys(files).find((k) => /(^|\/)document\.xml$/i.test(k));
-    if(!key) throw new Error("ไม่พบ Document.xml ในไฟล์ .mmap");
+    if(!key) throw new Error(L("ไม่พบ Document.xml ในไฟล์ .mmap"));
     return parseMMAP(files[key]);
   }
   if(name.endsWith(".xmind")){
     const files = await unzip(buf, (n) => /^(content\.json|content\.xml)$/i.test(n));
     if(files["content.json"]) return parseXmindJSON(files["content.json"]);
     if(files["content.xml"]) return parseXmindXML(files["content.xml"]);
-    throw new Error("ไม่พบเนื้อหาในไฟล์ .xmind");
+    throw new Error(L("ไม่พบเนื้อหาในไฟล์ .xmind"));
   }
   if(name.endsWith(".mm")) return parseFreeMind(text());
   if(name.endsWith(".opml")) return parseOPML(text());
   if(name.endsWith(".json")) return parseJSON(text());
   const tree = parseOutlineText(text());
-  if(!tree) throw new Error("ไฟล์ว่างเปล่า");
+  if(!tree) throw new Error(L("ไฟล์ว่างเปล่า"));
   return treeToMap(tree, []);
 }
 // Minimal ZIP reader (stored + deflate) — no library needed
@@ -1569,7 +1723,7 @@ async function unzip(buf, wanted){
   for(let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--){
     if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
   }
-  if(eocd < 0) throw new Error("ไฟล์ไม่ใช่รูปแบบ ZIP ที่ถูกต้อง");
+  if(eocd < 0) throw new Error(L("ไฟล์ไม่ใช่รูปแบบ ZIP ที่ถูกต้อง"));
   const count = dv.getUint16(eocd + 10, true);
   let off = dv.getUint32(eocd + 16, true);
   const out = {};
@@ -1586,7 +1740,7 @@ async function unzip(buf, wanted){
     let bytes;
     if(method === 0) bytes = data;
     else if(method === 8){
-      if(typeof DecompressionStream === "undefined") throw new Error("เบราว์เซอร์นี้แตกไฟล์ไม่ได้ — ลองใช้ Chrome/Edge รุ่นใหม่");
+      if(typeof DecompressionStream === "undefined") throw new Error(L("เบราว์เซอร์นี้แตกไฟล์ไม่ได้ — ลองใช้ Chrome/Edge รุ่นใหม่"));
       bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
     } else continue;
     out[name] = dec.decode(bytes).replace(/^﻿/, "");
@@ -1595,7 +1749,7 @@ async function unzip(buf, wanted){
 }
 function xmlDoc(s){
   const d = new DOMParser().parseFromString(s, "application/xml");
-  if(d.getElementsByTagName("parsererror").length) throw new Error("อ่านโครงสร้าง XML ไม่ได้");
+  if(d.getElementsByTagName("parsererror").length) throw new Error(L("อ่านโครงสร้าง XML ไม่ได้"));
   return d;
 }
 const kidsOf = (el, name) => el ? [...el.children].filter((c) => c.localName === name) : [];
@@ -1606,7 +1760,7 @@ function treeToMap(tree, rels, opts){
   Object.assign(m, opts || {});
   const oidMap = {};
   (function build(t, parent){
-    const n = newNode(m, (t.text || "").trim() || "(ไม่มีชื่อ)", parent);
+    const n = newNode(m, (t.text || "").trim() || L("(ไม่มีชื่อ)"), parent);
     if(t.note) n.note = String(t.note).trim();
     if(t.link) n.link = String(t.link).trim();
     if(t.pri) n.pri = clamp(+t.pri || 0, 0, 5);
@@ -1623,7 +1777,7 @@ function parseMMAP(xml){
   const d = xmlDoc(xml);
   const one = d.getElementsByTagNameNS("*", "OneTopic")[0];
   const rootT = kidOf(one, "Topic");
-  if(!rootT) throw new Error("ไม่พบหัวข้อกลางในไฟล์ MindManager");
+  if(!rootT) throw new Error(L("ไม่พบหัวข้อกลางในไฟล์ MindManager"));
   const conv = (t) => {
     const node = { children: [] };
     const tx = kidOf(t, "Text");
@@ -1656,7 +1810,7 @@ function parseMMAP(xml){
 function parseXmindJSON(s){
   const sheets = JSON.parse(s);
   const sheet = Array.isArray(sheets) ? sheets[0] : sheets;
-  if(!sheet || !sheet.rootTopic) throw new Error("ไม่พบหัวข้อกลางในไฟล์ XMind");
+  if(!sheet || !sheet.rootTopic) throw new Error(L("ไม่พบหัวข้อกลางในไฟล์ XMind"));
   const conv = (t) => ({
     text: t.title || "", oid: t.id, link: t.href && !/^xap:/.test(t.href) ? t.href : "",
     note: t.notes && t.notes.plain ? t.notes.plain.content : "",
@@ -1669,7 +1823,7 @@ function parseXmindXML(s){
   const d = xmlDoc(s);
   const sheet = d.getElementsByTagNameNS("*", "sheet")[0];
   const rootT = kidOf(sheet, "topic");
-  if(!rootT) throw new Error("ไม่พบหัวข้อกลางในไฟล์ XMind");
+  if(!rootT) throw new Error(L("ไม่พบหัวข้อกลางในไฟล์ XMind"));
   const conv = (t) => {
     const title = kidOf(t, "title"), notes = kidOf(t, "notes");
     const ch = kidOf(t, "children");
@@ -1684,7 +1838,7 @@ function parseXmindXML(s){
 function parseFreeMind(s){
   const d = xmlDoc(s);
   const rootN = kidOf(d.documentElement, "node");
-  if(!rootN) throw new Error("ไม่พบหัวข้อในไฟล์ FreeMind");
+  if(!rootN) throw new Error(L("ไม่พบหัวข้อในไฟล์ FreeMind"));
   const rels = [];
   const conv = (el) => {
     let text = el.getAttribute("TEXT");
@@ -1705,10 +1859,10 @@ function parseOPML(s){
   const tops = kidsOf(body, "outline");
   const conv = (o) => ({ text: o.getAttribute("text") || o.getAttribute("title") || "", note: o.getAttribute("_note") || "",
     link: o.getAttribute("url") || o.getAttribute("htmlUrl") || "", children: kidsOf(o, "outline").map(conv) });
-  if(!tops.length) throw new Error("ไม่พบหัวข้อในไฟล์ OPML");
+  if(!tops.length) throw new Error(L("ไม่พบหัวข้อในไฟล์ OPML"));
   if(tops.length === 1) return treeToMap(conv(tops[0]), []);
   const title = d.getElementsByTagName("title")[0];
-  return treeToMap({ text: title ? title.textContent : "ผังความคิด", children: tops.map(conv) }, []);
+  return treeToMap({ text: title ? title.textContent : L("ผังความคิด"), children: tops.map(conv) }, []);
 }
 function parseJSON(s){
   const d = JSON.parse(s);
@@ -1724,7 +1878,7 @@ function parseJSON(s){
     const conv = (id) => { const n = d.nodes[id]; return { text: n.text, children: (n.children || []).filter((c) => d.nodes[c]).map(conv) }; };
     return treeToMap(conv(d.rootId), []);
   }
-  throw new Error("ไม่ใช่ไฟล์ผังความคิดที่รู้จัก");
+  throw new Error(L("ไม่ใช่ไฟล์ผังความคิดที่รู้จัก"));
 }
 function parseOutlineText(raw){
   const lines = String(raw || "").replace(/\r/g, "").split("\n").filter((l) => l.trim());
@@ -1759,18 +1913,31 @@ function parseOutlineText(raw){
     if(stack.length) stack[stack.length - 1].node.children.push(node); else roots.push(node);
     stack.push({ lv: it.lv, node });
   });
-  return roots.length === 1 ? roots[0] : { text: "ผังความคิด", children: roots };
+  return roots.length === 1 ? roots[0] : { text: L("ผังความคิด"), children: roots };
 }
 
 // ================= Init =================
+applyStatic();
 buildRibbon();
 buildPanel();
 $("#tab-add").addEventListener("click", newMapDlg);
+// ปุ่มสลับภาษา ไทย ⇄ English (เปลี่ยนเฉพาะตัวเครื่องมือ — ข้อความในแผนผังของผู้ใช้ไม่ถูกแปล)
+function setLang(l){
+  if(editing) commitEdit();
+  lang = l === "en" ? "en" : "th";
+  try{ localStorage.setItem(LANG_KEY, lang); }catch(e){ /* ignore */ }
+  applyStatic(); buildRibbon(); buildPanelContent();
+  findState = null;
+  if($("#modal").classList.contains("on")) closeModal();
+  render();
+  toast(lang === "en" ? "Language: English" : "ภาษา: ไทย");
+}
+$("#lang-btn").addEventListener("click", () => setLang(lang === "en" ? "th" : "en"));
 window.addEventListener("resize", () => { if(map) applyView(); });
 window.addEventListener("beforeunload", () => { try{ localStorage.setItem(LS_KEY, JSON.stringify(app, replacer)); }catch(e){ /* ignore */ } });
 
 if(!load()){
-  app = { maps: [mapFromTree(WELCOME, { theme: "color" })], active: null };
+  app = { maps: [mapFromTree(lang === "en" ? WELCOME_EN : WELCOME, { theme: "color" })], active: null };
 }
 if(window.innerWidth < 760) panel.classList.add("hide");
 const startId = app.maps.some((m) => m.id === app.active) ? app.active : app.maps[0].id;
