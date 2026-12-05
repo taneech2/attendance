@@ -60,6 +60,7 @@
   }
   #toolbar button:hover{ background:var(--hover-bg); }
   #toolbar button:active{ transform:scale(.95); }
+  #toolbar button:disabled{ opacity:.35; cursor:default; transform:none; background:var(--input-bg); }
   #node-count{
     margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap;
   }
@@ -86,6 +87,10 @@
   .node-g.selected rect{
     stroke:#fff; stroke-width:3px;
     filter: drop-shadow(0 0 0 3px rgba(79,70,229,.35)) drop-shadow(0 3px 8px rgba(15,23,42,.25));
+  }
+  .node-g.drop-target rect{
+    stroke:#facc15; stroke-width:4px; stroke-dasharray:7 4;
+    filter: drop-shadow(0 0 10px rgba(250,204,21,.85));
   }
   .node-g text{
     fill:#fff; text-anchor:middle; dominant-baseline:middle;
@@ -154,6 +159,8 @@
 <div id="toolbar">
   <span class="title">🧠 มายด์แมป AI</span>
   <button id="btn-new">🆕 <span class="label">เริ่มใหม่</span></button>
+  <button id="btn-undo" title="ย้อนกลับ (Ctrl+Z)" disabled>↶ <span class="label">ย้อนกลับ</span></button>
+  <button id="btn-redo" title="เดินหน้า (Ctrl+Y)" disabled>↷ <span class="label">เดินหน้า</span></button>
   <button id="btn-fit">🎯 <span class="label">จัดกึ่งกลาง</span></button>
   <button id="btn-zoomout">➖</button>
   <button id="btn-zoomin">➕</button>
@@ -193,7 +200,7 @@
     <button id="del-btn" title="ลบกิ่งที่เลือก">🗑️</button>
   </div>
   <div id="hint">
-    <b>Enter</b> แตกกิ่งลึกจากกิ่งที่เลือก · <b>Shift+Enter</b> แตกกิ่งข้าง (พี่น้อง) · คลิกโหนด=เลือก · ดับเบิลคลิก=แก้ชื่อ · ลากโหนด=ย้ายกิ่ง · ลากพื้นหลัง/นิ้ว=เลื่อนจอ · scroll/บีบนิ้ว=ซูม
+    <b>Enter</b> แตกกิ่งลึกจากกิ่งที่เลือก · <b>Shift+Enter</b> แตกกิ่งข้าง (พี่น้อง) · คลิกโหนด=เลือก · ดับเบิลคลิก=แก้ชื่อ · <b>ลากโหนดไปวางบนโหนดอื่น=ย้ายทั้งชุด</b> · ลากไปที่ว่าง=จัดตำแหน่ง · <b>Ctrl+Z</b> ย้อนกลับ · <b>Ctrl+Y</b> เดินหน้า · ลากพื้นหลัง/นิ้ว=เลื่อนจอ · scroll/บีบนิ้ว=ซูม
   </div>
 </div>
 
@@ -256,6 +263,44 @@
       if(data.view) view = data.view;
       return true;
     }catch(e){ return false; }
+  }
+
+  // ---------------- Undo / Redo ----------------
+  const HISTORY_MAX = 100;
+  let undoStack = [], redoStack = [];
+  const undoBtn = document.getElementById("btn-undo");
+  const redoBtn = document.getElementById("btn-redo");
+  function snapshot(){
+    return JSON.stringify({ nodes, rootId, selectedId, nextId, colorCounter });
+  }
+  // เรียกก่อนแก้ไขแผนผังทุกครั้ง
+  function pushHistory(){
+    undoStack.push(snapshot());
+    if(undoStack.length > HISTORY_MAX) undoStack.shift();
+    redoStack = [];
+    updateHistoryButtons();
+  }
+  function restore(snap){
+    const d = JSON.parse(snap);
+    nodes = d.nodes; rootId = d.rootId; selectedId = d.selectedId;
+    nextId = d.nextId; colorCounter = d.colorCounter;
+    saveState(); layout(); render();
+  }
+  function undo(){
+    if(!undoStack.length) return;
+    redoStack.push(snapshot());
+    restore(undoStack.pop());
+    updateHistoryButtons();
+  }
+  function redo(){
+    if(!redoStack.length) return;
+    undoStack.push(snapshot());
+    restore(redoStack.pop());
+    updateHistoryButtons();
+  }
+  function updateHistoryButtons(){
+    undoBtn.disabled = !undoStack.length;
+    redoBtn.disabled = !redoStack.length;
   }
 
   // ---------------- Layout (radial, unlimited depth) ----------------
@@ -324,6 +369,7 @@
   function addChild(parentId, text){
     const parent = nodes[parentId];
     if(!parent) return;
+    pushHistory();
     const id = "n" + (nextId++);
     const depth = parent.depth + 1;
     let color;
@@ -357,8 +403,39 @@
       if(!confirm(`ลบ "${n.text}" พร้อมกิ่งย่อยทั้งหมด (${extra} กิ่ง) ใช่หรือไม่?`)) return;
     }
     const parentId = n.parentId;
+    pushHistory();
     removeSubtree(selectedId);
     selectedId = parentId || rootId;
+    saveState(); layout(); render();
+  }
+
+  function collectSubtree(id, set = new Set()){
+    set.add(id);
+    for(const cid of nodes[id].children) collectSubtree(cid, set);
+    return set;
+  }
+  // ย้ายกิ่ง id (พร้อมกิ่งย่อยทั้งหมด) ไปเป็นลูกของ newParentId
+  function moveSubtree(id, newParentId){
+    const n = nodes[id], np = nodes[newParentId];
+    if(!n || !np || id === rootId || collectSubtree(id).has(newParentId)) return;
+    n.pin = null;
+    if(n.parentId !== newParentId){
+      const old = nodes[n.parentId];
+      old.children = old.children.filter(c => c !== id);
+      np.children.push(id);
+      n.parentId = newParentId;
+      const newDepth = np.depth + 1;
+      let color;
+      if(newDepth === 1){
+        if(n.depth === 1) color = n.color;
+        else { color = PALETTE[colorCounter % PALETTE.length]; colorCounter++; }
+      } else color = np.color;
+      (function apply(m, depth){
+        m.depth = depth; m.color = color;
+        m.children.forEach(c => apply(nodes[c], depth + 1));
+      })(n, newDepth);
+    }
+    selectedId = id;
     saveState(); layout(); render();
   }
 
@@ -367,7 +444,8 @@
     const val = prompt("แก้ไขข้อความ:", n.text);
     if(val === null) return;
     const trimmed = val.trim();
-    if(!trimmed) return;
+    if(!trimmed || trimmed === n.text) return;
+    pushHistory();
     n.text = trimmed;
     saveState(); render();
   }
@@ -480,18 +558,47 @@
     const startPin = n.pin ? { dx: n.pin.dx, dy: n.pin.dy } : { dx: 0, dy: 0 };
     const startX = e.clientX, startY = e.clientY;
     let moved = false;
+    let dropTarget = null;
+    const banned = collectSubtree(id); // ห้ามวางบนตัวเองหรือกิ่งย่อยของตัวเอง
+    const wrapRect = wrap.getBoundingClientRect();
     g.setPointerCapture(e.pointerId);
+
+    function findDropTarget(cx, cy){
+      const wx = (cx - wrapRect.left - view.x) / view.k;
+      const wy = (cy - wrapRect.top - view.y) / view.k;
+      let best = null, bestD = Infinity;
+      for(const nid in nodes){
+        if(banned.has(nid)) continue;
+        const m = nodes[nid], d = nodeDims(m);
+        if(Math.abs(wx - m.x) <= d.w / 2 + 8 && Math.abs(wy - m.y) <= d.h / 2 + 8){
+          const dd = Math.hypot(wx - m.x, wy - m.y);
+          if(dd < bestD){ best = nid; bestD = dd; }
+        }
+      }
+      return best;
+    }
+    function setDropTarget(tid){
+      if(tid === dropTarget) return;
+      if(dropTarget && domNodeMap[dropTarget]) domNodeMap[dropTarget].g.classList.remove("drop-target");
+      dropTarget = tid;
+      if(dropTarget && domNodeMap[dropTarget]) domNodeMap[dropTarget].g.classList.add("drop-target");
+    }
 
     function onMove(ev){
       const dx = (ev.clientX - startX) / view.k;
       const dy = (ev.clientY - startY) / view.k;
       if(!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 4){
         moved = true;
+        pushHistory(); // การลาก (ย้ายตำแหน่ง หรือย้ายทั้งชุด) ย้อนกลับได้
         g.classList.add("dragging");
       }
       if(moved){
         n.pin = { dx: startPin.dx + dx, dy: startPin.dy + dy };
         layout(); render();
+        setDropTarget(findDropTarget(ev.clientX, ev.clientY));
+        anchorText.textContent = dropTarget
+          ? `ปล่อยเพื่อย้าย "${n.text}" ทั้งชุด ไปไว้ใต้: ${nodes[dropTarget].text}`
+          : "ลากไปวางบนโหนดอื่นเพื่อย้ายทั้งชุด (ปล่อยที่ว่าง = แค่จัดตำแหน่ง)";
       }
     }
     function onUp(ev){
@@ -500,7 +607,10 @@
       g.removeEventListener("pointermove", onMove);
       g.removeEventListener("pointerup", onUp);
       g.removeEventListener("pointercancel", onUp);
-      if(moved) saveState();
+      const target = (ev.type === "pointerup") ? dropTarget : null;
+      setDropTarget(null);
+      if(moved && target) moveSubtree(id, target);
+      else if(moved){ saveState(); render(); }
     }
     g.addEventListener("pointermove", onMove);
     g.addEventListener("pointerup", onUp);
@@ -739,6 +849,7 @@
       }
       const hasContent = Object.keys(nodes).length > 1;
       if(hasContent && !confirm("เปิดไฟล์นี้จะแทนที่มายด์แมปปัจจุบัน ต้องการดำเนินการต่อหรือไม่?")) return;
+      pushHistory();
       nodes = data.nodes; rootId = data.rootId;
       selectedId = data.nodes[data.selectedId] ? data.selectedId : rootId;
       nextId = data.nextId || Object.keys(nodes).length + 1;
@@ -792,7 +903,8 @@
     e.target.value = "";
   });
   document.getElementById("btn-new").addEventListener("click", () => {
-    if(!confirm("เริ่มมายด์แมปใหม่ทั้งหมด? ข้อมูลเดิมจะถูกลบ")) return;
+    if(!confirm("เริ่มมายด์แมปใหม่ทั้งหมด? (กด ↶ ย้อนกลับได้ถ้าเปลี่ยนใจ)")) return;
+    pushHistory();
     freshState();
     layout();
     const rect = wrap.getBoundingClientRect();
@@ -801,6 +913,20 @@
     render();
     saveState();
     focusInput();
+  });
+
+  undoBtn.addEventListener("click", undo);
+  redoBtn.addEventListener("click", redo);
+
+  // Ctrl+Z = ย้อนกลับ, Ctrl+Y / Ctrl+Shift+Z = เดินหน้า
+  // (ถ้ากำลังพิมพ์ในช่องและมีข้อความอยู่ ปล่อยให้ช่องพิมพ์ย้อนข้อความตามปกติ)
+  document.addEventListener("keydown", (e) => {
+    if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if(k !== "z" && k !== "y") return;
+    if(document.activeElement === input && input.value !== "") return;
+    e.preventDefault();
+    if(k === "y" || (k === "z" && e.shiftKey)) redo(); else undo();
   });
 
   document.addEventListener("keydown", (e) => {

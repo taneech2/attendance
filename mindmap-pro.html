@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผังความคิดโปร — ชมสุข69</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rib:#ffffff; --line:#dfe3ea; --text:#1f2937; --muted:#6b7280;
+    --acc:#2563eb; --accbg:#e8f0fe; --brand:#2f4b7c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;overflow:hidden;}
+  body{
+    display:flex; flex-direction:column;
+    font-family:"Sarabun","Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;
+    color:var(--text); background:#eef1f6;
+  }
+  button{font-family:inherit;}
+
+  /* ---------- Ribbon ---------- */
+  #ribbon{flex:none; background:var(--rib); border-bottom:1px solid var(--line); user-select:none;}
+  #rtabs{display:flex; align-items:flex-end; gap:2px; padding:5px 8px 0; background:var(--brand); overflow-x:auto;}
+  #rtabs .brand{color:#fff; font-weight:700; font-size:15px; margin:0 14px 6px 4px; white-space:nowrap;}
+  #rtabs button{
+    background:none; border:0; color:#dbe4f5; padding:6px 14px; border-radius:7px 7px 0 0;
+    font-size:14px; cursor:pointer; white-space:nowrap;
+  }
+  #rtabs button:hover{background:rgba(255,255,255,.12);}
+  #rtabs button.on{background:var(--rib); color:var(--text); font-weight:600;}
+  #rtabs .sp{flex:1;}
+  .rpanel{display:none; align-items:stretch; padding:6px 6px 4px; overflow-x:auto; min-height:76px;}
+  .rpanel.on{display:flex;}
+  .grp{display:flex; flex-direction:column; align-items:center; padding:0 7px; border-right:1px solid var(--line); flex:none;}
+  .grp:last-child{border-right:0;}
+  .grp .btns{display:flex; gap:2px; align-items:center; flex:1; flex-wrap:nowrap;}
+  .grp .gl{font-size:11px; color:var(--muted); margin-top:2px; white-space:nowrap;}
+  .rb{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    min-width:50px; padding:3px 6px; border:1px solid transparent; border-radius:7px;
+    background:none; font-size:12px; color:var(--text); cursor:pointer; white-space:nowrap;
+  }
+  .rb .i{font-size:19px; line-height:1.15;}
+  .rb:hover{background:var(--accbg); border-color:#c7d7f7;}
+  .rb.on{background:#dbe7fd; border-color:#9dbaf2;}
+  .rb:disabled{opacity:.35; cursor:default; background:none; border-color:transparent;}
+  .sb{
+    min-width:28px; height:28px; padding:0 6px; border:1px solid var(--line); border-radius:7px;
+    background:#fff; cursor:pointer; font-size:13px; display:inline-flex; align-items:center; justify-content:center;
+  }
+  .sb:hover{border-color:var(--acc); background:var(--accbg);}
+  .sb.on{background:#dbe7fd; border-color:var(--acc);}
+  .mini-grid{display:grid; grid-template-columns:repeat(8, 28px); gap:2px;}
+  #find{width:150px; padding:6px 9px; border:1px solid var(--line); border-radius:7px; font:inherit; font-size:13px;}
+  #find-info{font-size:11px; color:var(--muted); min-width:36px; text-align:center;}
+
+  /* ---------- Main ---------- */
+  #main{flex:1; display:flex; min-height:0; position:relative;}
+  #stage{flex:1; position:relative; overflow:hidden; touch-action:none; background:#f4f6fa;}
+  #stage.relmode, #stage.relmode .topic{cursor:crosshair;}
+  #world{position:absolute; left:0; top:0; transform-origin:0 0;}
+  #world.anim{transition:transform .35s cubic-bezier(.2,.8,.2,1);}
+  #wires{position:absolute; left:0; top:0; width:1px; height:1px; overflow:visible; pointer-events:none;}
+  .rel{fill:none; stroke:#e11d48; stroke-width:1.8; stroke-dasharray:7 4;}
+  .rel.sel{stroke:#9f1239; stroke-width:3.2;}
+  .relhit{fill:none; stroke:transparent; stroke-width:14; pointer-events:stroke; cursor:pointer;}
+
+  .topic{
+    position:absolute; left:0; top:0; width:max-content; max-width:270px;
+    display:flex; align-items:center; gap:5px;
+    padding:5px 11px; border:1.5px solid transparent; border-radius:8px;
+    font-size:14px; line-height:1.35; white-space:pre-wrap; word-break:break-word;
+    cursor:pointer; user-select:none;
+  }
+  .topic .t{min-width:0; outline:none;}
+  .topic.lvl0{font-size:20px; font-weight:700; padding:11px 22px; max-width:320px;}
+  .topic.lvl1{font-size:15px; font-weight:600; padding:7px 14px;}
+  .topic.shape-rect{border-radius:0;}
+  .topic.shape-pill{border-radius:999px;}
+  .topic.shape-underline{border-radius:0; border-width:0 0 2px 0; padding:2px 4px 3px; background:transparent !important;}
+  .topic.shape-none{border-color:transparent !important; background:transparent !important;}
+  .topic.sel{outline:2.5px solid var(--acc); outline-offset:3px;}
+  .topic.editing{cursor:text; user-select:text; outline:2.5px solid #f59e0b; outline-offset:3px;}
+  .topic.editing .t{user-select:text; min-width:30px;}
+  .topic.dragsrc{opacity:.35;}
+  .topic.ghost{opacity:.8; pointer-events:none; outline:2px dashed var(--acc); outline-offset:3px; z-index:5;}
+  .topic.drop-child{outline:3px dashed #f59e0b; outline-offset:4px;}
+  .topic.drop-before{box-shadow:0 -5px 0 -1px #f59e0b;}
+  .topic.drop-after{box-shadow:0 5px 0 -1px #f59e0b;}
+  #world.org .topic.drop-before{box-shadow:-5px 0 0 -1px #f59e0b;}
+  #world.org .topic.drop-after{box-shadow:5px 0 0 -1px #f59e0b;}
+  .tog{
+    position:absolute; top:50%; right:-11px; transform:translateY(-50%);
+    min-width:18px; height:18px; padding:0 3px; border-radius:9px;
+    background:#fff; border:1.5px solid #94a3b8; color:#334155;
+    font-size:11px; font-weight:700; line-height:15px; text-align:center; cursor:pointer;
+  }
+  .dir-l .tog{right:auto; left:-11px;}
+  .shape-underline .tog{top:100%;}
+  #world.org .tog{top:auto; bottom:-11px; right:auto; left:50%; transform:translateX(-50%);}
+  .bds{display:inline-flex; align-items:center; gap:3px; flex:none;}
+  .bd{display:inline-flex; align-items:center; justify-content:center; font-size:14px; line-height:1;}
+  .pri{width:17px; height:17px; border-radius:50%; color:#fff; font-size:11px; font-weight:700;}
+  .p1{background:#dc2626;} .p2{background:#ea580c;} .p3{background:#ca8a04;} .p4{background:#16a34a;} .p5{background:#2563eb;}
+  .prog{width:16px; height:16px; border-radius:50%; border:1.5px solid #16a34a; background:conic-gradient(#16a34a var(--p), #fff 0);}
+  .due{font-size:11px; font-weight:600; background:#fff7ed; color:#9a3412; border-radius:4px; padding:2px 4px;}
+  .nt,.lnk{cursor:pointer;}
+
+  #outline{position:absolute; inset:0; overflow:auto; background:#fff; padding:22px 34px 60px; display:none;}
+  #outline.on{display:block;}
+  #outline h2{margin:0 0 12px; font-size:22px;}
+  #outline ul{list-style:none; margin:0; padding-left:22px; border-left:1px dashed #d4dae4;}
+  #outline > ul{border-left:0; padding-left:0;}
+  #outline li{margin:3px 0;}
+  #outline .oi{cursor:pointer; padding:2px 6px; border-radius:5px; display:inline-block;}
+  #outline .oi:hover{background:var(--accbg);}
+  #outline .on{font-size:12.5px; color:var(--muted); margin:0 0 4px 8px; white-space:pre-wrap;}
+
+  /* ---------- Panel ---------- */
+  #panel{width:290px; flex:none; background:#fff; border-left:1px solid var(--line); overflow-y:auto; padding:0 12px 20px;}
+  #panel.hide{display:none;}
+  #panel .ph{position:sticky; top:0; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:10px 0 8px; font-weight:700; border-bottom:1px solid var(--line); z-index:1;}
+  #panel .ph button{border:0; background:none; font-size:16px; cursor:pointer; color:var(--muted);}
+  .sec h4{margin:12px 0 6px; font-size:13px; color:#334155;}
+  .row{display:flex; gap:4px; align-items:center; flex-wrap:wrap;}
+  .sw{width:22px; height:22px; border-radius:5px; border:1px solid #cbd5e1; cursor:pointer; padding:0;}
+  .sw.on{outline:2px solid var(--acc); outline-offset:1px;}
+  .sw.def{background:repeating-linear-gradient(45deg,#fff 0 4px,#e5e7eb 4px 8px);}
+  #panel textarea, #panel input[type=text], #panel input[type=date]{
+    width:100%; border:1px solid var(--line); border-radius:7px; padding:7px 9px; font:inherit; font-size:13.5px; resize:vertical;
+  }
+  #panel textarea:focus, #panel input:focus{outline:none; border-color:var(--acc); box-shadow:0 0 0 3px rgba(37,99,235,.15);}
+  #panel .empty{color:var(--muted); font-size:13px; padding:20px 0;}
+  .linkrow{display:flex; gap:4px;} .linkrow input{flex:1;}
+
+  /* ---------- Tabs bar ---------- */
+  #tabsbar{flex:none; height:34px; display:flex; align-items:stretch; background:#e3e8f0; border-top:1px solid var(--line);}
+  #tabs{display:flex; align-items:stretch; overflow-x:auto; flex:1; min-width:0;}
+  .tab{display:flex; align-items:center; gap:6px; padding:0 10px; font-size:13px; border-right:1px solid #cdd5e1; cursor:pointer; white-space:nowrap; max-width:220px;}
+  .tab span{overflow:hidden; text-overflow:ellipsis;}
+  .tab.on{background:#fff; font-weight:600; box-shadow:inset 0 3px 0 var(--acc);}
+  .tab .x{border:0; background:none; color:var(--muted); cursor:pointer; font-size:13px; padding:0 2px; border-radius:4px;}
+  .tab .x:hover{background:#fee2e2; color:#b91c1c;}
+  #tab-add{border:0; background:none; font-size:18px; padding:0 12px; cursor:pointer; color:var(--brand);}
+  #status{display:flex; align-items:center; gap:10px; padding:0 12px; font-size:12px; color:var(--muted); white-space:nowrap;}
+
+  /* ---------- Modal / toast ---------- */
+  #modal{position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:50;}
+  #modal.on{display:flex;}
+  #modal .box{background:#fff; border-radius:14px; width:min(680px,94vw); max-height:88vh; overflow:auto; padding:18px 22px; box-shadow:0 20px 50px rgba(0,0,0,.25);}
+  #modal h3{margin:0 0 12px;}
+  .tpl-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+  .tpl{border:1px solid var(--line); border-radius:10px; padding:12px; cursor:pointer; background:#fafbfd; text-align:left; font-size:13px;}
+  .tpl:hover{border-color:var(--acc); background:var(--accbg);}
+  .tpl b{display:block; font-size:14.5px; margin-bottom:3px;}
+  .mbtns{display:flex; justify-content:flex-end; gap:8px; margin-top:14px;}
+  .btn{padding:8px 16px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:14px;}
+  .btn.pri{background:var(--acc); color:#fff; border-color:var(--acc);}
+  #modal textarea{width:100%; min-height:230px; font:inherit; font-size:14px; padding:10px; border:1px solid var(--line); border-radius:8px;}
+  .keys{width:100%; border-collapse:collapse; font-size:13.5px;}
+  .keys td{padding:5px 8px; border-bottom:1px solid #eef0f4;}
+  .keys td:first-child{white-space:nowrap; font-weight:600; width:38%;}
+  kbd{background:#f1f5f9; border:1px solid #cbd5e1; border-bottom-width:2px; border-radius:4px; padding:0 5px; font-family:inherit; font-size:12px;}
+  #toast{position:fixed; left:50%; bottom:50px; transform:translateX(-50%); background:#1f2937; color:#fff; padding:9px 16px; border-radius:9px; font-size:13.5px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:60; max-width:90vw;}
+  #toast.on{opacity:1;}
+
+  @media (max-width:760px){
+    #panel{position:absolute; right:0; top:0; bottom:0; width:86vw; max-width:330px; z-index:30; box-shadow:-8px 0 24px rgba(0,0,0,.18);}
+    .rb{min-width:44px;}
+    #rtabs .brand{display:none;}
+    #st-msg, #st-count{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="ribbon">
+  <div id="rtabs">
+    <span class="brand">🧠 ผังความคิดโปร</span>
+    <button data-tab="home" class="on">หน้าแรก</button>
+    <button data-tab="insert">แทรก</button>
+    <button data-tab="format">รูปแบบ</button>
+    <button data-tab="view">มุมมอง</button>
+    <button data-tab="file">ไฟล์</button>
+    <span class="sp"></span>
+  </div>
+  <div class="rpanel on" id="rp-home"></div>
+  <div class="rpanel" id="rp-insert"></div>
+  <div class="rpanel" id="rp-format"></div>
+  <div class="rpanel" id="rp-view"></div>
+  <div class="rpanel" id="rp-file"></div>
+</div>
+
+<div id="main">
+  <div id="stage">
+    <div id="world">
+      <svg id="wires"></svg>
+      <div id="nodes"></div>
+    </div>
+    <div id="outline"></div>
+  </div>
+  <div id="panel">
+    <div class="ph"><span>🧰 คุณสมบัติหัวข้อ</span><button id="p-close" title="ซ่อนแผง">✕</button></div>
+    <div id="p-empty" class="empty">คลิกเลือกหัวข้อก่อน</div>
+    <div id="p-body">
+      <div class="sec"><h4>ข้อความ</h4>
+        <textarea id="p-text" rows="2"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="sb" id="p-bold" title="ตัวหนา (Ctrl+B)"><b>B</b></button>
+          <button class="sb" data-size="12" title="เล็ก">ก-</button>
+          <button class="sb" data-size="" title="ปกติ">ก</button>
+          <button class="sb" data-size="18" title="ใหญ่">ก+</button>
+          <button class="sb" data-size="24" title="ใหญ่มาก">ก++</button>
+        </div>
+      </div>
+      <div class="sec"><h4>รูปร่าง</h4><div class="row" id="p-shapes"></div></div>
+      <div class="sec"><h4>สีพื้น</h4><div class="row" id="p-fills"></div></div>
+      <div class="sec"><h4>สีตัวอักษร</h4><div class="row" id="p-colors"></div></div>
+      <div class="sec"><h4>ความสำคัญ</h4><div class="row" id="p-pri"></div></div>
+      <div class="sec"><h4>ความคืบหน้า</h4><div class="row" id="p-prog"></div></div>
+      <div class="sec"><h4>ไอคอน</h4><div class="mini-grid" id="p-icons"></div></div>
+      <div class="sec"><h4>📝 โน้ต</h4><textarea id="p-note" rows="5" placeholder="รายละเอียดเพิ่มเติมของหัวข้อนี้..."></textarea></div>
+      <div class="sec"><h4>🔗 ลิงก์</h4><div class="linkrow"><input type="text" id="p-link" placeholder="https://..."><button class="sb" id="p-open" title="เปิดลิงก์">↗</button></div></div>
+      <div class="sec"><h4>📅 กำหนดส่ง</h4><input type="date" id="p-due"></div>
+      <div class="sec" style="margin-top:14px"><button class="btn" id="p-reset">↺ ล้างรูปแบบหัวข้อนี้</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="tabsbar">
+  <div id="tabs"></div>
+  <button id="tab-add" title="แผนผังใหม่">＋</button>
+  <div id="status"><span id="st-msg"></span><span id="st-count"></span><span id="st-zoom"></span></div>
+</div>
+
+<div id="modal"><div class="box" id="modal-box"></div></div>
+<div id="toast"></div>
+<input type="file" id="file-input" accept=".json,.mmap,.xmind,.mm,.opml,.txt,.md" multiple hidden>
+
+<script>
+(function(){
+"use strict";
+
+// ================= Constants =================
+const LS_KEY = "mmpro_v1";
+const PALETTE = ["#e11d48","#ea580c","#ca8a04","#16a34a","#0891b2","#2563eb","#7c3aed","#db2777","#0d9488","#9333ea"];
+const MARKERS = ["⭐","🚩","✅","❌","❓","❗","💡","⚠️","📌","🔥","👍","🎯","📞","💰","📚","🛠️"];
+const FILLS = ["#ffffff","#fef3c7","#fde68a","#fecaca","#fbcfe8","#ddd6fe","#bfdbfe","#a7f3d0","#d9f99d","#e5e7eb","#1f2937","#2f4b7c","#b91c1c","#15803d","#7c3aed"];
+const COLORS = ["#111827","#ffffff","#b91c1c","#c2410c","#a16207","#15803d","#1d4ed8","#7e22ce"];
+const SHAPES = [["rounded","▢ มน"],["rect","□ เหลี่ยม"],["pill","⬭ แคปซูล"],["underline","＿ ขีดเส้น"],["none","ไม่มีกรอบ"]];
+const THEMES = {
+  classic:{name:"คลาสสิก", bg:"#f4f6fa", wire:"#8094b4", card:"#ffffff",
+    root:{fill:"#2f4b7c",color:"#ffffff",border:"#2f4b7c",shape:"rounded"},
+    l1:{fill:"#dfe8f7",color:"#14213d",border:"#8aa5d6",shape:"rounded"},
+    l2:{fill:"transparent",color:"#1f2937",border:"#8aa5d6",shape:"underline"}},
+  color:{name:"สีสัน", bg:"#fbfbfd", wire:"#94a3b8", card:"#ffffff", branch:true, branchFill:true,
+    root:{fill:"#1f2937",color:"#ffffff",border:"#1f2937",shape:"pill"},
+    l1:{color:"#ffffff",shape:"rounded"},
+    l2:{fill:"transparent",color:"#1f2937",shape:"underline"}},
+  fresh:{name:"สดใส", bg:"#f0fdf4", wire:"#22c55e", card:"#ffffff", branch:true,
+    root:{fill:"#15803d",color:"#ffffff",border:"#15803d",shape:"pill"},
+    l1:{fill:"#ffffff",color:"#14532d",shape:"pill"},
+    l2:{fill:"transparent",color:"#1f2937",shape:"underline"}},
+  dark:{name:"มืด", bg:"#151a24", wire:"#64748b", card:"#1f2937", branch:true,
+    root:{fill:"#3b82f6",color:"#ffffff",border:"#3b82f6",shape:"rounded"},
+    l1:{fill:"#1f2937",color:"#e5e7eb",shape:"rounded"},
+    l2:{fill:"transparent",color:"#cbd5e1",shape:"underline"}},
+  mono:{name:"ขาวดำ (พิมพ์)", bg:"#ffffff", wire:"#555555", card:"#ffffff",
+    root:{fill:"#ffffff",color:"#000000",border:"#000000",shape:"rect"},
+    l1:{fill:"#ffffff",color:"#000000",border:"#000000",shape:"rounded"},
+    l2:{fill:"transparent",color:"#000000",border:"#555555",shape:"underline"}}
+};
+const LAYOUTS = [["map","🗺️","แผนผัง"],["right","➡️","ขยายขวา"],["org","🏢","ผังองค์กร"]];
+const HG0 = 56, HG = 32, VG1 = 16, VG = 8, OG = 18, OV = 46;
+
+// ================= DOM =================
+const $ = (s) => document.querySelector(s);
+const stage = $("#stage"), world = $("#world"), wiresEl = $("#wires"), nodesEl = $("#nodes");
+const outlineEl = $("#outline"), panel = $("#panel");
+
+// ================= State =================
+let app = { maps: [], active: null };
+let map = null;
+let domEls = {}, visList = [], wireRecs = [], relRecs = [];
+let selRel = null, mode = null, relFrom = null, editing = null, viewMode = "map";
+const hist = {};
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const N = (id) => map.nodes[id];
+const safeCol = (c, d) => (typeof c === "string" && /^(#[0-9a-f]{3,8}|transparent)$/i.test(c)) ? c : d;
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const replacer = (k, v) => (k && k[0] === "_") ? undefined : v;
+
+function newNode(m, text, parent){
+  const n = { id: uid(), text, parent: parent || null, children: [], collapsed: false,
+              note: "", link: "", icons: [], pri: 0, prog: -1, due: "", style: {} };
+  m.nodes[n.id] = n;
+  return n;
+}
+function newMapObj(){
+  return { id: uid(), root: null, nodes: {}, rels: [], layout: "map", theme: "classic", view: null, sel: null };
+}
+// tree = [text, [children...]] or "text"
+function mapFromTree(tree, opts){
+  const m = newMapObj();
+  Object.assign(m, opts || {});
+  (function build(t, parent){
+    const [text, kids] = Array.isArray(t) ? t : [t, []];
+    const n = newNode(m, text, parent);
+    if(parent) m.nodes[parent].children.push(n.id); else m.root = n.id;
+    (kids || []).forEach((k) => build(k, n.id));
+  })(tree, null);
+  m.sel = m.root;
+  return m;
+}
+
+// ================= Templates =================
+const TEMPLATES = [
+  { name:"ว่างเปล่า", desc:"เริ่มจากหัวข้อกลางหัวข้อเดียว", tree:["หัวข้อกลาง",[]] },
+  { name:"PDCA", desc:"วางแผน–ลงมือ–ตรวจสอบ–ปรับปรุง", tree:["ชื่องาน / โครงการ",[
+    ["P วางแผน (Plan)",["วัตถุประสงค์","เป้าหมาย / ตัวชี้วัด","ทรัพยากรที่ใช้"]],
+    ["D ลงมือทำ (Do)",["กิจกรรม","ผู้รับผิดชอบ","ระยะเวลา"]],
+    ["C ตรวจสอบ (Check)",["วิธีวัดผล","ผลที่ได้"]],
+    ["A ปรับปรุง (Act)",["สิ่งที่ต้องแก้ไข","การขยายผล"]]]] },
+  { name:"แผนโครงการ", desc:"หัวข้อเขียนโครงการแบบราชการ", tree:["ชื่อโครงการ",[
+    "หลักการและเหตุผล","วัตถุประสงค์",["เป้าหมาย",["เชิงปริมาณ","เชิงคุณภาพ"]],
+    ["วิธีดำเนินการ",["ขั้นวางแผน","ขั้นดำเนินการ","ขั้นสรุปผล"]],
+    "ระยะเวลา / สถานที่","งบประมาณ","ผลที่คาดว่าจะได้รับ","การประเมินผล"]] },
+  { name:"SWOT", desc:"วิเคราะห์จุดแข็ง จุดอ่อน โอกาส อุปสรรค", tree:["วิเคราะห์ SWOT",[
+    ["จุดแข็ง (S)",["..."]],["จุดอ่อน (W)",["..."]],["โอกาส (O)",["..."]],["อุปสรรค (T)",["..."]]]] },
+  { name:"5W1H", desc:"ใคร ทำอะไร ที่ไหน เมื่อไร ทำไม อย่างไร", tree:["เรื่อง",[
+    "ใคร (Who)","ทำอะไร (What)","ที่ไหน (Where)","เมื่อไร (When)","ทำไม (Why)","อย่างไร (How)"]] },
+  { name:"วาระการประชุม", desc:"ระเบียบวาระที่ 1–5", tree:["การประชุมครั้งที่ .../....",[
+    "วาระที่ 1 เรื่องที่ประธานแจ้งให้ที่ประชุมทราบ","วาระที่ 2 รับรองรายงานการประชุมครั้งที่แล้ว",
+    "วาระที่ 3 เรื่องสืบเนื่อง","วาระที่ 4 เรื่องเพื่อพิจารณา","วาระที่ 5 เรื่องอื่น ๆ"]] },
+  { name:"แผนการสอน", desc:"หน่วยการเรียนรู้ 1 หน่วย", tree:["หน่วยที่ ... ชื่อหน่วย",[
+    "จุดประสงค์การเรียนรู้","สาระการเรียนรู้",
+    ["กิจกรรมการเรียนรู้",["ขั้นนำ","ขั้นสอน / สาธิต","ขั้นฝึกปฏิบัติ","ขั้นสรุป"]],
+    "สื่อและแหล่งเรียนรู้",["การวัดและประเมินผล",["ชิ้นงาน","แบบทดสอบ","คุณธรรม จริยธรรม"]]]] }
+];
+const WELCOME = ["ผังความคิดโปร — เริ่มต้นที่นี่",[
+  ["สร้างหัวข้อ",["Enter = หัวข้อใหม่ระดับเดียวกัน","Tab หรือ Insert = หัวข้อย่อย","พิมพ์ทับได้ทันที / F2 = แก้ข้อความ"]],
+  ["จัดระเบียบ",["ลากหัวข้อไปวางบนหัวข้ออื่น = ย้ายทั้งกิ่ง","ลากไปขอบบน/ล่างของหัวข้อ = แทรกก่อน/หลัง","Space = ยุบ/ขยายกิ่ง"]],
+  ["ย้อนกลับได้เสมอ",["Ctrl+Z ย้อนกลับ","Ctrl+Y เดินหน้า"]],
+  ["ตกแต่ง",["ธีม 5 แบบ · ผัง 3 แบบ","ไอคอน ความสำคัญ ความคืบหน้า","โน้ต ลิงก์ กำหนดส่ง"]],
+  ["ไฟล์",["เปิดไฟล์ MindManager (.mmap)","เปิด XMind / FreeMind / OPML","ส่งออก PNG · Word · Markdown"]],
+  ["หลายแผนผัง",["แท็บด้านล่างซ้าย เหมือนชีตใน Excel","กด ＋ เพื่อเลือกแม่แบบ"]]
+]];
+
+// ================= Storage =================
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(app, replacer)); }
+    catch(e){ toast("⚠️ บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็ม?) — กรุณาบันทึกเป็นไฟล์"); }
+  }, 250);
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(LS_KEY));
+    if(d && Array.isArray(d.maps) && d.maps.length){
+      app = d;
+      app.maps = app.maps.filter((m) => m && m.nodes && m.nodes[m.root]);
+      if(app.maps.length) return true;
+    }
+  }catch(e){ /* ignore */ }
+  return false;
+}
+
+// ================= Undo / Redo (per map) =================
+function H(){ return hist[map.id] || (hist[map.id] = { u: [], r: [] }); }
+function snap(){ return JSON.stringify(map, (k, v) => (k === "view" || (k && k[0] === "_")) ? undefined : v); }
+function pushHistory(){
+  const h = H();
+  h.u.push(snap());
+  if(h.u.length > 150) h.u.shift();
+  h.r = [];
+}
+function restore(s){
+  const m = JSON.parse(s);
+  m.view = map.view;
+  const i = app.maps.indexOf(map);
+  app.maps[i] = m; map = m;
+  if(!map.nodes[map.sel]) map.sel = map.root;
+  selRel = null;
+  render(); save();
+}
+function undo(){
+  if(editing) commitEdit();
+  const h = H(); if(!h.u.length) return;
+  h.r.push(snap()); restore(h.u.pop());
+}
+function redo(){
+  if(editing) commitEdit();
+  const h = H(); if(!h.r.length) return;
+  h.u.push(snap()); restore(h.r.pop());
+}
+
+// ================= Derived props =================
+function prepass(){
+  const r = N(map.root);
+  r._d = 0; r.collapsed = false;
+  r.children.forEach((cid, i) => {
+    (function w(id, d, bc){
+      const n = N(id); n._d = d; n._bc = bc;
+      n.children.forEach((c) => w(c, d + 1, bc));
+    })(cid, 1, PALETTE[i % PALETTE.length]);
+  });
+}
+const kids = (n) => n.collapsed ? [] : n.children;
+function theme(){ return THEMES[map.theme] || THEMES.classic; }
+function eff(n){
+  const th = theme();
+  const base = n._d === 0 ? th.root : n._d === 1 ? th.l1 : th.l2;
+  const s = Object.assign({}, base);
+  s.wire = th.wire;
+  if(th.branch && n._d > 0){
+    s.border = n._bc; s.wire = n._bc;
+    if(n._d === 1 && th.branchFill) s.fill = n._bc;
+  }
+  Object.assign(s, n.style || {});
+  if(map.layout === "org" && s.shape === "underline"){
+    s.shape = "rounded";
+    if(!s.fill || s.fill === "transparent") s.fill = th.card;
+  }
+  if(!s.border) s.border = "transparent";
+  return s;
+}
+function countDesc(n){ let c = 0; n.children.forEach((id) => { c += 1 + countDesc(N(id)); }); return c; }
+function subtreeSet(id){ const s = new Set(); (function w(i){ s.add(i); N(i).children.forEach(w); })(id); return s; }
+
+// ================= Render =================
+function makeTopic(n){
+  const s = eff(n);
+  const el = document.createElement("div");
+  el.className = "topic lvl" + Math.min(n._d, 2) + " shape-" + s.shape + (n.id === map.sel && !selRel ? " sel" : "");
+  el.dataset.id = n.id;
+  el.style.background = safeCol(s.fill, "transparent");
+  el.style.color = safeCol(s.color, "#1f2937");
+  el.style.borderColor = safeCol(s.border, "transparent");
+  if(s.bold !== undefined) el.style.fontWeight = s.bold ? "700" : "400";
+  if(s.size) el.style.fontSize = s.size + "px";
+
+  const pre = document.createElement("span"); pre.className = "bds";
+  if(n.pri){ const b = document.createElement("span"); b.className = "bd pri p" + n.pri; b.textContent = n.pri; b.title = "ความสำคัญ " + n.pri; pre.appendChild(b); }
+  if(n.prog >= 0){ const b = document.createElement("span"); b.className = "bd prog"; b.style.setProperty("--p", n.prog + "%"); b.title = "คืบหน้า " + n.prog + "%"; pre.appendChild(b); }
+  (n.icons || []).forEach((ic) => { const b = document.createElement("span"); b.className = "bd ico"; b.textContent = ic; pre.appendChild(b); });
+  if(pre.childNodes.length) el.appendChild(pre);
+
+  const t = document.createElement("span"); t.className = "t"; t.textContent = n.text || " ";
+  el.appendChild(t);
+
+  const post = document.createElement("span"); post.className = "bds";
+  if(n.due){ const b = document.createElement("span"); b.className = "bd due"; b.textContent = "📅 " + fmtDate(n.due); post.appendChild(b); }
+  if(n.note){ const b = document.createElement("span"); b.className = "bd nt"; b.textContent = "📝"; b.title = n.note.slice(0, 300); post.appendChild(b); }
+  if(n.link){ const b = document.createElement("span"); b.className = "bd lnk"; b.textContent = "🔗"; b.title = n.link; post.appendChild(b); }
+  if(post.childNodes.length) el.appendChild(post);
+
+  if(n.children.length && n._d > 0){
+    const tg = document.createElement("button");
+    tg.className = "tog"; tg.tabIndex = -1;
+    tg.textContent = n.collapsed ? "+" + countDesc(n) : "−";
+    tg.title = n.collapsed ? "ขยายกิ่ง (Space)" : "ยุบกิ่ง (Space)";
+    el.appendChild(tg);
+  }
+  return el;
+}
+function fmtDate(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? `${+m[3]}/${+m[2]}/${+m[1] + 543}` : iso;
+}
+
+function render(){
+  if(!map) return;
+  prepass();
+  const th = theme();
+  stage.style.background = th.bg;
+  world.classList.toggle("org", map.layout === "org");
+  nodesEl.textContent = "";
+  const vis = [];
+  (function walk(id){ vis.push(id); kids(N(id)).forEach(walk); })(map.root);
+  const els = {};
+  for(const id of vis){ const el = makeTopic(N(id)); nodesEl.appendChild(el); els[id] = el; }
+  for(const id of vis){ const n = N(id), el = els[id]; n._w = el.offsetWidth; n._h = el.offsetHeight; }
+  layout();
+  for(const id of vis){
+    const n = N(id), el = els[id];
+    el.style.left = (n._x - n._w / 2) + "px";
+    el.style.top = (n._y - n._h / 2) + "px";
+    if(n._dir < 0) el.classList.add("dir-l");
+  }
+  domEls = els; visList = vis;
+  drawWires(vis);
+  if(viewMode === "outline") renderOutline();
+  updateUI();
+}
+
+// ================= Layout =================
+function subH(id){
+  const n = N(id), ks = kids(n);
+  if(!ks.length) return (n._sh = n._h);
+  const gap = n._d === 0 ? VG1 : VG;
+  let s = 0; ks.forEach((c) => { s += subH(c); });
+  s += gap * (ks.length - 1);
+  return (n._sh = Math.max(n._h, s));
+}
+function placeGroup(p, list, dir){
+  const tot = list.reduce((a, c) => a + N(c)._sh, 0) + VG1 * Math.max(0, list.length - 1);
+  let y = p._y - tot / 2;
+  list.forEach((c) => {
+    const cn = N(c);
+    placeH(c, p._x + dir * (p._w / 2 + HG0 + cn._w / 2), y + cn._sh / 2, dir);
+    y += cn._sh + VG1;
+  });
+}
+function placeH(id, x, y, dir){
+  const n = N(id); n._x = x; n._y = y; n._dir = dir;
+  const ks = kids(n); if(!ks.length) return;
+  if(n._d === 0){ placeGroup(n, ks, dir); return; }
+  const tot = ks.reduce((a, c) => a + N(c)._sh, 0) + VG * (ks.length - 1);
+  let yy = y - tot / 2;
+  ks.forEach((c) => {
+    const cn = N(c);
+    placeH(c, x + dir * (n._w / 2 + HG + cn._w / 2), yy + cn._sh / 2, dir);
+    yy += cn._sh + VG;
+  });
+}
+function subW(id){
+  const n = N(id), ks = kids(n);
+  if(!ks.length) return (n._sw = n._w);
+  let s = 0; ks.forEach((c) => { s += subW(c); });
+  s += OG * (ks.length - 1);
+  return (n._sw = Math.max(n._w, s));
+}
+function placeV(id, x, y){
+  const n = N(id); n._x = x; n._y = y; n._dir = 1;
+  const ks = kids(n); if(!ks.length) return;
+  const tot = ks.reduce((a, c) => a + N(c)._sw, 0) + OG * (ks.length - 1);
+  let xx = x - tot / 2;
+  const rowTop = y + n._h / 2 + OV;
+  ks.forEach((c) => { const cn = N(c); placeV(c, xx + cn._sw / 2, rowTop + cn._h / 2); xx += cn._sw + OG; });
+}
+function layout(){
+  const r = N(map.root);
+  if(map.layout === "org"){ subW(r.id); placeV(r.id, 0, 0); return; }
+  if(map.layout === "right"){ subH(r.id); placeH(r.id, 0, 0, 1); return; }
+  const ks = kids(r);
+  ks.forEach(subH);
+  r._x = 0; r._y = 0; r._dir = 1;
+  // แบ่งซ้าย/ขวาตามจำนวน (ครึ่งแรกขวา ตามเข็มนาฬิกา) — กิ่งไม่กระโดดข้างเวลาเพิ่มหัวข้อย่อย
+  const half = Math.ceil(ks.length / 2);
+  const right = ks.slice(0, half), left = ks.slice(half);
+  placeGroup(r, right, 1);
+  placeGroup(r, left.reverse(), -1);
+}
+
+// ================= Wires & relationships =================
+function hPath(p, c){
+  const dir = c._dir, ps = eff(p).shape, cs = eff(c).shape;
+  const a = p._d === 0
+    ? { x: p._x + dir * p._w * 0.32, y: p._y }
+    : { x: p._x + dir * p._w / 2, y: ps === "underline" ? p._y + p._h / 2 : p._y };
+  const b = { x: c._x - dir * c._w / 2, y: cs === "underline" ? c._y + c._h / 2 : c._y };
+  const k = Math.max(10, Math.abs(b.x - a.x) * 0.55);
+  return `M${a.x} ${a.y}C${a.x + dir * k} ${a.y} ${b.x - dir * k} ${b.y} ${b.x} ${b.y}`;
+}
+function orgPath(p, c){
+  const ax = p._x, ay = p._y + p._h / 2, by = c._y - c._h / 2, my = ay + OV / 2;
+  return `M${ax} ${ay}V${my}H${c._x}V${by}`;
+}
+function edgePt(n, tx, ty){
+  const dx = tx - n._x, dy = ty - n._y;
+  const s = Math.min((n._w / 2 + 5) / (Math.abs(dx) || 1e-6), (n._h / 2 + 5) / (Math.abs(dy) || 1e-6));
+  return { x: n._x + dx * s, y: n._y + dy * s };
+}
+function relGeom(r){
+  const A = N(r.from), B = N(r.to);
+  const mx = (A._x + B._x) / 2, my = (A._y + B._y) / 2;
+  const dx = B._x - A._x, dy = B._y - A._y, len = Math.hypot(dx, dy) || 1;
+  const bend = Math.min(140, len * 0.3);
+  const c = { x: mx - dy / len * bend, y: my + dx / len * bend };
+  const a = edgePt(A, c.x, c.y), b = edgePt(B, c.x, c.y);
+  return { a, b, c, d: `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}` };
+}
+function drawWires(vis){
+  const visSet = new Set(vis);
+  let html = '<defs><marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e11d48"/></marker></defs>';
+  wireRecs = []; relRecs = [];
+  for(const id of vis){
+    const n = N(id); if(!n.parent) continue;
+    const p = N(n.parent);
+    const d = map.layout === "org" ? orgPath(p, n) : hPath(p, n);
+    const w = n._d === 1 ? 3 : n._d === 2 ? 2 : 1.5;
+    const col = safeCol(eff(n).wire, "#94a3b8");
+    wireRecs.push({ d, col, w });
+    html += `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  map.rels = map.rels.filter((r) => map.nodes[r.from] && map.nodes[r.to]);
+  for(const r of map.rels){
+    if(!visSet.has(r.from) || !visSet.has(r.to)) continue;
+    const g = relGeom(r);
+    relRecs.push(g);
+    html += `<path class="rel${r.id === selRel ? " sel" : ""}" d="${g.d}" marker-end="url(#arr)"/>`;
+    html += `<path class="relhit" data-rel="${esc(r.id)}" d="${g.d}"><title>ความสัมพันธ์ — คลิกเลือก แล้วกด Delete เพื่อลบ</title></path>`;
+  }
+  wiresEl.innerHTML = html;
+}
+
+// ================= View =================
+function applyView(){
+  const v = map.view;
+  world.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`;
+  $("#st-zoom").textContent = Math.round(v.k * 100) + "%";
+}
+function animView(){ world.classList.add("anim"); applyView(); setTimeout(() => world.classList.remove("anim"), 380); }
+function bounds(){
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for(const id of visList){
+    const n = N(id);
+    minX = Math.min(minX, n._x - n._w / 2); maxX = Math.max(maxX, n._x + n._w / 2);
+    minY = Math.min(minY, n._y - n._h / 2); maxY = Math.max(maxY, n._y + n._h / 2);
+  }
+  for(const g of relRecs){ minX = Math.min(minX, g.c.x); maxX = Math.max(maxX, g.c.x); minY = Math.min(minY, g.c.y); maxY = Math.max(maxY, g.c.y); }
+  return { minX, maxX, minY, maxY };
+}
+function fit(anim){
+  const b = bounds(), r = stage.getBoundingClientRect(), pad = 50;
+  const k = clamp(Math.min(r.width / (b.maxX - b.minX + pad * 2), r.height / (b.maxY - b.minY + pad * 2)), 0.15, 1.3);
+  map.view = { k, x: r.width / 2 - (b.minX + b.maxX) / 2 * k, y: r.height / 2 - (b.minY + b.maxY) / 2 * k };
+  anim === false ? applyView() : animView();
+  save();
+}
+function zoomAt(f, cx, cy){
+  const v = map.view, r = stage.getBoundingClientRect();
+  if(cx == null){ cx = r.width / 2; cy = r.height / 2; }
+  const k = clamp(v.k * f, 0.12, 3);
+  const wx = (cx - v.x) / v.k, wy = (cy - v.y) / v.k;
+  v.x = cx - wx * k; v.y = cy - wy * k; v.k = k;
+  applyView(); save();
+}
+function zoomTo(k){ zoomAt(k / map.view.k); }
+function ensureVisible(id){
+  const n = N(id), v = map.view, r = stage.getBoundingClientRect();
+  if(!n || n._x == null) return;
+  const sx = n._x * v.k + v.x, sy = n._y * v.k + v.y, m = 70;
+  if(sx < m || sx > r.width - m || sy < m || sy > r.height - m){
+    v.x = r.width / 2 - n._x * v.k; v.y = r.height / 2 - n._y * v.k;
+    animView(); save();
+  }
+}
+function toWorld(cx, cy){
+  const r = stage.getBoundingClientRect(), v = map.view;
+  return { x: (cx - r.left - v.x) / v.k, y: (cy - r.top - v.y) / v.k };
+}
+
+// ================= Selection & operations =================
+function select(id){
+  if(!map.nodes[id]) return;
+  map.sel = id; selRel = null;
+  for(const k in domEls) domEls[k].classList.toggle("sel", k === id);
+  wiresEl.querySelectorAll(".rel.sel").forEach((p) => p.classList.remove("sel"));
+  updateUI(); save();
+}
+function cur(){ return map.nodes[map.sel] || null; }
+function addChild(pid){
+  const p = map.nodes[pid]; if(!p) return;
+  pushHistory();
+  p.collapsed = false;
+  const n = newNode(map, p.parent ? "หัวข้อย่อย" : "หัวข้อหลัก", p.id);
+  p.children.push(n.id);
+  map.sel = n.id; selRel = null;
+  render(); ensureVisible(n.id); startEdit(n.id, null, true); save();
+}
+function addSibling(){
+  const s = cur(); if(!s) return;
+  if(!s.parent) return addChild(s.id);
+  pushHistory();
+  const p = N(s.parent);
+  const n = newNode(map, p.parent ? "หัวข้อย่อย" : "หัวข้อหลัก", p.id);
+  p.children.splice(p.children.indexOf(s.id) + 1, 0, n.id);
+  map.sel = n.id; selRel = null;
+  render(); ensureVisible(n.id); startEdit(n.id, null, true); save();
+}
+function delSel(){
+  if(selRel){
+    pushHistory();
+    map.rels = map.rels.filter((r) => r.id !== selRel);
+    selRel = null; render(); save();
+    toast("ลบเส้นความสัมพันธ์แล้ว — Ctrl+Z เพื่อย้อนกลับ");
+    return;
+  }
+  const s = cur(); if(!s) return;
+  if(!s.parent){ toast("ลบหัวข้อกลางไม่ได้ — ใช้ ＋ เพื่อเริ่มแผนผังใหม่"); return; }
+  pushHistory();
+  const p = N(s.parent), idx = p.children.indexOf(s.id);
+  p.children.splice(idx, 1);
+  const gone = subtreeSet(s.id);
+  gone.forEach((id) => delete map.nodes[id]);
+  map.rels = map.rels.filter((r) => !gone.has(r.from) && !gone.has(r.to));
+  map.sel = p.children[idx] || p.children[idx - 1] || p.id;
+  render(); save();
+  toast(`ลบ ${gone.size} หัวข้อ — กด Ctrl+Z เพื่อย้อนกลับ`);
+}
+// move id under {parent} (append) or next to {ref} ('before'|'after')
+function moveNode(id, dest){
+  if(id === map.root) return;
+  const n = N(id);
+  const parentId = dest.ref ? N(dest.ref).parent : dest.parent;
+  if(!parentId || subtreeSet(id).has(parentId)) return;
+  pushHistory();
+  const op = N(n.parent);
+  op.children.splice(op.children.indexOf(id), 1);
+  const P = N(parentId);
+  let idx = P.children.length;
+  if(dest.ref) idx = P.children.indexOf(dest.ref) + (dest.where === "after" ? 1 : 0);
+  P.children.splice(idx, 0, id);
+  n.parent = parentId; P.collapsed = false;
+  map.sel = id; selRel = null;
+  render(); save();
+}
+function moveSib(delta){
+  const s = cur(); if(!s || !s.parent) return;
+  const p = N(s.parent), i = p.children.indexOf(s.id), j = i + delta;
+  if(j < 0 || j >= p.children.length) return;
+  pushHistory();
+  [p.children[i], p.children[j]] = [p.children[j], p.children[i]];
+  render(); save();
+}
+function toggleCollapse(id){
+  const n = map.nodes[id]; if(!n || !n.parent || !n.children.length) return;
+  n.collapsed = !n.collapsed;
+  render(); save();
+}
+function setAllCollapsed(c){
+  Object.values(map.nodes).forEach((n) => { if(n.parent && n.children.length) n.collapsed = c; });
+  if(c){ let s = cur(); while(s && s.parent && N(s.parent).collapsed){ s = N(s.parent); } if(s) map.sel = s.id; }
+  render(); fit(); save();
+}
+function setStyle(prop, val){
+  const n = cur(); if(!n) return;
+  pushHistory();
+  n.style = n.style || {};
+  if(val === undefined || val === "") delete n.style[prop]; else n.style[prop] = val;
+  if(prop === "fill" && val && val !== "transparent"){
+    const sh = eff(n).shape;
+    if(sh === "underline" || sh === "none") n.style.shape = "rounded";
+  }
+  render(); save();
+}
+function toggleBold(){
+  const n = cur(); if(!n) return;
+  const el = domEls[n.id];
+  const isBold = el ? parseInt(getComputedStyle(el).fontWeight, 10) >= 600 : false;
+  setStyle("bold", !isBold);
+}
+function setField(prop, val){
+  const n = cur(); if(!n) return;
+  pushHistory(); n[prop] = val; render(); save();
+}
+function setPri(p){ const n = cur(); if(n) setField("pri", n.pri === p ? 0 : p); }
+function setProg(p){ const n = cur(); if(n) setField("prog", n.prog === p ? -1 : p); }
+function toggleIcon(ic){
+  const n = cur(); if(!n) return;
+  const icons = (n.icons || []).slice(), i = icons.indexOf(ic);
+  if(i >= 0) icons.splice(i, 1); else icons.push(ic);
+  setField("icons", icons);
+}
+function clearIcons(){
+  const n = cur(); if(!n) return;
+  pushHistory(); n.icons = []; n.pri = 0; n.prog = -1; render(); save();
+}
+function resetStyle(){ const n = cur(); if(n){ pushHistory(); n.style = {}; render(); save(); } }
+function setTheme(t){ pushHistory(); map.theme = t; render(); save(); }
+function setLayout(l){ pushHistory(); map.layout = l; render(); fit(); save(); }
+
+// ---- relationships ----
+function startRel(){
+  const s = cur(); if(!s){ toast("เลือกหัวข้อต้นทางก่อน"); return; }
+  mode = "rel"; relFrom = s.id;
+  stage.classList.add("relmode");
+  status("↝ คลิกหัวข้อปลายทางเพื่อเชื่อมความสัมพันธ์ (Esc = ยกเลิก)");
+}
+function endMode(){ mode = null; relFrom = null; stage.classList.remove("relmode"); status(""); }
+function finishRel(to){
+  const from = relFrom; endMode();
+  if(!from || from === to || !map.nodes[from] || !map.nodes[to]) return;
+  if(map.rels.some((r) => r.from === from && r.to === to)) return;
+  pushHistory();
+  map.rels.push({ id: uid(), from, to });
+  render(); save();
+  toast("เชื่อมความสัมพันธ์แล้ว");
+}
+
+// ---- spatial keyboard navigation ----
+function nav(dx, dy){
+  const c = cur(); if(!c) return;
+  let best = null, bs = Infinity;
+  for(const id of visList){
+    if(id === c.id) continue;
+    const n = N(id), vx = n._x - c._x, vy = n._y - c._y;
+    const along = dx ? vx * dx : vy * dy;
+    if(along <= 4) continue;
+    const perp = dx ? Math.abs(vy) : Math.abs(vx);
+    const score = along + perp * 2.2;
+    if(score < bs){ bs = score; best = id; }
+  }
+  if(best){ select(best); ensureVisible(best); }
+}
+
+// ================= In-place editing =================
+function startEdit(id, firstChar, isNew){
+  if(viewMode !== "map") return;
+  const el = domEls[id]; if(!el) return;
+  const n = N(id), t = el.querySelector(".t");
+  editing = { id, old: n.text, isNew: !!isNew, t };
+  el.classList.add("editing");
+  try{ t.contentEditable = "plaintext-only"; }catch(e){ t.contentEditable = "true"; }
+  if(t.contentEditable !== "plaintext-only") t.contentEditable = "true";
+  if(firstChar != null) t.textContent = firstChar;
+  t.focus({ preventScroll: true });
+  const range = document.createRange();
+  range.selectNodeContents(t);
+  if(firstChar != null) range.collapse(false);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  t.addEventListener("keydown", onEditKey);
+  t.addEventListener("blur", () => commitEdit(), { once: true });
+  status("✏️ กำลังแก้ข้อความ — Enter = ตกลง · Shift+Enter = ขึ้นบรรทัดใหม่ · Esc = ยกเลิก");
+}
+function onEditKey(e){
+  e.stopPropagation();
+  if(e.isComposing) return;
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); commitEdit(); }
+  else if(e.key === "Escape"){ e.preventDefault(); cancelEdit(); }
+  else if(e.key === "Tab"){ e.preventDefault(); const id = editing.id; commitEdit(); addChild(id); }
+}
+function commitEdit(){
+  if(!editing) return;
+  const ed = editing; editing = null;
+  const n = map.nodes[ed.id];
+  const val = (ed.t.innerText || "").replace(/ /g, " ").replace(/\n+$/, "").trim();
+  if(n && val && val !== ed.old){
+    if(!ed.isNew) pushHistory();
+    n.text = val;
+  }
+  status(""); render(); save();
+}
+function cancelEdit(){
+  if(!editing) return;
+  editing = null; status(""); render();
+}
+
+// ================= Pointer: stage =================
+const bgPointers = new Map();
+let pan = null, pinch = null, bgMoved = false;
+
+stage.addEventListener("pointerdown", (e) => {
+  if(viewMode !== "map" || e.button === 2) return;
+  if(editing && !e.target.closest(".editing")) commitEdit();
+  if(e.target.closest(".editing")) return;
+  const ae = document.activeElement;
+  if(ae && ae !== document.body && /INPUT|TEXTAREA/.test(ae.tagName)) ae.blur();
+  const tog = e.target.closest(".tog");
+  if(tog){ e.preventDefault(); toggleCollapse(tog.parentElement.dataset.id); return; }
+  if(e.target.closest(".nt,.lnk")) return;
+  const relEl = e.target.closest(".relhit");
+  if(relEl){
+    e.preventDefault(); selRel = relEl.dataset.rel;
+    for(const k in domEls) domEls[k].classList.remove("sel");
+    drawWires(visList); updateUI(); return;
+  }
+  const tp = e.target.closest(".topic");
+  if(tp && bgPointers.size === 0){ onTopicDown(e, tp.dataset.id); return; }
+  // background: pan / pinch
+  bgPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  stage.setPointerCapture(e.pointerId);
+  bgMoved = false;
+  if(bgPointers.size === 1) pan = { sx: e.clientX, sy: e.clientY, vx: map.view.x, vy: map.view.y };
+  else if(bgPointers.size === 2) startPinch();
+});
+function startPinch(){
+  const p = [...bgPointers.values()];
+  pan = null;
+  pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, mx: (p[0].x + p[1].x) / 2, my: (p[0].y + p[1].y) / 2,
+            k: map.view.k, vx: map.view.x, vy: map.view.y };
+}
+stage.addEventListener("pointermove", (e) => {
+  if(!bgPointers.has(e.pointerId)) return;
+  bgPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const v = map.view;
+  if(bgPointers.size === 1 && pan){
+    if(Math.hypot(e.clientX - pan.sx, e.clientY - pan.sy) > 3) bgMoved = true;
+    v.x = pan.vx + e.clientX - pan.sx; v.y = pan.vy + e.clientY - pan.sy; applyView();
+  } else if(bgPointers.size === 2 && pinch){
+    bgMoved = true;
+    const p = [...bgPointers.values()], r = stage.getBoundingClientRect();
+    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+    const k = clamp(pinch.k * d / pinch.d, 0.12, 3);
+    const mx = (p[0].x + p[1].x) / 2 - r.left, my = (p[0].y + p[1].y) / 2 - r.top;
+    const wx = (pinch.mx - r.left - pinch.vx) / pinch.k, wy = (pinch.my - r.top - pinch.vy) / pinch.k;
+    v.k = k; v.x = mx - wx * k; v.y = my - wy * k; applyView();
+  }
+});
+function endBg(e){
+  if(!bgPointers.has(e.pointerId)) return;
+  bgPointers.delete(e.pointerId);
+  if(bgPointers.size === 1){ const [p] = bgPointers.values(); pinch = null; pan = { sx: p.x, sy: p.y, vx: map.view.x, vy: map.view.y }; }
+  else if(bgPointers.size === 0){
+    pan = null; pinch = null; save();
+    if(!bgMoved){
+      if(mode) endMode();
+      if(selRel){ selRel = null; drawWires(visList); if(domEls[map.sel]) domEls[map.sel].classList.add("sel"); updateUI(); }
+    }
+  }
+}
+stage.addEventListener("pointerup", endBg);
+stage.addEventListener("pointercancel", endBg);
+stage.addEventListener("wheel", (e) => {
+  if(viewMode !== "map") return;
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  zoomAt(Math.pow(1.0015, -e.deltaY), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+stage.addEventListener("click", (e) => {
+  const nt = e.target.closest(".nt"), ln = e.target.closest(".lnk");
+  if(!nt && !ln) return;
+  const id = e.target.closest(".topic").dataset.id;
+  select(id);
+  if(ln) openLink(N(id).link);
+  else { showPanel(true); setTimeout(() => $("#p-note").focus(), 30); }
+});
+stage.addEventListener("dblclick", (e) => {
+  const tp = e.target.closest(".topic");
+  if(tp && !tp.classList.contains("editing") && !e.target.closest(".tog,.nt,.lnk")){ select(tp.dataset.id); startEdit(tp.dataset.id); }
+});
+
+function onTopicDown(e, id){
+  e.preventDefault();
+  const sx = e.clientX, sy = e.clientY, pid = e.pointerId;
+  let drag = null;
+  const move = (ev) => {
+    if(ev.pointerId !== pid) return;
+    if(!drag){
+      if(Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+      if(mode){ return; }
+      drag = id === map.root ? { pan: true, vx: map.view.x, vy: map.view.y } : beginDrag(id);
+      if(!drag) return;
+    }
+    if(drag.pan){ map.view.x = drag.vx + ev.clientX - sx; map.view.y = drag.vy + ev.clientY - sy; applyView(); return; }
+    dragMove(drag, ev);
+  };
+  const up = (ev) => {
+    if(ev.pointerId !== pid) return;
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+    if(!drag){
+      if(mode === "rel") finishRel(id); else select(id);
+    } else if(drag.pan) save();
+    else endDrag(drag, ev.type === "pointerup");
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+}
+function beginDrag(id){
+  const el = domEls[id]; if(!el) return null;
+  const ghost = el.cloneNode(true);
+  ghost.classList.remove("sel"); ghost.classList.add("ghost");
+  nodesEl.appendChild(ghost);
+  el.classList.add("dragsrc");
+  return { id, ghost, ban: subtreeSet(id), target: null, where: null };
+}
+function dragMove(drag, ev){
+  const w = toWorld(ev.clientX, ev.clientY), n = N(drag.id);
+  drag.ghost.style.left = (w.x - n._w / 2) + "px";
+  drag.ghost.style.top = (w.y - n._h / 2) + "px";
+  let target = null, where = null;
+  for(const id of visList){
+    if(drag.ban.has(id)) continue;
+    const m = N(id);
+    if(Math.abs(w.x - m._x) <= m._w / 2 + 8 && Math.abs(w.y - m._y) <= m._h / 2 + 8){
+      target = id;
+      if(!m.parent) where = "child";
+      else{
+        const rel = map.layout === "org"
+          ? (w.x - (m._x - m._w / 2)) / m._w
+          : (w.y - (m._y - m._h / 2)) / m._h;
+        where = rel < 0.28 ? "before" : rel > 0.72 ? "after" : "child";
+      }
+      break;
+    }
+  }
+  if(target !== drag.target || where !== drag.where){
+    if(drag.target && domEls[drag.target]) domEls[drag.target].classList.remove("drop-child", "drop-before", "drop-after");
+    drag.target = target; drag.where = where;
+    if(target) domEls[target].classList.add("drop-" + where);
+    const tt = target ? N(target).text : "";
+    status(!target ? "ลากไปวางบนหัวข้อปลายทาง (ปล่อยที่ว่าง = ยกเลิก)"
+      : where === "child" ? `ปล่อยเพื่อย้ายทั้งกิ่งไปเป็นหัวข้อย่อยของ “${tt}”`
+      : where === "before" ? `ปล่อยเพื่อแทรกไว้ก่อน “${tt}”` : `ปล่อยเพื่อแทรกไว้หลัง “${tt}”`);
+  }
+}
+function endDrag(drag, ok){
+  drag.ghost.remove();
+  if(domEls[drag.id]) domEls[drag.id].classList.remove("dragsrc");
+  if(drag.target && domEls[drag.target]) domEls[drag.target].classList.remove("drop-child", "drop-before", "drop-after");
+  status("");
+  if(!ok || !drag.target) return;
+  if(drag.where === "child") moveNode(drag.id, { parent: drag.target });
+  else moveNode(drag.id, { ref: drag.target, where: drag.where });
+}
+
+// ================= Keyboard =================
+document.addEventListener("keydown", (e) => {
+  if(editing) return;
+  if($("#modal").classList.contains("on")){ if(e.key === "Escape") closeModal(); return; }
+  const tag = e.target.tagName || "";
+  const inField = /INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable;
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key, lk = k.toLowerCase();
+  if(ctrl && !e.altKey && (lk === "z" || lk === "y") && !inField){
+    e.preventDefault(); (lk === "y" || e.shiftKey) ? redo() : undo(); return;
+  }
+  if(ctrl && lk === "s"){ e.preventDefault(); exportJSON(); return; }
+  if(ctrl && lk === "f"){ e.preventDefault(); switchRibbon("home"); $("#find").focus(); $("#find").select(); return; }
+  if(inField){ if(k === "Escape") e.target.blur(); return; }
+  if(viewMode !== "map") return;
+  if(ctrl){
+    if(lk === "b"){ e.preventDefault(); toggleBold(); }
+    else if(k === "Enter"){ e.preventDefault(); addChild(map.sel); }
+    else if(k === "ArrowUp"){ e.preventDefault(); moveSib(-1); }
+    else if(k === "ArrowDown"){ e.preventDefault(); moveSib(1); }
+    else if(k === "0"){ e.preventDefault(); fit(); }
+    return;
+  }
+  if(e.altKey) return;
+  if(k === "Enter"){ e.preventDefault(); addSibling(); }
+  else if(k === "Tab" || k === "Insert"){ e.preventDefault(); addChild(map.sel); }
+  else if(k === "Delete" || k === "Backspace"){ e.preventDefault(); delSel(); }
+  else if(k === "F2"){ e.preventDefault(); startEdit(map.sel); }
+  else if(k === " "){ e.preventDefault(); toggleCollapse(map.sel); }
+  else if(k === "ArrowLeft"){ e.preventDefault(); nav(-1, 0); }
+  else if(k === "ArrowRight"){ e.preventDefault(); nav(1, 0); }
+  else if(k === "ArrowUp"){ e.preventDefault(); nav(0, -1); }
+  else if(k === "ArrowDown"){ e.preventDefault(); nav(0, 1); }
+  else if(k === "Escape"){ if(mode) endMode(); else if(selRel){ selRel = null; render(); } }
+  else if(k === "F1"){ e.preventDefault(); helpDlg(); }
+  else if(k.length === 1 && cur()){ e.preventDefault(); startEdit(map.sel, k); }
+});
+
+// ================= Ribbon =================
+const ACTIONS = {
+  newMap: () => newMapDlg(), openFile: () => $("#file-input").click(), saveFile: () => exportJSON(),
+  undo, redo, addSibling, addChild: () => addChild(map.sel), edit: () => startEdit(map.sel), del: delSel,
+  rel: startRel, toggle: () => toggleCollapse(map.sel), fit: () => fit(),
+  note: () => { showPanel(true); setTimeout(() => $("#p-note").focus(), 30); },
+  link: () => { showPanel(true); setTimeout(() => $("#p-link").focus(), 30); },
+  due: () => { showPanel(true); setTimeout(() => $("#p-due").focus(), 30); },
+  clearIcons, panel: () => showPanel(panel.classList.contains("hide")),
+  zoomIn: () => zoomAt(1.2), zoomOut: () => zoomAt(1 / 1.2), zoom100: () => zoomTo(1),
+  viewMap: () => setViewMode("map"), viewOutline: () => setViewMode("outline"),
+  expandAll: () => setAllCollapsed(false), collapseAll: () => setAllCollapsed(true),
+  importText: () => importTextDlg(), png: () => exportPNG(), doc: () => exportDoc(),
+  md: () => exportMD(), opml: () => exportOPML(), help: () => helpDlg(), up: () => moveSib(-1), down: () => moveSib(1)
+};
+function rb(icon, label, act, title, id){
+  return `<button class="rb" data-act="${act}"${id ? ` id="${id}"` : ""} title="${esc(title || label)}"><span class="i">${icon}</span>${label}</button>`;
+}
+function grp(label, inner){ return `<div class="grp"><div class="btns">${inner}</div><div class="gl">${label}</div></div>`; }
+function buildRibbon(){
+  $("#rp-home").innerHTML =
+    grp("ไฟล์", rb("🆕","ใหม่","newMap","แผนผังใหม่ (เลือกแม่แบบ)") + rb("📂","เปิด","openFile","เปิดไฟล์ .json / .mmap / .xmind / .mm / .opml") + rb("💾","บันทึก","saveFile","บันทึกเป็นไฟล์ (Ctrl+S)")) +
+    grp("แก้ไข", rb("↶","ย้อนกลับ","undo","ย้อนกลับ (Ctrl+Z)","btn-undo") + rb("↷","เดินหน้า","redo","เดินหน้า (Ctrl+Y)","btn-redo")) +
+    grp("หัวข้อ", rb("➕","หัวข้อ","addSibling","หัวข้อใหม่ระดับเดียวกัน (Enter)") + rb("↳","หัวข้อย่อย","addChild","หัวข้อย่อย (Tab / Insert)") + rb("✏️","แก้ข้อความ","edit","แก้ข้อความ (F2 หรือดับเบิลคลิก)") + rb("🗑️","ลบ","del","ลบหัวข้อพร้อมกิ่งย่อย (Delete)")) +
+    grp("จัดลำดับ", rb("⬆️","ขึ้น","up","เลื่อนขึ้น (Ctrl+↑)") + rb("⬇️","ลง","down","เลื่อนลง (Ctrl+↓)")) +
+    grp("เชื่อมโยง", rb("↝","ความสัมพันธ์","rel","ลากเส้นความสัมพันธ์ไปยังหัวข้ออื่น")) +
+    grp("แสดง", rb("⊟","ยุบ/ขยาย","toggle","ยุบ/ขยายกิ่ง (Space)") + rb("🎯","พอดีจอ","fit","จัดให้พอดีหน้าจอ (Ctrl+0)")) +
+    grp("ค้นหา (Ctrl+F)", `<input id="find" type="search" placeholder="🔍 ค้นหาหัวข้อ..." autocomplete="off"><span id="find-info"></span>`);
+  let pri = "", prog = "", ico = "";
+  for(let i = 1; i <= 5; i++) pri += `<button class="sb" data-pri="${i}" title="ความสำคัญ ${i}"><span class="bd pri p${i}">${i}</span></button>`;
+  [0, 25, 50, 75, 100].forEach((p) => { prog += `<button class="sb" data-prog="${p}" title="${p}%"><span class="bd prog" style="--p:${p}%"></span></button>`; });
+  MARKERS.forEach((m) => { ico += `<button class="sb" data-icon="${m}">${m}</button>`; });
+  $("#rp-insert").innerHTML =
+    grp("รายละเอียด", rb("📝","โน้ต","note","เพิ่มโน้ตให้หัวข้อ") + rb("🔗","ลิงก์","link","ใส่ลิงก์เว็บไซต์") + rb("📅","กำหนดส่ง","due","ใส่วันกำหนดส่ง")) +
+    grp("ความสำคัญ", pri) + grp("ความคืบหน้า", prog) +
+    grp("ไอคอน", `<div class="mini-grid">${ico}</div>`) +
+    grp("ล้าง", rb("🧹","ล้างไอคอน","clearIcons","ล้างไอคอน ความสำคัญ ความคืบหน้า"));
+  let th = "", lay = "";
+  for(const key in THEMES){
+    const t = THEMES[key];
+    th += `<button class="rb" data-theme="${key}" title="ธีม${t.name}"><span class="i" style="display:inline-block;width:30px;height:20px;border-radius:5px;background:${t.bg};border:2px solid ${t.root.fill === "#ffffff" ? "#000" : t.root.fill}"></span>${t.name}</button>`;
+  }
+  LAYOUTS.forEach(([k, i, l]) => { lay += `<button class="rb" data-layout="${k}"><span class="i">${i}</span>${l}</button>`; });
+  $("#rp-format").innerHTML = grp("ธีม", th) + grp("รูปแบบผัง", lay) + grp("หัวข้อ", rb("🎨","จัดรูปแบบ","panel","เปิด/ปิดแผงจัดรูปแบบหัวข้อ"));
+  $("#rp-view").innerHTML =
+    grp("ซูม", rb("➖","ซูมออก","zoomOut") + rb("➕","ซูมเข้า","zoomIn") + rb("1:1","100%","zoom100") + rb("🎯","พอดีจอ","fit")) +
+    grp("มุมมอง", rb("🗺️","แผนผัง","viewMap","มุมมองแผนผัง","v-map") + rb("☰","โครงร่าง","viewOutline","มุมมองโครงร่าง (รายการหัวข้อ)","v-outline")) +
+    grp("กิ่ง", rb("⊞","ขยายทั้งหมด","expandAll") + rb("⊟","ยุบทั้งหมด","collapseAll")) +
+    grp("แผง", rb("🧰","คุณสมบัติ","panel","แสดง/ซ่อนแผงคุณสมบัติ","btn-panel"));
+  $("#rp-file").innerHTML =
+    grp("เปิด / นำเข้า", rb("📂","เปิดไฟล์","openFile","รองรับ .json .mmap (MindManager) .xmind .mm (FreeMind) .opml .txt") + rb("📋","วางข้อความ","importText","สร้างแผนผังจากข้อความแบบย่อหน้า/หัวข้อ")) +
+    grp("บันทึก / ส่งออก", rb("💾","ไฟล์ .json","saveFile","บันทึกไว้เปิดแก้ไขภายหลัง (Ctrl+S)") + rb("🖼️","รูปภาพ PNG","png") + rb("📄","Word","doc","ส่งออกเป็นเอกสาร Word (.doc)") + rb("Ⓜ️","Markdown","md") + rb("🌳","OPML","opml","สำหรับเปิดในโปรแกรมผังความคิดอื่น")) +
+    grp("ช่วยเหลือ", rb("⌨️","คีย์ลัด","help","รายการคีย์ลัด (F1)"));
+
+  document.querySelectorAll(".rpanel").forEach((p) => p.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if(!b || b.disabled) return;
+    b.blur();
+    if(b.dataset.act && ACTIONS[b.dataset.act]) ACTIONS[b.dataset.act]();
+    else if(b.dataset.pri) setPri(+b.dataset.pri);
+    else if(b.dataset.prog) setProg(+b.dataset.prog);
+    else if(b.dataset.icon) toggleIcon(b.dataset.icon);
+    else if(b.dataset.theme) setTheme(b.dataset.theme);
+    else if(b.dataset.layout) setLayout(b.dataset.layout);
+  }));
+  const find = $("#find");
+  find.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); doFind(find.value, e.shiftKey ? -1 : 1); }
+  });
+  find.addEventListener("input", () => { findState = null; $("#find-info").textContent = ""; });
+}
+document.querySelectorAll("#rtabs button[data-tab]").forEach((b) => b.addEventListener("click", () => switchRibbon(b.dataset.tab)));
+function switchRibbon(tab){
+  document.querySelectorAll("#rtabs button[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll(".rpanel").forEach((p) => p.classList.toggle("on", p.id === "rp-" + tab));
+}
+
+// ---- find ----
+let findState = null;
+function doFind(q, dir){
+  q = (q || "").trim().toLowerCase();
+  if(!q) return;
+  if(!findState || findState.q !== q){
+    const hits = [];
+    (function w(id){ const n = N(id); if((n.text + " " + (n.note || "")).toLowerCase().includes(q)) hits.push(id); n.children.forEach(w); })(map.root);
+    findState = { q, hits, i: -1 };
+  }
+  const h = findState.hits;
+  if(!h.length){ $("#find-info").textContent = "ไม่พบ"; return; }
+  findState.i = (findState.i + dir + h.length) % h.length;
+  const id = h[findState.i];
+  let p = N(id).parent, opened = false;
+  while(p){ if(N(p).collapsed){ N(p).collapsed = false; opened = true; } p = N(p).parent; }
+  map.sel = id; selRel = null;
+  if(opened || viewMode !== "map") render(); else select(id);
+  if(viewMode === "map") ensureVisible(id);
+  $("#find-info").textContent = (findState.i + 1) + "/" + h.length;
+}
+
+// ================= Panel =================
+function buildPanel(){
+  $("#p-shapes").innerHTML = SHAPES.map(([k, l]) => `<button class="sb" data-shape="${k}">${l}</button>`).join("") + `<button class="sb" data-shape="" title="ตามธีม">ตามธีม</button>`;
+  $("#p-fills").innerHTML = `<button class="sw def" data-fill="" title="ตามธีม"></button>` + FILLS.map((c) => `<button class="sw" data-fill="${c}" style="background:${c}" title="${c}"></button>`).join("");
+  $("#p-colors").innerHTML = `<button class="sw def" data-color="" title="ตามธีม"></button>` + COLORS.map((c) => `<button class="sw" data-color="${c}" style="background:${c}" title="${c}"></button>`).join("");
+  let pri = "", prog = "", ico = "";
+  for(let i = 1; i <= 5; i++) pri += `<button class="sb" data-pri="${i}"><span class="bd pri p${i}">${i}</span></button>`;
+  [0, 25, 50, 75, 100].forEach((p) => { prog += `<button class="sb" data-prog="${p}" title="${p}%"><span class="bd prog" style="--p:${p}%"></span></button>`; });
+  MARKERS.forEach((m) => { ico += `<button class="sb" data-icon="${m}">${m}</button>`; });
+  $("#p-pri").innerHTML = pri; $("#p-prog").innerHTML = prog; $("#p-icons").innerHTML = ico;
+
+  $("#p-body").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if(!b) return;
+    b.blur();
+    const d = b.dataset;
+    if("shape" in d) setStyle("shape", d.shape || undefined);
+    else if("fill" in d) setStyle("fill", d.fill || undefined);
+    else if("color" in d) setStyle("color", d.color || undefined);
+    else if("size" in d) setStyle("size", d.size ? +d.size : undefined);
+    else if(d.pri) setPri(+d.pri);
+    else if(d.prog) setProg(+d.prog);
+    else if(d.icon) toggleIcon(d.icon);
+    else if(b.id === "p-bold") toggleBold();
+    else if(b.id === "p-open"){ const n = cur(); if(n && n.link) openLink(n.link); }
+    else if(b.id === "p-reset") resetStyle();
+  });
+  // text fields: snapshot on focus, push to history on change
+  const bindField = (sel, prop, live, norm) => {
+    const el = $(sel);
+    let before = null, rt = null;
+    el.addEventListener("focus", () => { before = snap(); });
+    el.addEventListener("input", () => {
+      const n = cur(); if(!n) return;
+      n[prop] = norm ? norm(el.value) : el.value;
+      if(live){ clearTimeout(rt); rt = setTimeout(() => { render(); }, 180); }
+      save();
+    });
+    el.addEventListener("change", () => {
+      const n = cur();
+      if(n && prop === "text" && !n.text.trim()){ n.text = "หัวข้อ"; }
+      if(before !== null && before !== snap()){ const h = H(); h.u.push(before); h.r = []; before = snap(); }
+      render(); save();
+    });
+  };
+  bindField("#p-text", "text", true);
+  bindField("#p-note", "note", true);
+  bindField("#p-link", "link", true, (v) => v.trim());
+  bindField("#p-due", "due", true);
+  $("#p-close").addEventListener("click", () => showPanel(false));
+}
+function showPanel(on){ panel.classList.toggle("hide", !on); updateUI(); }
+function updatePanel(){
+  const n = cur();
+  $("#p-empty").style.display = n ? "none" : "";
+  $("#p-body").style.display = n ? "" : "none";
+  if(!n) return;
+  const s = eff(n), own = n.style || {};
+  const setVal = (sel, v) => { const el = $(sel); if(document.activeElement !== el && el.value !== v) el.value = v; };
+  setVal("#p-text", n.text); setVal("#p-note", n.note || ""); setVal("#p-link", n.link || ""); setVal("#p-due", n.due || "");
+  $("#p-bold").classList.toggle("on", domEls[n.id] ? parseInt(getComputedStyle(domEls[n.id]).fontWeight, 10) >= 600 : false);
+  panel.querySelectorAll("[data-size]").forEach((b) => b.classList.toggle("on", String(own.size || "") === b.dataset.size));
+  panel.querySelectorAll("[data-shape]").forEach((b) => b.classList.toggle("on", b.dataset.shape ? (own.shape === b.dataset.shape) : !own.shape));
+  panel.querySelectorAll("[data-fill]").forEach((b) => b.classList.toggle("on", (own.fill || "") === b.dataset.fill));
+  panel.querySelectorAll("[data-color]").forEach((b) => b.classList.toggle("on", (own.color || "") === b.dataset.color));
+  void s;
+}
+
+// ================= UI refresh =================
+function updateUI(){
+  const h = H();
+  const u = $("#btn-undo"), r = $("#btn-redo");
+  if(u) u.disabled = !h.u.length;
+  if(r) r.disabled = !h.r.length;
+  const n = cur();
+  document.querySelectorAll("[data-pri]").forEach((b) => b.classList.toggle("on", !!n && n.pri === +b.dataset.pri));
+  document.querySelectorAll("[data-prog]").forEach((b) => b.classList.toggle("on", !!n && n.prog === +b.dataset.prog));
+  document.querySelectorAll("[data-icon]").forEach((b) => b.classList.toggle("on", !!n && (n.icons || []).includes(b.dataset.icon)));
+  document.querySelectorAll("[data-theme]").forEach((b) => b.classList.toggle("on", map.theme === b.dataset.theme));
+  document.querySelectorAll("[data-layout]").forEach((b) => b.classList.toggle("on", map.layout === b.dataset.layout));
+  const vm = $("#v-map"), vo = $("#v-outline"), bp = $("#btn-panel");
+  if(vm) vm.classList.toggle("on", viewMode === "map");
+  if(vo) vo.classList.toggle("on", viewMode === "outline");
+  if(bp) bp.classList.toggle("on", !panel.classList.contains("hide"));
+  updatePanel();
+  renderTabs();
+  $("#st-count").textContent = Object.keys(map.nodes).length + " หัวข้อ";
+  document.title = (N(map.root).text || "ผังความคิด") + " — ผังความคิดโปร";
+}
+function status(msg){ $("#st-msg").textContent = msg || ""; }
+let toastTimer = null;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2600);
+}
+function openLink(url){
+  if(!url) return;
+  let u = url.trim();
+  if(!/^(https?:|mailto:)/i.test(u)) u = "https://" + u.replace(/^[a-z]+:/i, "");
+  window.open(u, "_blank", "noopener");
+}
+
+// ================= Tabs (multiple maps) =================
+function renderTabs(){
+  const box = $("#tabs");
+  box.textContent = "";
+  app.maps.forEach((m) => {
+    const t = document.createElement("div");
+    t.className = "tab" + (m === map ? " on" : "");
+    const s = document.createElement("span"); s.textContent = (m.nodes[m.root] && m.nodes[m.root].text) || "แผนผัง";
+    t.title = s.textContent;
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.title = "ปิดแผนผังนี้";
+    t.appendChild(s); t.appendChild(x);
+    t.addEventListener("click", (e) => {
+      if(e.target === x){ closeMap(m); return; }
+      if(m !== map) switchMap(m.id);
+    });
+    box.appendChild(t);
+  });
+}
+function switchMap(id){
+  if(editing) commitEdit();
+  if(mode) endMode();
+  const m = app.maps.find((x) => x.id === id); if(!m) return;
+  map = m; app.active = id; selRel = null; findState = null;
+  if(!map.nodes[map.sel]) map.sel = map.root;
+  render();
+  if(map.view) applyView(); else fit(false);
+  save();
+}
+function addMap(m){ app.maps.push(m); switchMap(m.id); }
+function closeMap(m){
+  const title = (m.nodes[m.root] && m.nodes[m.root].text) || "แผนผัง";
+  if(!confirm(`ปิดแผนผัง “${title}” และลบออกจากเครื่องนี้?\n\n(ถ้ายังต้องใช้ ให้กด “บันทึก” เป็นไฟล์ก่อน)`)) return;
+  const i = app.maps.indexOf(m);
+  app.maps.splice(i, 1);
+  delete hist[m.id];
+  if(!app.maps.length) app.maps.push(mapFromTree(TEMPLATES[0].tree));
+  if(m === map) switchMap(app.maps[Math.max(0, i - 1)].id); else { renderTabs(); save(); }
+}
+
+// ================= Outline view =================
+function setViewMode(v){
+  if(editing) commitEdit();
+  viewMode = v;
+  outlineEl.classList.toggle("on", v === "outline");
+  if(v === "outline") renderOutline();
+  updateUI();
+}
+function renderOutline(){
+  outlineEl.textContent = "";
+  const r = N(map.root);
+  const h = document.createElement("h2"); h.textContent = r.text; outlineEl.appendChild(h);
+  if(r.note){ const p = document.createElement("div"); p.className = "on"; p.textContent = r.note; outlineEl.appendChild(p); }
+  const tip = document.createElement("div"); tip.className = "on"; tip.style.marginBottom = "10px";
+  tip.textContent = "คลิกหัวข้อเพื่อกลับไปที่หัวข้อนั้นในแผนผัง"; outlineEl.appendChild(tip);
+  outlineEl.appendChild((function list(ids){
+    const ul = document.createElement("ul");
+    ids.forEach((id) => {
+      const n = N(id), li = document.createElement("li"), sp = document.createElement("span");
+      sp.className = "oi";
+      let pre = "";
+      if(n.pri) pre += "①②③④⑤"[n.pri - 1] + " ";
+      if(n.prog >= 0) pre += "[" + n.prog + "%] ";
+      pre += (n.icons || []).join("") + (n.icons && n.icons.length ? " " : "");
+      sp.textContent = pre + n.text + (n.due ? "  📅 " + fmtDate(n.due) : "") + (n.link ? "  🔗" : "");
+      if(n._d === 1){ sp.style.fontWeight = "700"; }
+      sp.addEventListener("click", () => {
+        let p = n.parent; while(p){ N(p).collapsed = false; p = N(p).parent; }
+        map.sel = id; setViewMode("map"); render(); ensureVisible(id);
+      });
+      li.appendChild(sp);
+      if(n.note){ const d = document.createElement("div"); d.className = "on"; d.textContent = n.note; li.appendChild(d); }
+      if(n.children.length) li.appendChild(list(n.children));
+      ul.appendChild(li);
+    });
+    return ul;
+  })(r.children));
+}
+
+// ================= Modal dialogs =================
+function openModal(html){ $("#modal-box").innerHTML = html; $("#modal").classList.add("on"); }
+function closeModal(){ $("#modal").classList.remove("on"); $("#modal-box").innerHTML = ""; }
+$("#modal").addEventListener("pointerdown", (e) => { if(e.target.id === "modal") closeModal(); });
+function newMapDlg(){
+  openModal(`<h3>🆕 แผนผังใหม่ — เลือกแม่แบบ</h3><div class="tpl-grid">${TEMPLATES.map((t, i) => `<button class="tpl" data-tpl="${i}"><b>${esc(t.name)}</b>${esc(t.desc)}</button>`).join("")}</div><div class="mbtns"><button class="btn" data-close>ยกเลิก</button></div>`);
+  $("#modal-box").onclick = (e) => {
+    const b = e.target.closest("[data-tpl]");
+    if(b){ closeModal(); addMap(mapFromTree(TEMPLATES[+b.dataset.tpl].tree)); toast("สร้างแผนผังใหม่แล้ว — ดูแท็บด้านล่างซ้าย"); }
+    else if(e.target.closest("[data-close]")) closeModal();
+  };
+}
+function importTextDlg(){
+  openModal(`<h3>📋 สร้างแผนผังจากข้อความ</h3>
+    <p style="font-size:13px;color:#6b7280;margin:0 0 8px">บรรทัดแรก = หัวข้อกลาง · ย่อหน้า (Tab/เว้นวรรค) หรือ “-” = หัวข้อย่อย · รองรับหัวข้อแบบ # ของ Markdown (เช่น คำตอบจาก ChatGPT/Claude)</p>
+    <textarea id="imp-text" placeholder="โครงการพัฒนาทักษะงานเชื่อม&#10;  วัตถุประสงค์&#10;    เพิ่มทักษะ&#10;  กิจกรรม&#10;    ฝึกเชื่อม SMAW&#10;    ฝึกเชื่อม MIG"></textarea>
+    <div class="mbtns"><button class="btn" data-close>ยกเลิก</button><button class="btn pri" data-ok>สร้างแผนผัง</button></div>`);
+  setTimeout(() => $("#imp-text").focus(), 30);
+  $("#modal-box").onclick = (e) => {
+    if(e.target.closest("[data-close]")) closeModal();
+    else if(e.target.closest("[data-ok]")){
+      const tree = parseOutlineText($("#imp-text").value);
+      if(!tree){ toast("ยังไม่มีข้อความ"); return; }
+      closeModal(); addMap(treeToMap(tree, [])); toast("สร้างแผนผังจากข้อความแล้ว");
+    }
+  };
+}
+function helpDlg(){
+  const rows = [
+    ["<kbd>Enter</kbd>","หัวข้อใหม่ระดับเดียวกัน"],["<kbd>Tab</kbd> / <kbd>Insert</kbd> / <kbd>Ctrl</kbd>+<kbd>Enter</kbd>","หัวข้อย่อย"],
+    ["พิมพ์ได้เลย / <kbd>F2</kbd> / ดับเบิลคลิก","แก้ข้อความ (Shift+Enter = ขึ้นบรรทัดใหม่)"],["<kbd>Delete</kbd>","ลบหัวข้อพร้อมกิ่งย่อย"],
+    ["<kbd>Space</kbd>","ยุบ/ขยายกิ่ง"],["ลูกศร ← → ↑ ↓","เลื่อนไปหัวข้อข้างเคียง"],["<kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>","เลื่อนลำดับหัวข้อ"],
+    ["<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>","ย้อนกลับ / เดินหน้า"],["<kbd>Ctrl</kbd>+<kbd>B</kbd>","ตัวหนา"],
+    ["<kbd>Ctrl</kbd>+<kbd>F</kbd>","ค้นหา (Enter = ถัดไป, Shift+Enter = ก่อนหน้า)"],["<kbd>Ctrl</kbd>+<kbd>S</kbd>","บันทึกเป็นไฟล์ .json"],
+    ["<kbd>Ctrl</kbd>+<kbd>0</kbd>","พอดีจอ"],["ลากหัวข้อ → วางกลางหัวข้ออื่น","ย้ายทั้งกิ่งไปเป็นหัวข้อย่อย"],
+    ["ลากหัวข้อ → ขอบบน/ล่างของหัวข้ออื่น","แทรกก่อน/หลัง (ผังองค์กร = ขอบซ้าย/ขวา)"],["ลากพื้นที่ว่าง / หัวข้อกลาง","เลื่อนจอ"],
+    ["ล้อเมาส์ / บีบนิ้ว","ซูม"],["<kbd>Esc</kbd>","ยกเลิกโหมด / ยกเลิกการแก้ข้อความ"]
+  ];
+  openModal(`<h3>⌨️ คีย์ลัดและการใช้งาน</h3><table class="keys">${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
+    <p style="font-size:12.5px;color:#6b7280">ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้ · ถ้าจะย้ายเครื่องหรือเก็บถาวร ให้กด “บันทึก” เป็นไฟล์ .json</p>
+    <div class="mbtns"><button class="btn pri" data-close>ปิด</button></div>`);
+  $("#modal-box").onclick = (e) => { if(e.target.closest("[data-close]")) closeModal(); };
+}
+
+// ================= Export =================
+function fileBase(){
+  const t = (N(map.root).text || "mindmap").replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  return t || "mindmap";
+}
+function download(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exportJSON(){
+  if(editing) commitEdit();
+  const data = { format: "mmpro", version: 1, savedAt: new Date().toISOString(), map: JSON.parse(JSON.stringify(map, replacer)) };
+  download(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), fileBase() + ".json");
+  toast("บันทึกไฟล์ .json แล้ว (ดูในโฟลเดอร์ดาวน์โหลด)");
+}
+function labelText(n){
+  let s = "";
+  if(n.pri) s += "[ความสำคัญ " + n.pri + "] ";
+  if(n.icons && n.icons.length) s += n.icons.join("") + " ";
+  s += n.text;
+  if(n.prog >= 0) s += " (" + n.prog + "%)";
+  if(n.due) s += " (กำหนดส่ง " + fmtDate(n.due) + ")";
+  return s;
+}
+function exportMD(){
+  const r = N(map.root);
+  let out = "# " + r.text + "\n\n" + (r.note ? r.note + "\n\n" : "");
+  (function w(ids, d){
+    ids.forEach((id) => {
+      const n = N(id), ind = "  ".repeat(d);
+      out += ind + "- " + labelText(n) + (n.link ? ` ([ลิงก์](${n.link}))` : "") + "\n";
+      if(n.note) out += n.note.split("\n").map((l) => ind + "  > " + l).join("\n") + "\n";
+      w(n.children, d + 1);
+    });
+  })(r.children, 0);
+  download(new Blob([out], { type: "text/markdown;charset=utf-8" }), fileBase() + ".md");
+}
+function exportOPML(){
+  const r = N(map.root);
+  const node = (id, d) => {
+    const n = N(id), ind = "  ".repeat(d);
+    const attrs = `text="${esc(n.text)}"` + (n.note ? ` _note="${esc(n.note)}"` : "") + (n.link ? ` url="${esc(n.link)}"` : "");
+    return n.children.length
+      ? `${ind}<outline ${attrs}>\n${n.children.map((c) => node(c, d + 1)).join("")}${ind}</outline>\n`
+      : `${ind}<outline ${attrs}/>\n`;
+  };
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n<head><title>${esc(r.text)}</title></head>\n<body>\n${node(r.id, 1)}</body>\n</opml>\n`;
+  download(new Blob([xml], { type: "text/x-opml;charset=utf-8" }), fileBase() + ".opml");
+}
+function exportDoc(){
+  const r = N(map.root);
+  const note = (n) => n.note ? `<p class="note">${esc(n.note).replace(/\n/g, "<br>")}</p>` : "";
+  const link = (n) => n.link ? ` <a href="${esc(n.link)}">[ลิงก์]</a>` : "";
+  const list = (ids) => ids.length ? "<ul>" + ids.map((id) => { const n = N(id); return `<li>${esc(labelText(n))}${link(n)}${note(n)}${list(n.children)}</li>`; }).join("") + "</ul>" : "";
+  let body = `<h1>${esc(r.text)}</h1>${note(r)}`;
+  r.children.forEach((c1) => {
+    const n1 = N(c1);
+    body += `<h2>${esc(labelText(n1))}${link(n1)}</h2>${note(n1)}`;
+    n1.children.forEach((c2) => {
+      const n2 = N(c2);
+      body += `<h3>${esc(labelText(n2))}${link(n2)}</h3>${note(n2)}${list(n2.children)}`;
+    });
+  });
+  const html = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(r.text)}</title>
+<style>body{font-family:"TH Sarabun New","TH SarabunPSK",Sarabun,sans-serif;font-size:16pt;line-height:1.3}h1{font-size:22pt;text-align:center}h2{font-size:18pt;margin:14pt 0 4pt}h3{font-size:16pt;margin:8pt 0 2pt 18pt}ul{margin:0 0 0 36pt}.note{color:#444;margin:0 0 4pt 18pt;font-style:italic}</style></head><body>${body}</body></html>`;
+  download(new Blob([html], { type: "application/msword" }), fileBase() + ".doc");
+  toast("ส่งออก Word แล้ว (เปิดด้วย Microsoft Word ได้เลย)");
+}
+function wrapText(ctx, text, maxW){
+  const out = [];
+  let seg = null;
+  try{ seg = new Intl.Segmenter("th", { granularity: "word" }); }catch(e){ seg = null; }
+  String(text || "").split("\n").forEach((para) => {
+    const parts = seg ? Array.from(seg.segment(para), (s) => s.segment) : para.split(/(\s+)/);
+    let line = "";
+    parts.forEach((p) => {
+      if(line && ctx.measureText(line + p).width > maxW){ out.push(line.trimEnd()); line = p.trimStart(); }
+      else line += p;
+    });
+    out.push(line);
+  });
+  return out;
+}
+async function exportPNG(){
+  if(editing) commitEdit();
+  if(viewMode !== "map") setViewMode("map");
+  try{ await document.fonts.ready; }catch(e){ /* ignore */ }
+  const b = bounds(), pad = 40, scale = 2;
+  const W = b.maxX - b.minX + pad * 2, Hh = b.maxY - b.minY + pad * 2;
+  if(W * scale * Hh * scale > 120e6){ toast("แผนผังใหญ่เกินไปสำหรับรูปภาพ ลองยุบบางกิ่งก่อน"); return; }
+  const cv = document.createElement("canvas");
+  cv.width = Math.ceil(W * scale); cv.height = Math.ceil(Hh * scale);
+  const ctx = cv.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = theme().bg; ctx.fillRect(0, 0, W, Hh);
+  ctx.translate(pad - b.minX, pad - b.minY);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  wireRecs.forEach((w) => { ctx.strokeStyle = w.col; ctx.lineWidth = w.w; ctx.stroke(new Path2D(w.d)); });
+  relRecs.forEach((g) => {
+    ctx.save(); ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 1.8; ctx.setLineDash([7, 4]);
+    ctx.stroke(new Path2D(g.d)); ctx.setLineDash([]);
+    const ang = Math.atan2(g.b.y - g.c.y, g.b.x - g.c.x);
+    ctx.fillStyle = "#e11d48"; ctx.beginPath();
+    ctx.moveTo(g.b.x, g.b.y);
+    ctx.lineTo(g.b.x - 10 * Math.cos(ang - 0.4), g.b.y - 10 * Math.sin(ang - 0.4));
+    ctx.lineTo(g.b.x - 10 * Math.cos(ang + 0.4), g.b.y - 10 * Math.sin(ang + 0.4));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  });
+  for(const id of visList){
+    const n = N(id), el = domEls[id], cs = getComputedStyle(el);
+    const x0 = n._x - n._w / 2, y0 = n._y - n._h / 2, w = n._w, h = n._h;
+    const shape = eff(n).shape;
+    const bw = parseFloat(cs.borderBottomWidth) || 0, bc = cs.borderBottomColor, bg = cs.backgroundColor;
+    if(shape === "underline"){
+      ctx.strokeStyle = bc; ctx.lineWidth = bw || 2;
+      ctx.beginPath(); ctx.moveTo(x0, y0 + h - bw / 2); ctx.lineTo(x0 + w, y0 + h - bw / 2); ctx.stroke();
+    } else if(shape !== "none"){
+      const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, h / 2);
+      ctx.beginPath(); ctx.roundRect(x0 + bw / 2, y0 + bw / 2, w - bw, h - bw, rad);
+      if(bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)){ ctx.fillStyle = bg; ctx.fill(); }
+      if(bw && !/rgba\(0, 0, 0, 0\)|transparent/.test(bc)){ ctx.strokeStyle = bc; ctx.lineWidth = bw; ctx.stroke(); }
+    }
+    const ox = x0 + el.clientLeft, oy = y0 + el.clientTop;
+    el.querySelectorAll(".bd").forEach((bd) => {
+      const bx = ox + bd.offsetLeft, by = oy + bd.offsetTop, bwd = bd.offsetWidth, bh = bd.offsetHeight, bcs = getComputedStyle(bd);
+      ctx.textBaseline = "middle"; ctx.textAlign = "center";
+      if(bd.classList.contains("pri")){
+        ctx.fillStyle = bcs.backgroundColor; ctx.beginPath(); ctx.arc(bx + bwd / 2, by + bh / 2, bwd / 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "700 11px Sarabun, sans-serif"; ctx.fillText(bd.textContent, bx + bwd / 2, by + bh / 2 + 0.5);
+      } else if(bd.classList.contains("prog")){
+        const cx = bx + bwd / 2, cy = by + bh / 2, rr = bwd / 2 - 1;
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+        const p = (N(id).prog || 0) / 100;
+        if(p > 0){ ctx.fillStyle = "#16a34a"; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); ctx.closePath(); ctx.fill(); }
+        ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+      } else if(bd.classList.contains("due")){
+        ctx.fillStyle = bcs.backgroundColor; ctx.beginPath(); ctx.roundRect(bx, by, bwd, bh, 4); ctx.fill();
+        ctx.fillStyle = bcs.color; ctx.font = `${bcs.fontWeight} ${bcs.fontSize} ${bcs.fontFamily}`; ctx.fillText(bd.textContent, bx + bwd / 2, by + bh / 2 + 0.5);
+      } else {
+        ctx.fillStyle = "#000"; ctx.font = `${bcs.fontSize} "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+        ctx.fillText(bd.textContent, bx + bwd / 2, by + bh / 2 + 1);
+      }
+    });
+    const t = el.querySelector(".t");
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.fillStyle = cs.color; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35;
+    wrapText(ctx, n.text, t.offsetWidth + 1).forEach((line, i) => {
+      ctx.fillText(line, ox + t.offsetLeft, oy + t.offsetTop + lh * i + lh / 2 + 0.5);
+    });
+  }
+  cv.toBlob((blob) => { if(blob){ download(blob, fileBase() + ".png"); toast("บันทึกรูป PNG แล้ว"); } else toast("บันทึกรูปไม่สำเร็จ"); }, "image/png");
+}
+
+// ================= Import =================
+$("#file-input").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  for(const f of files){
+    try{ const m = await importFile(f); addMap(m); toast(`เปิด “${f.name}” แล้ว`); }
+    catch(err){ console.error(err); alert(`เปิดไฟล์ “${f.name}” ไม่สำเร็จ\n${err.message || err}`); }
+  }
+});
+async function importFile(file){
+  const name = file.name.toLowerCase();
+  const buf = await file.arrayBuffer();
+  const text = () => new TextDecoder().decode(buf).replace(/^﻿/, "");
+  if(name.endsWith(".mmap")){
+    const files = await unzip(buf, (n) => /document\.xml$/i.test(n));
+    const key = Object.keys(files).find((k) => /(^|\/)document\.xml$/i.test(k));
+    if(!key) throw new Error("ไม่พบ Document.xml ในไฟล์ .mmap");
+    return parseMMAP(files[key]);
+  }
+  if(name.endsWith(".xmind")){
+    const files = await unzip(buf, (n) => /^(content\.json|content\.xml)$/i.test(n));
+    if(files["content.json"]) return parseXmindJSON(files["content.json"]);
+    if(files["content.xml"]) return parseXmindXML(files["content.xml"]);
+    throw new Error("ไม่พบเนื้อหาในไฟล์ .xmind");
+  }
+  if(name.endsWith(".mm")) return parseFreeMind(text());
+  if(name.endsWith(".opml")) return parseOPML(text());
+  if(name.endsWith(".json")) return parseJSON(text());
+  const tree = parseOutlineText(text());
+  if(!tree) throw new Error("ไฟล์ว่างเปล่า");
+  return treeToMap(tree, []);
+}
+// Minimal ZIP reader (stored + deflate) — no library needed
+async function unzip(buf, wanted){
+  const dv = new DataView(buf), dec = new TextDecoder();
+  let eocd = -1;
+  for(let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error("ไฟล์ไม่ใช่รูปแบบ ZIP ที่ถูกต้อง");
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const out = {};
+  for(let i = 0; i < count; i++){
+    if(dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
+    const nlen = dv.getUint16(off + 28, true), xlen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    const name = dec.decode(new Uint8Array(buf, off + 46, nlen));
+    off += 46 + nlen + xlen + clen;
+    if(wanted && !wanted(name)) continue;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const data = new Uint8Array(buf, start, csize);
+    let bytes;
+    if(method === 0) bytes = data;
+    else if(method === 8){
+      if(typeof DecompressionStream === "undefined") throw new Error("เบราว์เซอร์นี้แตกไฟล์ไม่ได้ — ลองใช้ Chrome/Edge รุ่นใหม่");
+      bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    } else continue;
+    out[name] = dec.decode(bytes).replace(/^﻿/, "");
+  }
+  return out;
+}
+function xmlDoc(s){
+  const d = new DOMParser().parseFromString(s, "application/xml");
+  if(d.getElementsByTagName("parsererror").length) throw new Error("อ่านโครงสร้าง XML ไม่ได้");
+  return d;
+}
+const kidsOf = (el, name) => el ? [...el.children].filter((c) => c.localName === name) : [];
+const kidOf = (el, name) => kidsOf(el, name)[0] || null;
+// generic tree: {text, note, link, pri, prog, oid, children[]}
+function treeToMap(tree, rels, opts){
+  const m = newMapObj();
+  Object.assign(m, opts || {});
+  const oidMap = {};
+  (function build(t, parent){
+    const n = newNode(m, (t.text || "").trim() || "(ไม่มีชื่อ)", parent);
+    if(t.note) n.note = String(t.note).trim();
+    if(t.link) n.link = String(t.link).trim();
+    if(t.pri) n.pri = clamp(+t.pri || 0, 0, 5);
+    if(t.prog != null && t.prog !== "" && !isNaN(+t.prog)) n.prog = clamp(Math.round(+t.prog), 0, 100);
+    if(t.oid) oidMap[t.oid] = n.id;
+    if(parent) m.nodes[parent].children.push(n.id); else m.root = n.id;
+    (t.children || []).forEach((c) => build(c, n.id));
+  })(tree, null);
+  (rels || []).forEach((r) => { if(oidMap[r.from] && oidMap[r.to]) m.rels.push({ id: uid(), from: oidMap[r.from], to: oidMap[r.to] }); });
+  m.sel = m.root;
+  return m;
+}
+function parseMMAP(xml){
+  const d = xmlDoc(xml);
+  const one = d.getElementsByTagNameNS("*", "OneTopic")[0];
+  const rootT = kidOf(one, "Topic");
+  if(!rootT) throw new Error("ไม่พบหัวข้อกลางในไฟล์ MindManager");
+  const conv = (t) => {
+    const node = { children: [] };
+    const tx = kidOf(t, "Text");
+    node.text = tx ? (tx.getAttribute("PlainText") || "") : "";
+    const ng = kidOf(t, "NotesGroup");
+    if(ng){
+      const nx = ng.getElementsByTagNameNS("*", "NotesXhtmlData")[0];
+      if(nx) node.note = nx.getAttribute("PreviewPlainText") || nx.textContent || "";
+    }
+    const hl = kidOf(t, "Hyperlink"); if(hl) node.link = hl.getAttribute("Url") || "";
+    const task = kidOf(t, "Task");
+    if(task){
+      const p = (task.getAttribute("TaskPriority") || "").match(/Prio(\d)/i);
+      if(p) node.pri = Math.min(5, +p[1]);
+      const pc = task.getAttribute("TaskPercentage"); if(pc != null && pc !== "") node.prog = +pc;
+    }
+    node.oid = t.getAttribute("OId");
+    const st = kidOf(t, "SubTopics");
+    if(st) node.children = kidsOf(st, "Topic").map(conv);
+    return node;
+  };
+  const tree = conv(rootT);
+  const rels = [...d.getElementsByTagNameNS("*", "Relationship")].map((r) => {
+    const gs = kidsOf(r, "ConnectionGroup");
+    const ref = (g) => { const o = g && g.getElementsByTagNameNS("*", "ObjectReference")[0]; return o && o.getAttribute("OIdRef"); };
+    return { from: ref(gs[0]), to: ref(gs[1]) };
+  });
+  return treeToMap(tree, rels);
+}
+function parseXmindJSON(s){
+  const sheets = JSON.parse(s);
+  const sheet = Array.isArray(sheets) ? sheets[0] : sheets;
+  if(!sheet || !sheet.rootTopic) throw new Error("ไม่พบหัวข้อกลางในไฟล์ XMind");
+  const conv = (t) => ({
+    text: t.title || "", oid: t.id, link: t.href && !/^xap:/.test(t.href) ? t.href : "",
+    note: t.notes && t.notes.plain ? t.notes.plain.content : "",
+    children: ((t.children && t.children.attached) || []).concat((t.children && t.children.detached) || []).map(conv)
+  });
+  const rels = (sheet.relationships || []).map((r) => ({ from: r.end1Id, to: r.end2Id }));
+  return treeToMap(conv(sheet.rootTopic), rels);
+}
+function parseXmindXML(s){
+  const d = xmlDoc(s);
+  const sheet = d.getElementsByTagNameNS("*", "sheet")[0];
+  const rootT = kidOf(sheet, "topic");
+  if(!rootT) throw new Error("ไม่พบหัวข้อกลางในไฟล์ XMind");
+  const conv = (t) => {
+    const title = kidOf(t, "title"), notes = kidOf(t, "notes");
+    const ch = kidOf(t, "children");
+    const topics = kidsOf(ch, "topics").flatMap((g) => kidsOf(g, "topic"));
+    return { text: title ? title.textContent : "", oid: t.getAttribute("id"),
+      note: notes ? (kidOf(notes, "plain") || notes).textContent : "",
+      link: t.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "", children: topics.map(conv) };
+  };
+  const rels = [...d.getElementsByTagNameNS("*", "relationship")].map((r) => ({ from: r.getAttribute("end1"), to: r.getAttribute("end2") }));
+  return treeToMap(conv(rootT), rels);
+}
+function parseFreeMind(s){
+  const d = xmlDoc(s);
+  const rootN = kidOf(d.documentElement, "node");
+  if(!rootN) throw new Error("ไม่พบหัวข้อในไฟล์ FreeMind");
+  const rels = [];
+  const conv = (el) => {
+    let text = el.getAttribute("TEXT");
+    let note = "";
+    kidsOf(el, "richcontent").forEach((rc) => {
+      const type = (rc.getAttribute("TYPE") || "").toUpperCase();
+      if(type === "NOTE") note = rc.textContent.trim();
+      else if(type === "NODE" && !text) text = rc.textContent.trim();
+    });
+    kidsOf(el, "arrowlink").forEach((a) => rels.push({ from: el.getAttribute("ID"), to: a.getAttribute("DESTINATION") }));
+    return { text: text || "", note, link: el.getAttribute("LINK") || "", oid: el.getAttribute("ID"), children: kidsOf(el, "node").map(conv) };
+  };
+  return treeToMap(conv(rootN), rels);
+}
+function parseOPML(s){
+  const d = xmlDoc(s);
+  const body = d.getElementsByTagName("body")[0];
+  const tops = kidsOf(body, "outline");
+  const conv = (o) => ({ text: o.getAttribute("text") || o.getAttribute("title") || "", note: o.getAttribute("_note") || "",
+    link: o.getAttribute("url") || o.getAttribute("htmlUrl") || "", children: kidsOf(o, "outline").map(conv) });
+  if(!tops.length) throw new Error("ไม่พบหัวข้อในไฟล์ OPML");
+  if(tops.length === 1) return treeToMap(conv(tops[0]), []);
+  const title = d.getElementsByTagName("title")[0];
+  return treeToMap({ text: title ? title.textContent : "ผังความคิด", children: tops.map(conv) }, []);
+}
+function parseJSON(s){
+  const d = JSON.parse(s);
+  if(d && d.format === "mmpro" && d.map && d.map.nodes && d.map.nodes[d.map.root]){
+    const m = d.map; m.id = uid(); m.view = null;
+    if(!m.nodes[m.sel]) m.sel = m.root;
+    Object.values(m.nodes).forEach((n) => { n.children = n.children || []; n.icons = n.icons || []; n.style = n.style || {}; if(n.prog == null) n.prog = -1; });
+    m.rels = m.rels || []; m.layout = m.layout || "map"; m.theme = m.theme || "classic";
+    return m;
+  }
+  // file from the simple mind-map app (mindmap.html)
+  if(d && d.nodes && d.rootId && d.nodes[d.rootId]){
+    const conv = (id) => { const n = d.nodes[id]; return { text: n.text, children: (n.children || []).filter((c) => d.nodes[c]).map(conv) }; };
+    return treeToMap(conv(d.rootId), []);
+  }
+  throw new Error("ไม่ใช่ไฟล์ผังความคิดที่รู้จัก");
+}
+function parseOutlineText(raw){
+  const lines = String(raw || "").replace(/\r/g, "").split("\n").filter((l) => l.trim());
+  if(!lines.length) return null;
+  const items = [];
+  const headLv = lines.map((l) => { const m = /^\s*(#{1,6})\s+/.exec(l); return m ? m[1].length : 0; });
+  const hasHead = headLv.some((h) => h > 0);
+  const minHead = hasHead ? Math.min(...headLv.filter((h) => h > 0)) : 0;
+  const indentOf = (l) => { const m = /^[ \t]*/.exec(l)[0]; return m.replace(/\t/g, "    ").length; };
+  const bulletIndents = [...new Set(lines.filter((l, i) => !headLv[i]).map(indentOf))].sort((a, b) => a - b);
+  let lastHead = -1;
+  lines.forEach((l, i) => {
+    let text, lv;
+    if(headLv[i]){ lv = headLv[i] - minHead; lastHead = lv; text = l.replace(/^\s*#{1,6}\s+/, ""); }
+    else{
+      lv = (hasHead ? lastHead + 1 : 0) + bulletIndents.indexOf(indentOf(l));
+      text = l.trim().replace(/^([-*+•▪◦]|\d+[.)])\s+/, "");
+    }
+    text = text.replace(/\*\*(.+?)\*\*/g, "$1").trim();
+    if(text) items.push({ lv, text });
+  });
+  if(!hasHead && items.length > 1 && items[0].lv === 0 && items.slice(1).every((it) => it.lv === 0)){
+    items.slice(1).forEach((it) => { it.lv = 1; });
+  } else if(!hasHead && items.length > 1){
+    const base = items[0].lv;
+    items.slice(1).forEach((it) => { if(it.lv <= base) it.lv = base + 1; });
+  }
+  const roots = [], stack = [];
+  items.forEach((it) => {
+    const node = { text: it.text, children: [] };
+    while(stack.length && stack[stack.length - 1].lv >= it.lv) stack.pop();
+    if(stack.length) stack[stack.length - 1].node.children.push(node); else roots.push(node);
+    stack.push({ lv: it.lv, node });
+  });
+  return roots.length === 1 ? roots[0] : { text: "ผังความคิด", children: roots };
+}
+
+// ================= Init =================
+buildRibbon();
+buildPanel();
+$("#tab-add").addEventListener("click", newMapDlg);
+window.addEventListener("resize", () => { if(map) applyView(); });
+window.addEventListener("beforeunload", () => { try{ localStorage.setItem(LS_KEY, JSON.stringify(app, replacer)); }catch(e){ /* ignore */ } });
+
+if(!load()){
+  app = { maps: [mapFromTree(WELCOME, { theme: "color" })], active: null };
+}
+if(window.innerWidth < 760) panel.classList.add("hide");
+const startId = app.maps.some((m) => m.id === app.active) ? app.active : app.maps[0].id;
+map = app.maps.find((m) => m.id === startId);
+switchMap(startId);
+fit(false); // เปิดหน้าใหม่ให้พอดีจอเสมอ (จอคอม/มือถือขนาดต่างกัน)
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { render(); fit(false); });
+})();
+</script>
+</body>
+</html>
