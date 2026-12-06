@@ -140,6 +140,7 @@ const EXAMS = [
   {emoji:'🧮', name:'คณิตศาสตร์ช่างเชื่อม', sub:'', code:'20103-2010', topics:4, url:'weldingmath-midterm-2569-quiz.html'},
   {emoji:'📐', name:'เขียนแบบงานเชื่อมและโลหะแผ่นด้วยโปรแกรมคอมพิวเตอร์', sub:'', code:'20103-2013', topics:4, url:'cadwelding-midterm-2569-quiz.html'},
   {emoji:'⚜️', name:'กิจกรรมลูกเสือวิสามัญ 1', sub:'', code:'20000-2001', topics:6, url:'scout-midterm-2569-quiz.html'},
+  {emoji:'🔥', name:'แบบฝึกอ่านแบบงานเชื่อม (แนว WorldSkills)', sub:'สัญลักษณ์ ISO 2553 • ท่าเชื่อม • รหัสชิ้นงาน • กติกา', code:'', topics:4, url:'ws-weld-reading-quiz.html', q:30, pts:100, time:'40 นาที'},
 ];
 
 const grid = document.getElementById('examGrid');
@@ -153,7 +154,7 @@ grid.innerHTML = EXAMS.map(e => `
         ${e.sub ? `<div class="code">${e.sub}</div>` : ''}
       </div>
     </div>
-    <div class="meta"><span>60 ข้อ</span><span>200 คะแนน</span><span>${e.topics} หัวข้อ</span><span>2 ชม.</span></div>
+    <div class="meta"><span>${e.q||60} ข้อ</span><span>${e.pts||200} คะแนน</span><span>${e.topics} หัวข้อ</span><span>${e.time||'2 ชม.'}</span></div>
     <a class="btn" href="${e.url}" target="_blank" rel="noopener">🚀 เข้าสอบ / ดูรายงานผล</a>
   </div>
 `).join('');
@@ -164,7 +165,7 @@ tbody.innerHTML = EXAMS.map((e,i) => `
     <td>${i+1}</td>
     <td>${e.name}${e.sub ? ' ('+e.sub+')' : ''}</td>
     <td>${e.code || '—'}</td>
-    <td>60 ข้อ / 200 คะแนน</td>
+    <td>${e.q||60} ข้อ / ${e.pts||200} คะแนน</td>
     <td>${e.topics} หัวข้อ</td>
     <td><a href="${e.url}" target="_blank" rel="noopener">${e.url}</a></td>
   </tr>
