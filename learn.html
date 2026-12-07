@@ -169,6 +169,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-navy" id="btnNext" onclick="nextItem()">ถัดไป →</button>
             <button class="btn btn-ghost hidden" id="btnManual" onclick="markManual()">✓ ดูคลิปนี้จบแล้ว</button>
+            <span id="dlLinks" style="display:contents"></span>
           </div>
           <div id="mqPane" class="mq hidden"></div>
         </div>
@@ -428,6 +429,7 @@ function select(i, user){
   if (it.ws){ if (player && player.pauseVideo) player.pauseVideo(); renderWs(it); }
   else {
     $('nowTitle').textContent = it.v;
+    $('dlLinks').innerHTML = (it.dl || []).map(([t, u]) => `<a class="btn btn-ghost" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');   // ใบปฏิบัติงานของช่วงนี้
     $('btnNext').classList.toggle('hidden', i >= flat.length - 1);
     const useSlide = !vidOf(it) && it.slides && it.slides.length;
     $('playerWrap').classList.toggle('wide', !!course.wide);
