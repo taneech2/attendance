@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โปรแกรมอัดเสียง — ครูธานี</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#e2e8f0; --muted:#94a3b8;
+    --red:#ef4444; --amber:#f59e0b; --green:#22c55e; --blue:#3b82f6;
+    --inset:#0b1222; --btn:#334155; --btn2:#475569; --sel:#1e3a8a; --timer:var(--text);
+    /* สีบนกราฟ (canvas อ่านจากตัวแปรเหล่านี้) */
+    --wave:#22c55e; --wave-pause:#f59e0b; --wave-idle:#334155; --wave-dim:#475569; --handle:#fbbf24; --wave-glow:0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Sarabun","Leelawadee UI","Segoe UI",sans-serif;background:var(--bg);color:var(--text);}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  label{font-size:14px;color:var(--muted)}
+  select,input[type=text]{background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+  select{flex:1;min-width:200px}
+  canvas{width:100%;height:110px;background:var(--inset);border-radius:10px;display:block;margin:14px 0}
+  .timer{color:var(--timer);font-size:48px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+  .status{text-align:center;color:var(--muted);font-size:14px;min-height:20px}
+  .status.rec{color:var(--red)} .status.pause{color:var(--amber)}
+  .controls{display:flex;justify-content:center;gap:14px;margin-top:14px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 16px;background:var(--btn);color:var(--text)}
+  button:hover{filter:brightness(1.15)}
+  button:disabled{opacity:.35;cursor:not-allowed;filter:none}
+  .big{width:74px;height:74px;border-radius:50%;font-size:28px;padding:0;display:grid;place-items:center}
+  .b-rec{background:var(--red)} .b-pause{background:var(--amber);color:#111} .b-stop{background:var(--btn2)}
+  .recording .b-rec{animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}70%{box-shadow:0 0 0 16px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+  .hint{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+  .opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+  .opts input{accent-color:var(--blue)}
+  .item{border-top:1px solid var(--line);padding:12px 0}
+  .item:first-child{border-top:none}
+  .item-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .item-head input{flex:1;min-width:160px}
+  .meta{color:var(--muted);font-size:13px;margin:4px 0 8px}
+  audio{width:100%;height:36px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .acts button{padding:7px 12px;font-size:14px}
+  .b-mp3{background:#7c3aed;font-weight:700} .b-blue{background:var(--blue)} .b-green{background:#15803d} .b-del{background:#7f1d1d}
+  .empty{color:var(--muted);text-align:center;padding:16px}
+  .b-trim{background:#b45309}
+  button.ready{background:#16a34a !important;animation:pulse 1.2s infinite}
+  .msg{font-size:13px;margin-top:6px;min-height:0}
+  .msg.ok{color:#86efac} .msg.bad{color:#fca5a5;background:#450a0a;padding:6px 10px;border-radius:8px}
+  .msg:empty{display:none}
+  .trim{display:none;margin-top:10px;background:var(--inset);border:1px solid #b45309;border-radius:10px;padding:12px}
+  .trim.open{display:block}
+  .trim canvas{height:120px;margin:6px 0;cursor:ew-resize;touch-action:none}
+  .trim .tinfo{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);align-items:center}
+  .trim .tinfo b{color:var(--handle);font-variant-numeric:tabular-nums}
+  .trim .tinfo .nud button{padding:3px 8px;font-size:12px}
+  .trim .thint{font-size:12px;color:var(--muted);margin-top:4px}
+  .trim .acts label{font-size:13px;display:flex;align-items:center;gap:4px}
+  .srcs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .srcs label{flex:1;min-width:150px;text-align:center;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--text);background:var(--inset)}
+  .srcs label:has(input:checked){border-color:var(--blue);background:var(--sel)}
+  .srcs input{display:none}
+  .tip{display:none;background:var(--inset);border-left:3px solid var(--blue);padding:10px 12px;border-radius:6px;font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6}
+  .tip b{color:var(--text)}
+  .move{display:none;background:#3b2a05;border:1px solid #b45309;color:#fde68a;padding:12px;border-radius:10px;margin-bottom:12px;font-size:14px;line-height:1.6}
+  .moveMsg{margin-top:6px;color:#fff}
+  .err{background:#450a0a;border:1px solid #7f1d1d;color:#fecaca;padding:10px 12px;border-radius:10px;margin-bottom:12px;display:none}
+
+  /* ===== แถบเลือกธีม ===== */
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .themes{display:flex;gap:6px;flex-wrap:wrap}
+  .themes button{padding:6px 10px;font-size:13px;border-radius:999px;border:1px solid var(--line);background:var(--inset)}
+  .themes button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .brand,.grille{display:none}
+
+  /* ===== ☀️ สว่าง ===== */
+  body[data-theme=light]{
+    --bg:#eef2f7; --card:#ffffff; --line:#cbd5e1; --text:#0f172a; --muted:#64748b;
+    --inset:#f8fafc; --btn:#e2e8f0; --btn2:#94a3b8; --sel:#dbeafe;
+    --wave:#16a34a; --wave-idle:#cbd5e1; --wave-dim:#cbd5e1; --handle:#d97706;
+  }
+  body[data-theme=light] .card{box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  body[data-theme=light] .b-rec,body[data-theme=light] .b-blue,body[data-theme=light] .b-mp3,
+  body[data-theme=light] .b-green,body[data-theme=light] .b-del,body[data-theme=light] .b-trim{color:#fff}
+  body[data-theme=light] .msg.bad{background:#fee2e2;color:#991b1b}
+  body[data-theme=light] .msg.ok{color:#15803d}
+  body[data-theme=light] .err{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+
+  /* ===== 🌈 นีออน (สตูดิโอกลางคืน) ===== */
+  body[data-theme=neon]{
+    --bg:#07000f; --card:#12001f; --line:#5b21b6; --text:#e0f2fe; --muted:#a78bfa;
+    --inset:#0a0016; --btn:#2e1065; --btn2:#4c1d95; --sel:#581c87; --blue:#d946ef; --timer:#22d3ee;
+    --wave:#22d3ee; --wave-pause:#f472b6; --wave-idle:#3b0764; --wave-dim:#3b0764; --handle:#f472b6; --wave-glow:18;
+  }
+  body[data-theme=neon] .card{box-shadow:0 0 24px rgba(217,70,239,.25), inset 0 0 20px rgba(34,211,238,.06)}
+  body[data-theme=neon] .timer{text-shadow:0 0 12px #22d3ee,0 0 28px #0891b2}
+  body[data-theme=neon] h1{text-shadow:0 0 10px #d946ef}
+
+  /* ===== 📻 วิทยุวินเทจ ===== */
+  body[data-theme=vintage]{
+    --bg:#1f140d; --card:#f3e7cc; --line:#b89a6a; --text:#3b2414; --muted:#7a5c3a;
+    --inset:#fbf4e2; --btn:#d9c39a; --btn2:#a88b5d; --sel:#e9c46a; --blue:#8b4513; --red:#b3261e; --amber:#c98a1b;
+    --wave:#6b8e23; --wave-pause:#c98a1b; --wave-idle:#c9b48a; --wave-dim:#c9b48a; --handle:#b3261e;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(255,190,110,.18), transparent 60%),
+      repeating-linear-gradient(90deg, #22160e 0 3px, #1c120b 3px 7px);
+    font-family:"Leelawadee UI","Sarabun",Georgia,serif;
+  }
+  body[data-theme=vintage] h1{color:#f3d9a4;font-family:Georgia,"Leelawadee UI",serif;letter-spacing:1px;text-shadow:0 2px 0 #000}
+  body[data-theme=vintage] .sub{color:#c9a978}
+  body[data-theme=vintage] .themes button{background:#2b1d12;color:#e8cf9f;border-color:#6b4a2a}
+  body[data-theme=vintage] .themes button.on{background:#c9a24a;color:#2b1d12;border-color:#f0d58a}
+  /* ตู้ไม้ */
+  body[data-theme=vintage] #recCard{
+    border:none;border-radius:28px;padding:22px 22px 26px;color:#f3e2bf;
+    background:
+      repeating-linear-gradient(97deg, rgba(0,0,0,.10) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(83deg, rgba(255,255,255,.04) 0 1px, transparent 1px 13px),
+      linear-gradient(180deg,#8a5328 0%,#6e3f1c 45%,#5a3216 100%);
+    box-shadow: inset 0 2px 0 rgba(255,220,170,.35), inset 0 -6px 14px rgba(0,0,0,.45), 0 14px 30px rgba(0,0,0,.6), 0 0 0 4px #3a2010;
+  }
+  body[data-theme=vintage] #recCard label{color:#f3e2bf}
+  body[data-theme=vintage] .brand{display:block;margin:0 auto 14px;width:max-content;max-width:100%;padding:6px 22px;border-radius:6px;
+    font:700 15px Georgia,"Leelawadee UI",serif;letter-spacing:3px;color:#3b2414;text-align:center;
+    background:linear-gradient(180deg,#f7e2a1,#c9a24a 55%,#a07a2c);box-shadow:inset 0 1px 0 #fff6d0,0 2px 4px rgba(0,0,0,.5)}
+  /* หน้าผ้าลำโพง */
+  body[data-theme=vintage] .grille{display:block;height:64px;border-radius:14px;margin:12px 0 6px;
+    background:
+      radial-gradient(circle at 3px 3px, rgba(60,35,15,.55) 1.6px, transparent 2px) 0 0/8px 8px,
+      repeating-linear-gradient(45deg, #cdb88a 0 2px, #bfa877 2px 4px);
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.55), 0 1px 0 rgba(255,220,170,.25)}
+  /* หน้าปัด VU */
+  body[data-theme=vintage] #wave{height:auto;background:#f6e7c1;border-radius:16px;margin:10px 0;
+    box-shadow:inset 0 0 0 6px #2b1a0c, inset 0 0 0 9px #c9a24a, inset 0 6px 18px rgba(0,0,0,.35), 0 2px 0 rgba(255,220,170,.25)}
+  body[data-theme=vintage] .timer{font-family:"Courier New",monospace;color:#ffb347;background:#1a0f07;width:max-content;margin:6px auto 4px;
+    padding:4px 18px;border-radius:8px;text-shadow:0 0 8px #ff8c1a,0 0 18px rgba(255,140,26,.6);box-shadow:inset 0 2px 8px #000,0 1px 0 rgba(255,220,170,.3)}
+  body[data-theme=vintage] .status{color:#f0d9a8} body[data-theme=vintage] .status.rec{color:#ffb3a6} body[data-theme=vintage] .status.pause{color:#ffd27a}
+  body[data-theme=vintage] .hint{color:#d9bf8f}
+  /* ปุ่มลูกบิดทองเหลือง */
+  body[data-theme=vintage] .big{border:3px solid #2b1a0c;color:#2b1a0c;
+    background:radial-gradient(circle at 35% 30%,#fff3c4,#d8b25a 45%,#8a6522 90%);
+    box-shadow:0 5px 0 #2b1a0c,0 8px 14px rgba(0,0,0,.55),inset 0 -3px 6px rgba(0,0,0,.35)}
+  body[data-theme=vintage] .big:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #2b1a0c,0 4px 8px rgba(0,0,0,.5)}
+  body[data-theme=vintage] .b-rec{background:radial-gradient(circle at 35% 30%,#ff9a8a,#c0281c 50%,#6e0f08 92%);color:#ffe9d6}
+  /* ปุ่มเลือกแหล่งเสียง = คีย์งาช้าง */
+  body[data-theme=vintage] #recCard .srcs label{background:linear-gradient(180deg,#fffaf0,#e9dcc0);color:#3b2414;border:2px solid #2b1a0c;border-radius:6px;
+    box-shadow:0 5px 0 #2b1a0c,0 6px 10px rgba(0,0,0,.4);font-weight:600}
+  body[data-theme=vintage] #recCard .srcs label:has(input:checked){background:linear-gradient(180deg,#e9c46a,#c9962e);transform:translateY(4px);box-shadow:0 1px 0 #2b1a0c,inset 0 2px 5px rgba(0,0,0,.35)}
+  body[data-theme=vintage] .tip{background:rgba(26,15,7,.55);color:#e8d2a8;border-left-color:#c9a24a}
+  body[data-theme=vintage] .tip b{color:#ffe1a0}
+  body[data-theme=vintage] #recCard select{background:#f6e7c1;color:#3b2414;border-color:#2b1a0c}
+  /* การ์ดรายการ = กระดาษสมุดบันทึกสถานี */
+  body[data-theme=vintage] .card:not(#recCard){background:linear-gradient(180deg,#f7ecd2,#efdfba);border:2px solid #8a6a3c;
+    box-shadow:0 10px 24px rgba(0,0,0,.5);border-radius:10px}
+  body[data-theme=vintage] .acts button,body[data-theme=vintage] .themes button,body[data-theme=vintage] #btnImport{font-family:inherit}
+  body[data-theme=vintage] .b-mp3{background:#8b4513;color:#fff4dc} body[data-theme=vintage] .b-blue{background:#456b8c;color:#fff}
+  body[data-theme=vintage] .b-green{background:#556b2f;color:#fff} body[data-theme=vintage] .b-del{background:#7a1f16;color:#fff}
+  body[data-theme=vintage] .b-trim{background:#b0701f;color:#fff}
+  body[data-theme=vintage] .msg.ok{color:#3f6212} body[data-theme=vintage] .msg.bad{background:#f8d7cf;color:#7a1f16}
+  body[data-theme=vintage] .trim{background:#fbf4e2;border-color:#8a6a3c}
+  body[data-theme=vintage] .item{border-top-style:dashed}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>🎙️ โปรแกรมอัดเสียง</h1>
+      <div class="sub">อัดเสียงพากย์ / บันทึกสอน / เสียงประชุม — เก็บไว้ในเครื่องนี้ ไม่ส่งขึ้นเน็ต</div>
+    </div>
+    <div class="themes" id="themes" title="เปลี่ยนหน้าตาโปรแกรม"></div>
+  </div>
+
+  <div class="err" id="err"></div>
+  <div class="move" id="moveBox">
+    <b>⚠️ หน้านี้เปิดจากไฟล์ตรงๆ — ปุ่ม MP3 อาจใช้ไม่ได้</b><br>
+    กดปุ่มนี้เพื่อย้ายไฟล์เสียงทั้งหมดไปเปิดในโปรแกรมเต็ม (ใช้ MP3 ได้) ไฟล์ในหน้านี้ยังอยู่ ไม่หาย
+    <div style="margin-top:8px"><button id="btnMove" class="b-mp3">📦 ย้ายไฟล์เสียงไปโปรแกรมเต็ม</button></div>
+    <div class="moveMsg" id="moveMsg"></div>
+    <div style="font-size:12px;margin-top:6px">ครั้งต่อไปให้เปิดด้วยไฟล์ <b>open_voice_recorder.bat</b> แทนการดับเบิลคลิก voice-recorder.html</div>
+  </div>
+
+  <div class="card" id="recCard">
+    <div class="brand">✦ ชมสุข ๖๙ · วิทยุบันทึกเสียง ✦</div>
+    <div class="srcs" id="srcs">
+      <label><input type="radio" name="src" value="mic" checked> 🎙️ ไมค์</label>
+      <label><input type="radio" name="src" value="sys"> 🔊 เสียงในคอม (YouTube ฯลฯ)</label>
+      <label><input type="radio" name="src" value="both"> 🎙️+🔊 ทั้งสองอย่าง</label>
+    </div>
+    <div class="tip" id="sysTip">
+      กดอัดแล้วจะมีหน้าต่างให้เลือก → เลือกแท็บ <b>"ทั้งหน้าจอ (Entire screen)"</b> → ติ๊ก <b>"แชร์เสียงระบบ (Share system audio)"</b> → กด <b>แชร์</b><br>
+      หรือถ้าเปิด YouTube ใน Edge/Chrome ให้เลือกแท็บ <b>YouTube</b> แล้วติ๊ก <b>"แชร์เสียงในแท็บ"</b> ก็ได้ (โปรแกรมจะอัดเฉพาะเสียง ไม่อัดภาพ)
+      <span id="bothTip"><br>⚠️ โหมดทั้งสองอย่าง: ใส่<b>หูฟัง</b> ไม่งั้นไมค์จะได้ยินเสียงลำโพงซ้ำ (เสียงก้อง)</span>
+    </div>
+    <div class="row" id="micRow">
+      <label for="mic">ไมโครโฟน:</label>
+      <select id="mic"><option>กำลังค้นหาไมค์…</option></select>
+      <button id="refreshMic" title="ค้นหาไมค์ใหม่">🔄</button>
+    </div>
+    <div class="opts" id="optRow">
+      <label><input type="checkbox" id="optNoise"> ลดเสียงรบกวน/เสียงสะท้อน (เหมาะห้องเสียงดัง)</label>
+      <label><input type="checkbox" id="optGain" checked> ปรับระดับเสียงอัตโนมัติ</label>
+    </div>
+
+    <div class="grille"></div>
+    <canvas id="wave" width="1400" height="220"></canvas>
+    <div class="timer" id="timer">00:00</div>
+    <div class="status" id="status">พร้อมอัด — กดปุ่มสีแดง</div>
+
+    <div class="controls">
+      <button class="big b-rec" id="btnRec" title="เริ่มอัด">●</button>
+      <button class="big b-pause" id="btnPause" title="พัก" disabled>❚❚</button>
+      <button class="big b-stop" id="btnStop" title="หยุดและบันทึก" disabled>■</button>
+    </div>
+    <div class="hint">ปุ่มลัด: <b>Space</b> = เริ่ม/หยุด &nbsp;·&nbsp; <b>P</b> = พัก/อัดต่อ</div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>📁 ไฟล์เสียงที่อัดไว้</b>
+      <span style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="btnImport" style="padding:6px 10px;font-size:13px">📂 นำเข้าไฟล์เสียง</button>
+        <button id="btnFolder" style="padding:6px 10px;font-size:13px" title="ไฟล์ที่อัดทุกไฟล์ถูกสำรองไว้ที่ Music › โปรแกรมอัดเสียง">🗂️ เปิดโฟลเดอร์สำรอง</button>
+      </span>
+      <input type="file" id="fileImport" accept="audio/*,.mp3,.wav,.webm,.m4a,.ogg" multiple style="display:none">
+      <label style="font-size:13px">คุณภาพ MP3:
+        <select id="mp3q" style="min-width:0;flex:none;padding:4px 6px">
+          <option value="128">128k (ไฟล์เล็ก)</option>
+          <option value="192" selected>192k (แนะนำ)</option>
+          <option value="320">320k (ดีสุด)</option>
+        </select></label>
+      <label style="font-size:13px" title="ทำให้เสียงดังเท่ามาตรฐานคลิป YouTube/Facebook (-16 LUFS) — เสียงเบาจะดังขึ้น เสียงดังเกินจะลดลง"><input type="checkbox" id="optNorm"> 🔊 ปรับเสียงดังมาตรฐานคลิป</label>
+      <span class="meta" id="count"></span>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+// ---------- IndexedDB: เก็บไฟล์เสียงไว้ในเครื่อง ----------
+const DB_NAME = 'voiceRecorderDB', STORE = 'recs';
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE, {keyPath:'id'});
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function dbAll(){
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const q = db.transaction(STORE).objectStore(STORE).getAll();
+    q.onsuccess = () => res(q.result.sort((a,b)=>b.id-a.id));
+    q.onerror = () => rej(q.error);
+  });
+}
+async function dbPut(obj){
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const t = db.transaction(STORE,'readwrite'); t.objectStore(STORE).put(obj);
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  });
+}
+async function dbDel(id){
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const t = db.transaction(STORE,'readwrite'); t.objectStore(STORE).delete(id);
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  });
+}
+
+// ---------- ตัวแปร ----------
+const $ = id => document.getElementById(id);
+const micSel = $('mic'), btnRec = $('btnRec'), btnPause = $('btnPause'), btnStop = $('btnStop');
+let stream, recorder, chunks = [], audioCtx, analyser, rafId;
+let recorder_src = 'mic';
+let startTime = 0, pausedTotal = 0, pauseStart = 0, timerId;
+
+function showErr(msg){ const e=$('err'); e.textContent = msg; e.style.display = msg ? 'block':'none'; }
+function fmt(sec){ sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return (h? h+':'+String(m).padStart(2,'0') : String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0'); }
+function setStatus(txt, cls=''){ const s=$('status'); s.textContent=txt; s.className='status '+cls; }
+
+// ---------- รายชื่อไมค์ ----------
+async function loadMics(){
+  try{
+    // ต้องขอสิทธิ์ก่อน จึงจะเห็นชื่อไมค์
+    const tmp = await navigator.mediaDevices.getUserMedia({audio:true});
+    tmp.getTracks().forEach(t=>t.stop());
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+    const saved = localStorage.getItem('vr_mic');
+    micSel.innerHTML = devs.map((d,i)=>`<option value="${d.deviceId}">${d.label || 'ไมโครโฟน '+(i+1)}</option>`).join('');
+    if (saved && devs.some(d=>d.deviceId===saved)) micSel.value = saved;
+    if (!devs.length){ micSel.innerHTML='<option>ไม่พบไมโครโฟน</option>'; showErr('ไม่พบไมโครโฟน — เสียบไมค์แล้วกด 🔄'); }
+    else showErr('');
+  }catch(e){
+    micSel.innerHTML='<option>ยังไม่ได้อนุญาตไมค์</option>';
+    showErr('ยังใช้ไมค์ไม่ได้: กด "อนุญาต (Allow)" ที่แถบด้านบนของหน้าต่าง แล้วกด 🔄 อีกครั้ง');
+  }
+}
+micSel.onchange = () => localStorage.setItem('vr_mic', micSel.value);
+$('refreshMic').onclick = loadMics;
+$('optNoise').checked = localStorage.getItem('vr_noise') === '1';
+$('optGain').checked = localStorage.getItem('vr_gain') !== '0';
+$('optNoise').onchange = e => localStorage.setItem('vr_noise', e.target.checked?'1':'0');
+$('optGain').onchange = e => localStorage.setItem('vr_gain', e.target.checked?'1':'0');
+
+// ---------- คลื่นเสียง ----------
+const cv = $('wave'), cx = cv.getContext('2d');
+const cssVar = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+const isVintage = () => document.body.dataset.theme === 'vintage';
+let needle = 0;   // มุมเข็ม VU (0..1) — มีความหน่วงเหมือนเข็มจริง
+
+// หน้าปัด VU แบบวิทยุเก่า: level = 0..1 (null = พัก/ไม่ได้อัด)
+function drawVU(level){
+  const W = cv.width, H = cv.height;
+  cx.clearRect(0,0,W,H);
+  // แสงไฟหลังหน้าปัด
+  const glow = cx.createRadialGradient(W/2, H*0.9, 10, W/2, H*0.9, W*0.6);
+  glow.addColorStop(0, '#fff6d8'); glow.addColorStop(1, '#ecd7a6');
+  cx.fillStyle = glow; cx.fillRect(0,0,W,H);
+  const cxp = W/2, cyp = H*1.18, R = H*0.98;
+  const dbs = [-20,-10,-7,-5,-3,-2,-1,0,1,2,3];
+  const pos = db => (db + 20) / 23;                       // -20..+3 dB → 0..1
+  const ang = t => (-50 + t*100) * Math.PI/180;            // 0..1 → -50°..+50°
+  // แถบสีแดงช่วง 0..+3 dB
+  cx.lineWidth = H*0.06; cx.strokeStyle = '#c0281c';
+  cx.beginPath(); cx.arc(cxp, cyp, R*0.93, -Math.PI/2+ang(pos(0)), -Math.PI/2+ang(1)); cx.stroke();
+  cx.strokeStyle = '#2b1a0c'; cx.lineWidth = 3;
+  cx.beginPath(); cx.arc(cxp, cyp, R*0.88, -Math.PI/2+ang(0), -Math.PI/2+ang(1)); cx.stroke();
+  // ขีดและตัวเลข
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const db of dbs){
+    const a = ang(pos(db)) - Math.PI/2, red = db > 0;
+    cx.strokeStyle = red ? '#c0281c' : '#2b1a0c'; cx.lineWidth = db % 5 === 0 || db === 0 ? 5 : 3;
+    cx.beginPath(); cx.moveTo(cxp + Math.cos(a)*R*0.88, cyp + Math.sin(a)*R*0.88);
+    cx.lineTo(cxp + Math.cos(a)*R*0.78, cyp + Math.sin(a)*R*0.78); cx.stroke();
+    if ([-20,-10,-7,-5,-3,0,3].includes(db)){   // ตัวเลขเฉพาะขีดหลัก ไม่ให้ซ้อนกัน
+      cx.fillStyle = red || db === 0 ? '#c0281c' : '#2b1a0c';
+      cx.font = `bold ${Math.round(H*0.085)}px Georgia, serif`;
+      cx.fillText((db > 0 ? '+' : '') + db, cxp + Math.cos(a)*R*1.0, cyp + Math.sin(a)*R*1.0);
+    }
+  }
+  cx.fillStyle = '#2b1a0c'; cx.font = `italic bold ${Math.round(H*0.17)}px Georgia, serif`;
+  cx.fillText('VU', cxp, H*0.62);
+  cx.font = `${Math.round(H*0.06)}px "Leelawadee UI", sans-serif`; cx.fillStyle = '#7a5c3a';
+  cx.fillText(level == null ? 'พร้อมอัด' : (recorder && recorder.state === 'paused' ? 'พักอยู่' : '● กำลังอัด'), cxp, H*0.80);
+  // เข็ม (หน่วงขึ้นเร็ว ลงช้า)
+  const target = level == null ? 0 : Math.max(0, Math.min(1, pos(20*Math.log10(Math.max(level, 1e-4)))));
+  needle += (target - needle) * (target > needle ? 0.35 : 0.08);
+  const a = ang(needle) - Math.PI/2;
+  cx.strokeStyle = '#111'; cx.lineWidth = 4; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(cxp, cyp); cx.lineTo(cxp + Math.cos(a)*R*0.93, cyp + Math.sin(a)*R*0.93); cx.stroke();
+  // ไฟแดงเตือนเสียงแตก
+  const hot = level != null && level > 0.95;
+  cx.fillStyle = hot ? '#ff2a1a' : '#6e1a12';
+  cx.beginPath(); cx.arc(W - H*0.16, H*0.16, H*0.055, 0, Math.PI*2); cx.fill();
+  if (hot){ cx.shadowColor = '#ff2a1a'; cx.shadowBlur = 20; cx.fill(); cx.shadowBlur = 0; }
+  cx.font = `${Math.round(H*0.05)}px Georgia, serif`; cx.fillStyle = '#7a5c3a';
+  cx.fillText('PEAK', W - H*0.16, H*0.27);
+}
+function drawIdle(){
+  if (isVintage()){ needle = 0; return drawVU(null); }
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.strokeStyle = cssVar('--wave-idle'); cx.lineWidth=3; cx.beginPath();
+  cx.moveTo(0,cv.height/2); cx.lineTo(cv.width,cv.height/2); cx.stroke();
+}
+function draw(){
+  const buf = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(buf);
+  let peak = 0;
+  for (let i=0;i<buf.length;i++) peak = Math.max(peak, Math.abs((buf[i]-128)/128));
+  const paused = recorder && recorder.state==='paused';
+  if (isVintage()){ drawVU(paused ? 0 : peak); rafId = requestAnimationFrame(draw); return; }
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.strokeStyle = cssVar(paused ? '--wave-pause' : '--wave'); cx.lineWidth = 4;
+  const glow = +cssVar('--wave-glow') || 0;
+  if (glow){ cx.shadowColor = cx.strokeStyle; cx.shadowBlur = glow; }
+  cx.beginPath();
+  for (let i=0;i<buf.length;i++){
+    const v = (buf[i]-128)/128;
+    const x = i/buf.length*cv.width, y = cv.height/2 + v*cv.height/2*0.95;
+    i ? cx.lineTo(x,y) : cx.moveTo(x,y);
+  }
+  cx.stroke(); cx.shadowBlur = 0;
+  // แถบระดับเสียงด้านล่าง: เขียว=ดี เหลือง=ดัง แดง=ดังเกิน(แตก)
+  const w = peak*cv.width;
+  cx.fillStyle = peak>0.95 ? '#ef4444' : peak>0.7 ? '#f59e0b' : cssVar('--wave');
+  cx.fillRect(0, cv.height-10, w, 10);
+  rafId = requestAnimationFrame(draw);
+}
+
+// ---------- ธีม ----------
+const THEMES = [['dark','🌙 มืด'], ['light','☀️ สว่าง'], ['vintage','📻 วิทยุวินเทจ'], ['neon','🌈 นีออน']];
+function applyTheme(t){
+  if (!THEMES.some(x => x[0] === t)) t = 'dark';
+  document.body.dataset.theme = t;
+  localStorage.setItem('vr_theme', t);
+  document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  // หน้าปัด VU ใช้สัดส่วนสูงกว่า
+  if (t === 'vintage'){ cv.width = 1000; cv.height = 340; } else { cv.width = 1400; cv.height = 220; }
+  if (!(recorder && recorder.state !== 'inactive')) drawIdle();
+  document.querySelectorAll('.trim.open').forEach(b => b._paint && b._paint());
+}
+$('themes').innerHTML = THEMES.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('themes').onclick = e => { const b = e.target.closest('button'); if (b) applyTheme(b.dataset.t); };
+
+// ---------- อัดเสียง ----------
+function pickMime(){
+  const types = ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+  return types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+}
+function getSrc(){ return document.querySelector('input[name=src]:checked').value; }
+function updateSrcUI(){
+  const s = getSrc();
+  $('sysTip').style.display = s==='mic' ? 'none' : 'block';
+  $('bothTip').style.display = s==='both' ? 'inline' : 'none';
+  $('micRow').style.display = s==='sys' ? 'none' : 'flex';
+  $('optRow').style.display = s==='sys' ? 'none' : 'flex';
+  localStorage.setItem('vr_src', s);
+}
+document.querySelectorAll('input[name=src]').forEach(r => r.onchange = updateSrcUI);
+{ const s = localStorage.getItem('vr_src'); const r = s && document.querySelector(`input[name=src][value=${s}]`); if (r) r.checked = true; }
+
+let rawStreams = [];   // สตรีมต้นทางทั้งหมด (ไมค์ / หน้าจอ) — ต้องปิดตอนหยุด
+const SRC_LABEL = {mic:'ไมค์', sys:'เสียงในคอม', both:'ไมค์+เสียงในคอม', file:'นำเข้าจากไฟล์'};
+
+async function getMic(){
+  const noise = $('optNoise').checked;
+  return navigator.mediaDevices.getUserMedia({audio:{
+    deviceId: micSel.value ? {exact: micSel.value} : undefined,
+    echoCancellation: noise, noiseSuppression: noise, autoGainControl: $('optGain').checked,
+    channelCount: 1, sampleRate: 48000
+  }});
+}
+async function getSystemAudio(){
+  const s = await navigator.mediaDevices.getDisplayMedia({
+    video: true,   // เบราว์เซอร์บังคับต้องขอภาพด้วย แต่เราจะปิดภาพทิ้งทันที
+    audio: {echoCancellation:false, noiseSuppression:false, autoGainControl:false},
+    systemAudio: 'include', selfBrowserSurface: 'exclude'
+  });
+  if (!s.getAudioTracks().length){
+    s.getTracks().forEach(t=>t.stop());
+    throw new Error('NOAUDIO');
+  }
+  s.getVideoTracks().forEach(t=>t.stop());
+  // ถ้ากด "หยุดแชร์" ที่แถบของ Windows/เบราว์เซอร์ → หยุดอัดและบันทึกให้เลย
+  s.getAudioTracks()[0].addEventListener('ended', () => stopRec());
+  return s;
+}
+
+async function startRec(){
+  showErr('');
+  const src = getSrc();
+  rawStreams = [];
+  try{
+    if (src !== 'mic') rawStreams.push(await getSystemAudio());
+    if (src !== 'sys') rawStreams.push(await getMic());
+  }catch(e){
+    rawStreams.forEach(s=>s.getTracks().forEach(t=>t.stop())); rawStreams = [];
+    if (e.message === 'NOAUDIO')
+      showErr('ไม่ได้เสียงในคอม — ตอนเลือกหน้าจอ ต้องติ๊ก "แชร์เสียงระบบ / Share system audio" (หรือ "แชร์เสียงในแท็บ") ก่อนกดแชร์ แล้วลองใหม่');
+    else if (e.name === 'NotAllowedError' && src !== 'mic')
+      showErr('ยกเลิกการเลือกหน้าจอ — กดอัดใหม่แล้วเลือก "ทั้งหน้าจอ" + ติ๊ก "แชร์เสียงระบบ"');
+    else
+      showErr('เปิดแหล่งเสียงไม่ได้: ' + e.message + ' — ลองกด 🔄 หรือเลือกไมค์ตัวอื่น');
+    return;
+  }
+  audioCtx = new AudioContext({sampleRate: 48000});
+  analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048;
+  if (rawStreams.length === 1){
+    stream = rawStreams[0];
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+  } else {
+    // ผสมเสียงในคอม + ไมค์ เป็นไฟล์เดียว
+    const dest = audioCtx.createMediaStreamDestination();
+    rawStreams.forEach(s => audioCtx.createMediaStreamSource(s).connect(dest));
+    stream = dest.stream;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+  }
+  recorder_src = src;
+  draw();
+
+  const mime = pickMime();
+  recorder = new MediaRecorder(stream, mime ? {mimeType:mime, audioBitsPerSecond:128000} : undefined);
+  chunks = [];
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = saveRec;
+  recorder.start(1000);
+
+  startTime = Date.now(); pausedTotal = 0;
+  timerId = setInterval(tick, 200); tick();
+  $('recCard').classList.add('recording');
+  btnRec.disabled = true; btnPause.disabled = false; btnStop.disabled = false; micSel.disabled = true;
+  document.querySelectorAll('input[name=src]').forEach(r=>r.disabled=true);
+  setStatus('● กำลังอัด (' + SRC_LABEL[src] + ')…', 'rec');
+}
+function elapsed(){
+  const now = recorder && recorder.state==='paused' ? pauseStart : Date.now();
+  return (now - startTime - pausedTotal)/1000;
+}
+function tick(){ $('timer').textContent = fmt(elapsed()); }
+function togglePause(){
+  if (!recorder) return;
+  if (recorder.state==='recording'){
+    recorder.pause(); pauseStart = Date.now();
+    btnPause.textContent='▶'; btnPause.title='อัดต่อ';
+    $('recCard').classList.remove('recording'); setStatus('❚❚ พักอยู่ — กด ▶ เพื่ออัดต่อ', 'pause');
+  } else if (recorder.state==='paused'){
+    pausedTotal += Date.now() - pauseStart; recorder.resume();
+    btnPause.textContent='❚❚'; btnPause.title='พัก';
+    $('recCard').classList.add('recording'); setStatus('● กำลังอัด…', 'rec');
+  }
+}
+function stopRec(){
+  if (!recorder || recorder.state==='inactive') return;
+  if (recorder.state==='paused') pausedTotal += Date.now() - pauseStart;
+  recorder._duration = (Date.now() - startTime - pausedTotal)/1000;
+  recorder.stop();
+  stream.getTracks().forEach(t=>t.stop());
+  rawStreams.forEach(s=>s.getTracks().forEach(t=>t.stop())); rawStreams = [];
+  clearInterval(timerId); cancelAnimationFrame(rafId); drawIdle();
+  if (audioCtx) audioCtx.close();
+  $('recCard').classList.remove('recording');
+  btnRec.disabled = false; btnPause.disabled = true; btnStop.disabled = true; micSel.disabled = false;
+  document.querySelectorAll('input[name=src]').forEach(r=>r.disabled=false);
+  btnPause.textContent='❚❚';
+  setStatus('กำลังบันทึก…');
+}
+async function saveRec(){
+  const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
+  const d = new Date();
+  const name = (recorder_src==='mic' ? 'เสียง_' : recorder_src==='sys' ? 'เสียงคอม_' : 'เสียงผสม_') + d.toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit'}).replace(/\//g,'-')
+             + '_' + d.toTimeString().slice(0,5).replace(':','.');
+  const rec = {id: d.getTime(), name, blob, duration: recorder._duration, type: blob.type, src: recorder_src};
+  await dbPut(rec);
+  backupRec(rec, false);
+  $('timer').textContent = '00:00';
+  setStatus('✅ บันทึกแล้ว: ' + name);
+  renderList();
+}
+
+btnRec.onclick = startRec;
+btnPause.onclick = togglePause;
+btnStop.onclick = stopRec;
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space'){ e.preventDefault(); (recorder && recorder.state!=='inactive') ? stopRec() : startRec(); }
+  if (e.code === 'KeyP'){ togglePause(); }
+});
+window.addEventListener('beforeunload', e => {
+  if (recorder && recorder.state !== 'inactive'){ e.preventDefault(); e.returnValue=''; }
+});
+
+// ---------- แปลงเป็น WAV (เปิดได้ทุกโปรแกรม) ----------
+async function decodeBlob(blob){
+  const ctx = new AudioContext();
+  try{ return await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { ctx.close(); }
+}
+async function toWav(blob){
+  return (blob.type||'').includes('wav') ? blob : bufferToWav(await decodeBlob(blob));
+}
+function bufferToWav(ab){
+  const ch = ab.numberOfChannels, sr = ab.sampleRate, len = ab.length;
+  const data = new DataView(new ArrayBuffer(44 + len*ch*2));
+  const w = (o,s) => { for (let i=0;i<s.length;i++) data.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,'RIFF'); data.setUint32(4, 36+len*ch*2, true); w(8,'WAVE'); w(12,'fmt ');
+  data.setUint32(16,16,true); data.setUint16(20,1,true); data.setUint16(22,ch,true);
+  data.setUint32(24,sr,true); data.setUint32(28,sr*ch*2,true); data.setUint16(32,ch*2,true); data.setUint16(34,16,true);
+  w(36,'data'); data.setUint32(40, len*ch*2, true);
+  const chans = [...Array(ch)].map((_,i)=>ab.getChannelData(i));
+  let off = 44;
+  for (let i=0;i<len;i++) for (let c=0;c<ch;c++){
+    const s = Math.max(-1, Math.min(1, chans[c][i]));
+    data.setInt16(off, s<0 ? s*0x8000 : s*0x7FFF, true); off += 2;
+  }
+  return new Blob([data], {type:'audio/wav'});
+}
+// ---------- แปลงเป็น MP3 (ส่งให้ serve.py ใช้ ffmpeg ในเครื่อง — ไม่ขึ้นเน็ต) ----------
+function extOf(ty){
+  ty = ty || '';
+  return ty.includes('wav') ? 'wav' : ty.includes('mpeg') || ty.includes('mp3') ? 'mp3' : ty.includes('ogg') ? 'ogg' : ty.includes('mp4') || ty.includes('m4a') ? 'm4a' : 'webm';
+}
+// ---------- สำรองไฟล์ลงเครื่อง (Music\โปรแกรมอัดเสียง) — กันไฟล์หายถ้าล้างข้อมูลเบราว์เซอร์ ----------
+async function backupRec(rec, asMp3){
+  if (location.protocol === 'file:' || rec.backup || rec.src === 'file') return;
+  try{
+    const url = '/save?name=' + encodeURIComponent(rec.name) + (asMp3 ? '&to=mp3&kbps=192' : '&ext=' + extOf(rec.type));
+    const res = await fetch(url, {method:'POST', body: rec.blob, cache:'no-store'});
+    if (!res.ok) return;
+    rec.backup = (await res.json()).file;
+    await dbPut(rec);
+    renderList();
+  }catch(e){ /* ตัวแปลงไม่ทำงาน — ไว้สำรองรอบหน้าตอนเปิดโปรแกรม */ }
+}
+async function backupPending(){
+  for (const r of await dbAll()) if (!r.backup && r.src !== 'file') await backupRec(r, extOf(r.type) === 'wav');
+}
+async function toMp3(blob){
+  const kbps = $('mp3q').value;
+  let res;
+  // เปิดไฟล์ตรงๆ (file://) ก็ใช้ได้ — เรียกตัวแปลงที่ http://127.0.0.1:5555 (ต้องเคยเปิด open_voice_recorder.bat หลังเปิดเครื่อง)
+  const base = location.protocol === 'file:' ? 'http://127.0.0.1:5555' : '';
+  const norm = $('optNorm').checked ? '&norm=1' : '';
+  try{ res = await fetch(base + '/mp3?kbps=' + kbps + norm, {method:'POST', body: blob, cache:'no-store'}); }
+  catch(e){ throw new Error(location.protocol === 'file:'
+      ? 'หน้านี้เปิดจากไฟล์ตรงๆ จึงแปลง MP3 ไม่ได้ — กดปุ่มสีม่วง "📦 ย้ายไฟล์เสียงไปโปรแกรมเต็ม" ด้านบนสุด แล้วแปลงในหน้าต่างใหม่'
+      : 'ตัวแปลง MP3 ยังไม่ทำงาน — ปิดหน้าต่างนี้แล้วเปิดใหม่ด้วย open_voice_recorder.bat'); }
+  if (!res.ok){
+    const t = (await res.text().catch(()=>'')).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,200);
+    throw new Error('แปลง MP3 ไม่สำเร็จ (รหัส ' + res.status + ') ' + t + ' — ลองปิดแล้วเปิดใหม่ด้วย open_voice_recorder.bat');
+  }
+  const out = new Blob([await res.arrayBuffer()], {type:'audio/mpeg'});
+  if (out.size < 200) throw new Error('ได้ไฟล์ MP3 ว่างเปล่า — ไฟล์เสียงต้นทางอาจเสีย ลองกด 💾 WAV แทน');
+  return out;
+}
+function download(blob, filename){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+// แปลงแล้วบันทึก — ถ้าแปลงนานจน Edge ไม่ยอมดาวน์โหลดอัตโนมัติ จะเปลี่ยนปุ่มเป็น "กดเพื่อบันทึก" ให้กดอีกครั้ง
+async function convertAndSave(btn, label, conv, filename, msgEl){
+  const say = (t, ok) => { msgEl.textContent = t; msgEl.className = 'msg ' + (ok ? 'ok' : 'bad'); };
+  if (btn._ready){
+    download(btn._ready, filename); btn._ready = null;
+    btn.textContent = label; btn.classList.remove('ready');
+    return say('✅ บันทึกแล้ว: ' + filename + ' → โฟลเดอร์ Downloads', true);
+  }
+  btn.disabled = true; btn.textContent = '⏳ กำลังแปลง…'; say('', true);
+  try{
+    const b = await conv();
+    if (navigator.userActivation && !navigator.userActivation.isActive){
+      btn._ready = b; btn.textContent = '⬇️ เสร็จแล้ว กดเพื่อบันทึก'; btn.classList.add('ready');
+      say('แปลงเสร็จแล้ว (' + (b.size/1024/1024).toFixed(1) + ' MB) — กดปุ่มสีเขียวอีกครั้งเพื่อบันทึกไฟล์', true);
+    } else {
+      download(b, filename); btn.textContent = label;
+      say('✅ บันทึกแล้ว: ' + filename + ' (' + (b.size/1024/1024).toFixed(1) + ' MB) → โฟลเดอร์ Downloads', true);
+    }
+  }catch(err){
+    btn.textContent = label; say('❌ ' + err.message, false);
+  }
+  btn.disabled = false;
+}
+function safeName(n){ return n.replace(/[\\/:*?"<>|]/g,'_').trim() || 'เสียง'; }
+
+// ---------- ตัดหัวท้าย ----------
+function fmtT(sec){ sec=Math.max(0,sec); const m=Math.floor(sec/60), s=(sec%60).toFixed(1).padStart(4,'0'); return m+':'+s; }
+let trimPlay = null;   // {ctx, src, t0, from, raf}
+function stopTrimPlay(){
+  if (!trimPlay) return;
+  try{ trimPlay.src.stop(); }catch(e){}
+  cancelAnimationFrame(trimPlay.raf); trimPlay.ctx.close(); const cb = trimPlay.onEnd; trimPlay = null; cb && cb();
+}
+// หาจุดที่เริ่มมีเสียง / เสียงหมด (ข้ามช่วงเงียบหัวท้าย)
+function findSound(ab){
+  const d = ab.getChannelData(0), sr = ab.sampleRate, win = Math.round(sr*0.01);
+  let peak = 0; for (let i=0;i<d.length;i++){ const v=Math.abs(d[i]); if (v>peak) peak=v; }
+  const thr = Math.max(0.01, peak*0.08);
+  const nWin = Math.floor(d.length/win), loud = new Uint8Array(nWin);
+  for (let w=0; w<nWin; w++){ let m=0; for (let i=w*win;i<(w+1)*win;i++){ const v=Math.abs(d[i]); if (v>m) m=v; } loud[w] = m>thr; }
+  let a = loud.indexOf(1), b = loud.lastIndexOf(1);
+  if (a < 0) return null;
+  return { s: Math.max(0, a*0.01 - 0.15), e: Math.min(ab.duration, (b+1)*0.01 + 0.30) };
+}
+async function openTrim(r, div, btn){
+  const box = div.querySelector('.trim');
+  if (box.classList.contains('open')){ stopTrimPlay(); box.classList.remove('open'); return; }
+  btn.disabled = true; btn.textContent = '⏳ กำลังโหลด…';
+  let ab;
+  try{ ab = await decodeBlob(r.blob); }
+  catch(e){ alert('เปิดไฟล์ไม่ได้: '+e.message); btn.disabled=false; btn.textContent='✂️ ตัดหัวท้าย'; return; }
+  btn.disabled = false; btn.textContent = '✂️ ตัดหัวท้าย';
+  box.classList.add('open');
+  const cv = box.querySelector('canvas'), g = cv.getContext('2d'), W = cv.width, H = cv.height, dur = ab.duration;
+  // ยอดคลื่นต่อ 1 คอลัมน์
+  const d = ab.getChannelData(0), per = Math.max(1, Math.floor(d.length/W)), peaks = new Float32Array(W);
+  for (let x=0;x<W;x++){ let m=0; for (let i=x*per, e=Math.min(d.length,(x+1)*per); i<e; i++){ const v=Math.abs(d[i]); if (v>m) m=v; } peaks[x]=m; }
+  const top = Math.max(...peaks) || 1;
+  const st = {s:0, e:dur, ph:null};
+  const MIN = 0.1;
+  const xOf = t => t/dur*W, tOf = x => Math.max(0, Math.min(dur, x/W*dur));
+  function paint(){
+    const cWave = cssVar('--wave'), cDim = cssVar('--wave-dim'), cHandle = cssVar('--handle');
+    g.clearRect(0,0,W,H);
+    const xs = xOf(st.s), xe = xOf(st.e);
+    for (let x=0;x<W;x++){
+      const h = peaks[x]/top*(H/2-6);
+      g.fillStyle = (x>=xs && x<=xe) ? cWave : cDim;
+      g.fillRect(x, H/2-h, 1, Math.max(1,h*2));
+    }
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0,0,xs,H); g.fillRect(xe,0,W-xe,H);
+    g.fillStyle = cHandle;
+    for (const x of [xs, xe]){ g.fillRect(x-2,0,4,H); g.fillRect(x-10,0,20,16); g.fillRect(x-10,H-16,20,16); }
+    if (st.ph != null){ g.fillStyle='#ef4444'; g.fillRect(xOf(st.ph)-1,0,3,H); }
+    box._paint = paint;
+    box.querySelector('.ts').textContent = fmtT(st.s);
+    box.querySelector('.te').textContent = fmtT(st.e);
+    box.querySelector('.tl').textContent = fmtT(st.e - st.s) + ' (ตัดออก ' + fmtT(dur - (st.e - st.s)) + ')';
+  }
+  function setS(t){ st.s = Math.max(0, Math.min(t, st.e - MIN)); paint(); }
+  function setE(t){ st.e = Math.min(dur, Math.max(t, st.s + MIN)); paint(); }
+  // ลากเส้น
+  let drag = null;
+  const evX = ev => { const rc = cv.getBoundingClientRect(); return (ev.clientX - rc.left) * W / rc.width; };
+  cv.onpointerdown = ev => {
+    stopTrimPlay();
+    const x = evX(ev); drag = Math.abs(x - xOf(st.s)) <= Math.abs(x - xOf(st.e)) ? 's' : 'e';
+    cv.setPointerCapture(ev.pointerId); (drag==='s'?setS:setE)(tOf(x));
+  };
+  cv.onpointermove = ev => { if (drag) (drag==='s'?setS:setE)(tOf(evX(ev))); };
+  cv.onpointerup = cv.onpointercancel = () => drag = null;
+  box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+    const n = b.dataset.n, dv = n[1]==='+' ? 0.1 : -0.1;
+    n[0]==='s' ? setS(st.s+dv) : setE(st.e+dv);
+  });
+  // ฟัง
+  function play(from, to, btnEl){
+    stopTrimPlay();
+    const ctx = new AudioContext(), src = ctx.createBufferSource();
+    src.buffer = ab; src.connect(ctx.destination); src.start(0, from, to-from);
+    const old = btnEl.textContent; btnEl.textContent = '⏹ หยุด';
+    trimPlay = {ctx, src, onEnd: () => { st.ph = null; btnEl.textContent = old; paint(); }};
+    const t0 = ctx.currentTime;
+    const loop = () => { if (!trimPlay) return; st.ph = from + (ctx.currentTime - t0); paint(); trimPlay.raf = requestAnimationFrame(loop); };
+    loop();
+    src.onended = () => { if (trimPlay && trimPlay.src === src) stopTrimPlay(); };
+  }
+  const bPlay = box.querySelector('[data-t=play]'), bEnd = box.querySelector('[data-t=end]');
+  bPlay.onclick = () => { if (trimPlay) return stopTrimPlay(); play(st.s, st.e, bPlay); };
+  bEnd.onclick  = () => { if (trimPlay) return stopTrimPlay(); play(Math.max(st.s, st.e-3), st.e, bEnd); };
+  box.querySelector('[data-t=auto]').onclick = () => {
+    const f = findSound(ab);
+    if (!f) return alert('ไฟล์นี้เงียบทั้งไฟล์ — หาเสียงไม่เจอ');
+    st.s = f.s; st.e = Math.max(f.e, f.s + MIN); paint();
+  };
+  box.querySelector('[data-t=cancel]').onclick = () => { stopTrimPlay(); box.classList.remove('open'); };
+  box.querySelector('[data-t=save]').onclick = async () => {
+    stopTrimPlay();
+    if (st.s <= 0.001 && st.e >= dur - 0.001) return alert('ยังไม่ได้เลื่อนจุดตัด — ลากเส้นสีเหลือง หรือกด ✨ ตัดช่วงเงียบอัตโนมัติ');
+    const keep = box.querySelector('[data-t=keep]').checked;
+    if (!keep && !confirm(`ตัดแล้ว "แทนที่" ไฟล์เดิม "${r.name}"?\nส่วนที่ตัดทิ้งจะกู้คืนไม่ได้`)) return;
+    const a = Math.floor(st.s*ab.sampleRate), b = Math.floor(st.e*ab.sampleRate), len = b - a;
+    const out = new AudioBuffer({length: len, numberOfChannels: ab.numberOfChannels, sampleRate: ab.sampleRate});
+    const fade = Math.min(Math.floor(ab.sampleRate*0.015), Math.floor(len/4));   // เฟด 15ms กันเสียง "ป๊อก"
+    for (let c=0;c<ab.numberOfChannels;c++){
+      const seg = ab.getChannelData(c).slice(a, b);
+      for (let i=0;i<fade;i++){ const k=i/fade; seg[i]*=k; seg[len-1-i]*=k; }
+      out.copyToChannel(seg, c);
+    }
+    const blob = bufferToWav(out);
+    const nrec = {id: Date.now(), name: keep ? r.name + '_ตัด' : r.name, blob, duration: out.duration, type: 'audio/wav', src: r.src};
+    await dbPut(nrec);
+    backupRec(nrec, true);   // ไฟล์ที่ตัดแล้วสำรองเป็น MP3 (ไฟล์เล็ก)
+    if (!keep) await dbDel(r.id);
+    setStatus('✂️ ตัดแล้ว: เหลือ ' + fmtT(out.duration));
+    renderList();
+  };
+  paint();
+}
+
+// ---------- รายการไฟล์ ----------
+let urls = [];
+async function renderList(){
+  stopTrimPlay();
+  urls.forEach(u=>URL.revokeObjectURL(u)); urls = [];
+  const recs = await dbAll();
+  const total = recs.reduce((s,r)=>s+(r.duration||0),0);
+  $('count').textContent = recs.length ? `${recs.length} ไฟล์ · รวม ${fmt(total)}` : '';
+  const list = $('list');
+  if (!recs.length){ list.innerHTML = '<div class="empty">ยังไม่มีไฟล์เสียง — กดปุ่มสีแดงเพื่อเริ่มอัด</div>'; return; }
+  list.innerHTML = '';
+  for (const r of recs){
+    const url = URL.createObjectURL(r.blob); urls.push(url);
+    const ext = extOf(r.type);
+    const div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = `
+      <div class="item-head"><input type="text" value="" title="แก้ชื่อไฟล์ได้"></div>
+      <div class="meta">🕒 ${new Date(r.id).toLocaleString('th-TH')} · ${SRC_LABEL[r.src||'mic']} · ความยาว ${fmt(r.duration)} · ${(r.blob.size/1024/1024).toFixed(2)} MB${r.backup ? ` · <span title="สำรองไว้ที่ Music › โปรแกรมอัดเสียง › ${r.backup.replace(/"/g,'')}">🗂️ สำรองแล้ว</span>` : ''}</div>
+      <audio controls preload="metadata" src="${url}"></audio>
+      <div class="acts">
+        <button class="b-mp3" data-a="mp3">🎵 บันทึกเป็น MP3</button>
+        <button class="b-blue" data-a="wav">💾 WAV</button>
+        ${ext==='wav' || ext==='mp3' ? '' : `<button class="b-green" data-a="orig">💾 บันทึกไฟล์เล็ก (.${ext})</button>`}
+        <button class="b-trim" data-a="trim">✂️ ตัดหัวท้าย</button>
+        <button class="b-del" data-a="del">🗑️ ลบ</button>
+      </div>
+      <div class="msg"></div>
+      <div class="trim">
+        <canvas width="1400" height="240"></canvas>
+        <div class="tinfo">
+          <span class="nud">เริ่ม <b class="ts">0:00.0</b> <button data-n="s-">◀ 0.1</button> <button data-n="s+">0.1 ▶</button></span>
+          <span class="nud">จบ <b class="te">0:00.0</b> <button data-n="e-">◀ 0.1</button> <button data-n="e+">0.1 ▶</button></span>
+          <span>ความยาวใหม่ <b class="tl">0:00.0</b></span>
+        </div>
+        <div class="thint">ลาก<b style="color:var(--handle)">เส้นสีเหลือง</b> — เส้นซ้าย = จุดเริ่ม, เส้นขวา = จุดจบ (ส่วนที่มืดจะถูกตัดทิ้ง) · คลิกตรงไหนก็ได้ เส้นที่ใกล้ที่สุดจะย้ายไปที่นั่น</div>
+        <div class="acts">
+          <button class="b-blue" data-t="auto">✨ ตัดช่วงเงียบอัตโนมัติ</button>
+          <button data-t="play">▶ ฟังช่วงที่เลือก</button>
+          <button data-t="end">▶ ฟังตอนท้าย 3 วิ</button>
+          <button class="b-mp3" data-t="save">✂️ ตัดและบันทึก</button>
+          <button data-t="cancel">ยกเลิก</button>
+          <label><input type="checkbox" data-t="keep" checked> เก็บไฟล์เดิมไว้ด้วย</label>
+        </div>
+      </div>`;
+    const inp = div.querySelector('input'); inp.value = r.name;
+    inp.onchange = async () => { r.name = inp.value.trim() || r.name; inp.value = r.name; await dbPut(r); };
+    const msgEl = div.querySelector('.msg');
+    div.querySelector('[data-a=wav]').onclick = e =>
+      convertAndSave(e.currentTarget, '💾 WAV', () => toWav(r.blob), safeName(r.name)+'.wav', msgEl);
+    div.querySelector('[data-a=mp3]').onclick = e =>
+      convertAndSave(e.currentTarget, '🎵 บันทึกเป็น MP3', () => toMp3(r.blob), safeName(r.name)+'.mp3', msgEl);
+    const ob = div.querySelector('[data-a=orig]'); if (ob) ob.onclick = () => download(r.blob, safeName(r.name)+'.'+ext);
+    div.querySelector('[data-a=trim]').onclick = e => openTrim(r, div, e.target);
+    div.querySelector('[data-a=del]').onclick = async () => {
+      if (!confirm(`ลบ "${r.name}" ถาวร?\n(ถ้ายังไม่ได้กดบันทึกออกเป็นไฟล์ จะกู้คืนไม่ได้)`)) return;
+      await dbDel(r.id); renderList();
+    };
+    list.appendChild(div);
+  }
+}
+
+// ---------- ย้ายไฟล์จากหน้าที่เปิดตรงๆ (file://) ไปโปรแกรมเต็ม (http://localhost:5555) ----------
+// ส่งไฟล์ด้วย postMessage ระหว่างสองหน้าต่างโดยตรง ไม่ผ่านเน็ต
+const FULL_URL = 'http://localhost:5555/voice-recorder.html';
+if (location.protocol === 'file:'){
+  $('moveBox').style.display = 'block';
+  $('btnMove').onclick = async () => {
+    const recs = await dbAll();
+    const msg = $('moveMsg');
+    if (!recs.length){ window.open(FULL_URL, '_blank'); msg.textContent = 'ไม่มีไฟล์ให้ย้าย — เปิดโปรแกรมเต็มให้แล้ว'; return; }
+    msg.textContent = '⏳ กำลังเปิดโปรแกรมเต็ม… (ถ้าหน้าต่างใหม่ขึ้นว่าเชื่อมต่อไม่ได้ ให้ดับเบิลคลิก open_voice_recorder.bat หนึ่งครั้ง แล้วกดปุ่มนี้ใหม่)';
+    const w = window.open(FULL_URL + '?import=1', '_blank');
+    if (!w){ msg.textContent = '❌ เปิดหน้าต่างใหม่ไม่ได้ — อนุญาตป๊อปอัปแล้วลองใหม่'; return; }
+    const onMsg = e => {
+      if (e.source !== w) return;
+      if (e.data && e.data.type === 'vr-ready') w.postMessage({type:'vr-import', recs}, '*');
+      if (e.data && e.data.type === 'vr-done'){
+        window.removeEventListener('message', onMsg);
+        msg.textContent = '✅ ย้ายแล้ว ' + e.data.count + ' ไฟล์ — ใช้หน้าต่างใหม่ต่อได้เลย (แปลง MP3 ได้) หน้านี้ปิดได้';
+      }
+    };
+    window.addEventListener('message', onMsg);
+    // ถ้า 10 วิแล้วยังไม่สำเร็จ → บอกวิธีสำรอง
+    setTimeout(() => {
+      if (!msg.textContent.startsWith('✅'))
+        msg.innerHTML = '⚠️ ย้ายอัตโนมัติไม่สำเร็จ — ใช้วิธีสำรอง: (1) ดับเบิลคลิก <b>open_voice_recorder.bat</b> ' +
+          '(2) ในหน้านี้กด <b>💾 WAV</b> ทีละไฟล์ (ไฟล์ไปอยู่ Downloads) (3) ในหน้าต่างใหม่กด <b>📂 นำเข้าไฟล์เสียง</b> แล้วเลือกไฟล์จาก Downloads';
+    }, 10000);
+  };
+}
+if (location.search.includes('import=1') && window.opener){
+  window.addEventListener('message', async e => {
+    if (e.source !== window.opener || e.origin !== 'null' || !e.data || e.data.type !== 'vr-import') return;
+    const recs = (e.data.recs || []).filter(r => r && r.blob instanceof Blob && r.id);
+    if (!confirm('รับไฟล์เสียง ' + recs.length + ' ไฟล์ จากหน้าที่เปิดไว้ก่อนหน้า?')) return;
+    for (const r of recs) await dbPut({id:r.id, name:String(r.name||'เสียง'), blob:r.blob, duration:+r.duration||0, type:String(r.type||r.blob.type), src:r.src||'mic'});
+    await renderList();
+    setStatus('📦 ย้ายไฟล์มาแล้ว ' + recs.length + ' ไฟล์');
+    history.replaceState(null, '', location.pathname);
+    e.source.postMessage({type:'vr-done', count: recs.length}, '*');
+  });
+  window.opener.postMessage({type:'vr-ready'}, '*');
+}
+
+// ---------- นำเข้าไฟล์เสียงจากเครื่อง (wav/mp3/webm/m4a) — ตัดหัวท้าย/แปลง MP3 ได้เหมือนไฟล์ที่อัด ----------
+$('btnImport').onclick = () => $('fileImport').click();
+$('fileImport').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  let ok = 0, bad = [];
+  for (const [i, f] of files.entries()){
+    setStatus('⏳ กำลังนำเข้า ' + (i+1) + '/' + files.length + ': ' + f.name);
+    try{
+      const ab = await decodeBlob(f);
+      const type = f.type || ({mp3:'audio/mpeg', wav:'audio/wav', m4a:'audio/mp4', ogg:'audio/ogg', webm:'audio/webm'})[f.name.split('.').pop().toLowerCase()] || 'audio/webm';
+      await dbPut({id: Date.now() + i, name: f.name.replace(/\.[^.]+$/, ''), blob: new Blob([f], {type}), duration: ab.duration, type, src: 'file'});
+      ok++;
+    }catch(err){ bad.push(f.name); }
+  }
+  await renderList();
+  setStatus('📂 นำเข้าแล้ว ' + ok + ' ไฟล์' + (bad.length ? ' · เปิดไม่ได้: ' + bad.join(', ') : ''));
+};
+
+// ---------- เริ่มต้น ----------
+applyTheme(localStorage.getItem('vr_theme') || 'dark');
+updateSrcUI();
+if (!navigator.mediaDevices || !window.MediaRecorder){
+  showErr('เบราว์เซอร์นี้อัดเสียงไม่ได้ — กรุณาเปิดด้วย Microsoft Edge หรือ Google Chrome');
+  btnRec.disabled = true;
+} else {
+  loadMics();
+  navigator.mediaDevices.addEventListener('devicechange', loadMics);
+}
+$('mp3q').value = localStorage.getItem('vr_mp3q') || '192';
+$('mp3q').onchange = e => localStorage.setItem('vr_mp3q', e.target.value);
+$('optNorm').checked = localStorage.getItem('vr_norm') === '1';
+$('optNorm').onchange = e => localStorage.setItem('vr_norm', e.target.checked ? '1' : '0');
+$('btnFolder').onclick = async () => {
+  if (location.protocol === 'file:') return alert('เปิดโปรแกรมจากไอคอน "โปรแกรมอัดเสียง" บนเดสก์ท็อปก่อน จึงจะเปิดโฟลเดอร์ได้');
+  try{ const r = await fetch('/open-folder', {method:'POST'}); if (!r.ok) throw 0; }
+  catch(e){ alert('เปิดโฟลเดอร์ไม่ได้ — ปิดหน้าต่างนี้แล้วเปิดใหม่จากไอคอนบนเดสก์ท็อป (โฟลเดอร์อยู่ที่ Music › โปรแกรมอัดเสียง)'); }
+};
+renderList().then(backupPending);
+</script>
+</body>
+</html>
