@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องเรียนออนไลน์ — แผนกวิชาช่างเชื่อมโลหะ วิทยาลัยการอาชีพบุรีรัมย์</title>
+<meta name="description" content="เรียนฟรีออนไลน์สำหรับนักศึกษาและประชาชน ดูคลิป ฝึกเขียนแบบจริงส่งรูปให้ครูตรวจ ทำแบบทดสอบ รับเกียรติบัตร">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!--
+  ห้องเรียนออนไลน์ (นโยบาย ผอ.: ครูที่มีงานพิเศษสอนออนไลน์) — นักศึกษา/ประชาชน
+  ลำดับ: ลงทะเบียน → แต่ละหน่วย [ดูคลิป (นับเวลาดูจริง ≥80%) → ใบงานปฏิบัติจริง ถ่ายรูปส่ง] → แบบทดสอบ → เกียรติบัตร
+  เงื่อนไขเกียรติบัตร: ดูคลิปครบ + ใบงานทุกใบครูตรวจ "ผ่าน" (ครูตรวจในชีต "ห้องเรียนออนไลน์ - ตรวจงาน")
+  แก้ข้อมูล: COURSES (หน่วย/คลิป/ใบงาน), LIVE (นัดเรียนสด), SUBMIT_URL (Apps Script /exec จาก learn-files/apps-script/learn-submit.gs)
+  ข้อมูลลงทะเบียน/ความคืบหน้าเก็บใน localStorage ของเครื่องผู้เรียน · รูปงานส่งไป Google Drive ของครู
+-->
+<style>
+:root{--navy:#0d1b2d;--navy2:#16283e;--or:#f08728;--bg:#f4f1ea;--card:#fff;--tx:#1d2733;--mut:#66707c;--line:#e4ded2;--gr:#16a34a;--rd:#dc2626;--yw:#b45309}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+a{color:inherit}
+.hero{background:var(--navy);color:#fff;padding:28px 18px 34px;
+  background-image:linear-gradient(#12233a 1px,transparent 1px),linear-gradient(90deg,#12233a 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1000px;margin:0 auto}
+.tag{display:inline-block;background:var(--or);color:#fff;font-weight:700;font-size:14px;padding:3px 12px;border-radius:8px}
+.hero h1{margin:12px 0 4px;font-size:30px;line-height:1.3}
+.hero h1 span{color:var(--or)}
+.hero p{margin:0;color:#c9d4e2;font-size:15px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.step{background:var(--navy2);border:1px solid #2c4463;border-radius:10px;padding:6px 12px;font-size:14px}
+.step b{color:var(--or)}
+main{padding:18px 14px 50px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h3{font-size:18px;margin:0 0 6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.row{grid-template-columns:1fr}.hero h1{font-size:25px}}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfc7b8;border-radius:10px;font-family:inherit;font-size:16px;background:#fff}
+.btn{display:inline-block;border:none;border-radius:10px;padding:11px 18px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn-or{background:var(--or);color:#fff}.btn-navy{background:var(--navy);color:#fff}
+.btn-ghost{background:#fff;color:var(--tx);border:1px solid var(--line);padding:8px 12px;font-size:14px}
+.btn[disabled]{background:#c9c3b8;color:#fff;cursor:not-allowed}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.meta{font-size:14px;color:var(--mut)}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.course{display:flex;gap:14px;align-items:center;cursor:pointer}
+.course img{width:150px;border-radius:10px;flex-shrink:0}
+@media(max-width:520px){.course{flex-direction:column;align-items:stretch}.course img{width:100%}}
+.bar{height:10px;background:#ece6da;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--gr);width:0}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+.player{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden}
+.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
+.now{margin:10px 0 0;font-weight:700}
+.unit{margin:10px 0 4px;font-weight:800;font-size:15px;color:var(--navy);border-bottom:2px solid #f6c896;padding-bottom:2px}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.items li:hover{background:#f7f3ea}
+.items li.on{background:#fff4e8;border-color:#f6c896}
+.items li.lock{opacity:.45;cursor:not-allowed}
+.items .n{width:28px;height:28px;border-radius:50%;background:#ece6da;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.items li.done .n{background:var(--gr);color:#fff}
+.items li.wait .n{background:#fde68a}
+.items li.redo .n{background:#fecaca}
+.items .t{flex:1;font-size:15px;line-height:1.35}
+.items .d{font-size:12px;color:var(--mut)}
+.side{max-height:760px;overflow:auto;padding-right:4px}
+.final{margin-top:14px;padding:14px;border-radius:12px;background:#f0f7f2;border:1px solid #bfe3c9}
+.final.lock{background:#f6f3ee;border-color:var(--line)}
+.ws .subs{margin:6px 0 10px;padding-left:20px}
+.ws .links{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
+.ex a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafafa}
+.ex img{width:100%;display:block}
+.ex span{display:block;font-size:12px;padding:4px 6px;color:var(--mut)}
+.up{border:2px dashed #e7c9a3;border-radius:12px;padding:12px;background:#fffaf3;margin-top:10px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:14px}
+.b-wait{background:#fef3c7;color:var(--yw)}.b-pass{background:#dcfce7;color:var(--gr)}.b-redo{background:#fee2e2;color:var(--rd)}
+.comment{background:#fff;border-left:4px solid var(--or);padding:6px 10px;margin-top:6px;border-radius:6px}
+.live-item{display:flex;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.live-item:first-child{border-top:none}
+.live-date{background:var(--navy);color:#fff;border-radius:10px;padding:6px 10px;text-align:center;min-width:74px;font-weight:700;line-height:1.25}
+.live-date small{display:block;font-weight:400;font-size:12px;color:#c9d4e2}
+footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">เรียนฟรี · นักศึกษาและประชาชนทั่วไป</span>
+    <h1>ห้องเรียนออนไลน์<br><span>แผนกวิชาช่างเชื่อมโลหะ</span></h1>
+    <p>วิทยาลัยการอาชีพบุรีรัมย์ · สอนโดย ครูธานี ชมสุข</p>
+    <div class="steps">
+      <div class="step"><b>1</b> ลงทะเบียน</div>
+      <div class="step"><b>2</b> ดูคลิป</div>
+      <div class="step"><b>3</b> เขียนแบบจริง ถ่ายรูปส่ง</div>
+      <div class="step"><b>4</b> ทำแบบทดสอบ</div>
+      <div class="step"><b>5</b> รับเกียรติบัตร</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="box" id="regBox">
+    <h2>📝 ลงทะเบียนเรียน</h2>
+    <div class="row">
+      <div><label for="fname">ชื่อ</label><input id="fname" autocomplete="given-name" placeholder="ชื่อจริง (ไม่ต้องใส่คำนำหน้า)"></div>
+      <div><label for="lname">นามสกุล</label><input id="lname" autocomplete="family-name" placeholder="นามสกุล"></div>
+      <div><label for="kind">สถานะ</label>
+        <select id="kind">
+          <option value="">— เลือก —</option>
+          <option>นักเรียน/นักศึกษา วิทยาลัยการอาชีพบุรีรัมย์</option>
+          <option>นักเรียน/นักศึกษา สถานศึกษาอื่น</option>
+          <option>ประชาชนทั่วไป</option>
+          <option>ครู/บุคลากรทางการศึกษา</option>
+        </select></div>
+      <div><label for="dept">สถานศึกษา / หน่วยงาน / จังหวัด</label><input id="dept" placeholder="เช่น วก.บุรีรัมย์ ชช.1 หรือ ประชาชน จ.บุรีรัมย์"></div>
+    </div>
+    <p class="note">ชื่อและหน่วยงานใช้พิมพ์บนเกียรติบัตร และแนบกับรูปงานที่ส่งให้ครูตรวจ · ความคืบหน้าเก็บในเครื่องนี้ (เรียนต่อด้วยเครื่องและเบราว์เซอร์เดิม)</p>
+    <button class="btn btn-or" onclick="register()">เริ่มเรียน</button>
+  </section>
+
+  <section class="box hidden" id="helloBox">
+    <div class="hello">
+      <div>👋 สวัสดี <b id="helloName"></b><div class="meta" id="helloDept"></div></div>
+      <button class="btn btn-ghost" onclick="editProfile()">แก้ไขข้อมูล</button>
+    </div>
+  </section>
+
+  <section class="box" id="listBox">
+    <h2>📚 หลักสูตรที่เปิดสอน</h2>
+    <div id="courseList"></div>
+  </section>
+
+  <section class="box hidden" id="courseBox">
+    <div class="hello" style="margin-bottom:8px">
+      <h2 id="cTitle" style="margin:0"></h2>
+      <button class="btn btn-ghost" onclick="closeCourse()">← หลักสูตรทั้งหมด</button>
+    </div>
+    <div class="meta" id="cMeta"></div>
+    <div class="bar"><i id="cBar"></i></div>
+    <div class="meta" id="cProg"></div>
+    <div class="layout" style="margin-top:12px">
+      <div>
+        <div id="videoPane">
+          <div class="player"><div id="yt"></div></div>
+          <p class="now" id="nowTitle"></p>
+          <div class="meta" id="nowWatch"></div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-navy" id="btnNext" onclick="nextItem()">ถัดไป →</button>
+            <button class="btn btn-ghost hidden" id="btnManual" onclick="markManual()">✓ ดูคลิปนี้จบแล้ว</button>
+          </div>
+        </div>
+        <div id="wsPane" class="ws hidden"></div>
+      </div>
+      <div class="side">
+        <div id="itemList"></div>
+        <div class="final lock" id="finalBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="box" id="liveBox">
+    <h2>🔴 นัดเรียนสดกับครู</h2>
+    <div id="liveList"></div>
+  </section>
+</main>
+
+<footer>
+  แผนกวิชาช่างเชื่อมโลหะ วิทยาลัยการอาชีพบุรีรัมย์ · <a href="https://taneech2.github.io/attendance/teaching-hub.html">สื่อการสอนทั้งหมด</a>
+</footer>
+
+<script>
+// ═════════ แก้ข้อมูลตรงนี้ ═════════
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbwwLqKx67q-43fusVP27Tq1OBA-9ijO_2tOo_-9wsWKydFYsWtAU-v9kUzMCyl1pN8n/exec';   // URL เว็บแอป Apps Script (ลงท้าย /exec) — ว่าง = ระบบส่งงานยังไม่เปิด
+const F = 'learn-files/20100-1001/';
+// คลิป: {v:'ชื่อ', s:วินาทีเริ่ม, e:วินาทีจบ} · ใบงาน: {ws:'รหัส', title, subs:[...], pdf, papers:[[ชื่อ,ไฟล์]], examples:[[ชื่อ,รูป,ไฟล์เต็ม]], links:[[ชื่อ,url]]}
+const COURSES = [{
+  id: 'drawing-20100-1001',
+  title: 'เขียนแบบเทคนิคเบื้องต้น (20100-1001)',
+  desc: 'เรียนจากคลิป แล้วลงมือเขียนแบบจริงตามใบงาน ถ่ายรูปส่งให้ครูตรวจ — เส้นและเครื่องมือ เรขาคณิต สเกตช์ ภาพฉาย ไอโซเมตริก ภาพตัด สัญลักษณ์งานเชื่อม',
+  hours: 'คลิป 47 นาที · ใบงานปฏิบัติ 6 ใบ · แบบทดสอบ 30 ข้อ',
+  thumb: 'https://i.ytimg.com/vi/qBpZ18BqvFg/hqdefault.jpg',
+  video: 'qBpZ18BqvFg',
+  units: [
+    {title: 'หน่วยที่ 1 เส้น เครื่องมือ และแผ่นป้ายชื่อ', items: [
+      {v: 'ขั้นตอนเขียนแบบด้วยเครื่องมือ', s: 418, e: 599},
+      {v: 'มาตรฐานงานเขียนแบบ ISO (กระดาษ เส้น การบอกขนาด)', s: 1386, e: 1727},
+      {ws: 'ws1', title: 'ใบงานที่ 1 แผ่นป้ายชื่อ', pdf: F + 'ws1.pdf',
+       subs: ['1.1 เขียนเส้นด้วยไม้ทีและฉากสามเหลี่ยม', '1.2 เขียนกรอบแบบและเส้นมาตรฐาน', '1.3 เขียนแบบแผ่นป้ายชื่อ']},
+    ]},
+    {title: 'หน่วยที่ 2 เรขาคณิตและแผ่นเพลทฐานเสา', items: [
+      {v: 'เรขาคณิตเบื้องต้น ไม้ทีและฉาก', s: 849, e: 1105},
+      {v: 'เรขาคณิตแบบมาตรฐาน 6 เรื่อง', s: 1105, e: 1386},
+      {ws: 'ws2', title: 'ใบงานที่ 2 แผ่นเพลทฐานเสา', pdf: F + 'ws2.pdf',
+       subs: ['2.1 สร้างรูปเรขาคณิต', '2.2 เขียนส่วนโค้งสัมผัส', '2.3 กำหนดขนาดในแบบงาน', '2.4 เขียนแบบแผ่นเพลทฐานเสาพร้อมกำหนดขนาด'],
+       links: [['▶️ คลิปเสริม: เรขาคณิต 11 เรื่อง เรียงตามลำดับการสอน', 'https://youtu.be/-te-qii-m2U']]},
+    ]},
+    {title: 'หน่วยที่ 3 วัดและสเกตช์ชิ้นงานจริง', items: [
+      {ws: 'ws3', title: 'ใบงานที่ 3 สเกตช์ชิ้นงานจริง', pdf: F + 'ws3.pdf',
+       subs: ['3.1 สเกตช์ภาพด้วยมือเปล่า', '3.2 วัดขนาดชิ้นงานจริงด้วยเวอร์เนียคาลิปเปอร์', '3.3 สเกตช์ภาพสองมิติพร้อมบอกขนาดจากชิ้นงานจริง', '3.4 เขียนแบบภาพสองมิติจากภาพสเกตช์'],
+       links: [['📏 ฝึกอ่านเวอร์เนียร์คาลิเปอร์ (สื่อ Interactive)', 'vernier-caliper.html']]},
+    ]},
+    {title: 'หน่วยที่ 4 ภาพฉายและวีบล็อก', items: [
+      {v: 'แบบฝึกหัดภาพฉาย มุมที่ 1', s: 0, e: 206},
+      {v: 'แบบฝึกหัดภาพฉาย มุมที่ 3', s: 206, e: 418},
+      {ws: 'ws4', title: 'ใบงานที่ 4 ภาพฉายวีบล็อก', pdf: F + 'ws4.pdf',
+       subs: ['4.1 สเกตช์ภาพฉายจากหุ่นจำลอง', '4.2 เขียนภาพฉาย 3 ด้านระบบมุมที่ 1', '4.3 เขียนภาพฉาย 3 ด้านระบบมุมที่ 3', '4.4 เขียนแบบภาพฉายวีบล็อกพร้อมกำหนดขนาด'],
+       papers: [['กระดาษภาพฉาย (ซ้ายตารางไอโซ ขวาตารางภาพฉาย)', F + 'paper-projection.pdf']],
+       examples: [['ตัวอย่างงานครู: ไอโซเมตริก → ภาพฉายมุมที่ 1', F + 'example-projection-1st.jpg', F + 'example-projection-1st.pdf']]},
+    ]},
+    {title: 'หน่วยที่ 5 ภาพสามมิติ ภาพตัด และฉากยึดงานเชื่อม', items: [
+      {v: 'ขั้นตอนเขียนภาพไอโซเมตริก', s: 599, e: 723},
+      {v: 'ขั้นตอนเขียนภาพออบลิค', s: 723, e: 849},
+      {v: 'ภาพตัดชนิดต่าง ๆ ISO', s: 1727, e: 1994},
+      {v: 'ภาพช่วย ISO', s: 1994, e: 2148},
+      {v: 'สัญลักษณ์งานเชื่อม ISO 2553', s: 2148, e: 2361},
+      {ws: 'ws5', title: 'ใบงานที่ 5 ฉากยึดงานเชื่อม', pdf: F + 'ws5.pdf',
+       subs: ['5.1 เขียนภาพไอโซเมตริกและภาพออบลีกของฉากยึด', '5.2 เขียนภาพตัดเต็มและภาพตัดครึ่งของฉากยึด', '5.3 เขียนสัญลักษณ์ลงในแบบฉากยึด ตรวจแบบ'],
+       papers: [['กระดาษตารางไอโซเมตริก A4', F + 'paper-isometric.pdf'], ['กระดาษภาพฉาย', F + 'paper-projection.pdf']]},
+    ]},
+    {title: 'หน่วยที่ 6 แบบงานจริงและงานสุดท้าย', items: [
+      {v: 'การเขียนแบบเกลียว ISO 6410', s: 2361, e: 2528},
+      {v: 'แบบประกอบและตารางรายการ', s: 2528, e: 2665},
+      {v: 'พิกัดความเผื่อและความหยาบผิว', s: 2665, e: 2860},
+      {ws: 'final', title: 'ใบงานสุดท้าย เขียนแบบชิ้นงานจริงตามแบบของครู',
+       subs: ['ศึกษาแบบชิ้นงานตัวอย่างของครู 2 แผ่น (แผ่นโค้ง และตะแกรงโค้ง)', 'เขียนแบบลงกระดาษ A4 ด้วยเครื่องมือเขียนแบบ ครบทุกภาพ ขนาด มาตราส่วน และตารางรายการ', 'ตรวจแบบตามมาตรฐานที่เรียนมา แล้วถ่ายรูปส่งให้ครบทุกแผ่น'],
+       examples: [['แบบชิ้นงานครู แผ่นที่ 1', F + 'example-final-1.jpg', F + 'example-final-1.pdf'], ['แบบชิ้นงานครู แผ่นที่ 2', F + 'example-final-2.jpg', F + 'example-final-2.pdf']]},
+    ]},
+  ],
+  quiz: 'drawing-video-quiz.html',
+  quizNote: 'แบบทดสอบ 30 ข้อ 40 นาที · ได้ 50% ขึ้นไปรับเกียรติบัตร',
+}];
+// นัดเรียนสด: {date:'2026-12-20', time:'19.00–20.00 น.', topic:'...', link:'https://meet.google.com/...'}
+const LIVE = [];
+const WATCH_RATIO = 0.8;
+// ═══════════════════════════════════
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+let profile = store.get('olcProfile', null);
+let course = null, flat = [], cur = 0, player = null, apiOK = false, lastT = null, pending = [];
+
+// ── ลงทะเบียน ──
+function showProfile(){
+  const has = !!profile;
+  $('regBox').classList.toggle('hidden', has);
+  $('helloBox').classList.toggle('hidden', !has);
+  if (has){ $('helloName').textContent = `${profile.fname} ${profile.lname}`; $('helloDept').textContent = `${profile.kind} · ${profile.dept}`; }
+}
+let pendingCourse = null;
+function register(){
+  const old = store.get('olcProfile', null) || {};
+  const p = {id: old.id || uid(), fname: $('fname').value.trim(), lname: $('lname').value.trim(), kind: $('kind').value, dept: $('dept').value.trim()};
+  if (!p.fname || !p.lname || !p.kind || !p.dept){ alert('กรุณากรอกข้อมูลให้ครบทุกช่อง'); return; }
+  profile = p; store.set('olcProfile', p); showProfile(); renderList();
+  if (pendingCourse){ openCourse(pendingCourse); pendingCourse = null; }
+}
+function editProfile(){
+  ['fname','lname','kind','dept'].forEach(k => $(k).value = profile[k] || '');
+  profile = null; showProfile(); $('regBox').scrollIntoView({behavior:'smooth'});
+}
+
+// ── ความคืบหน้า ──
+// คลิป: prog['v'+s] = {sec:[วินาทีที่ดูจริง], done} · ใบงาน: prog[ws] = {sent:เวลา, status, comment}
+const progKey = c => 'olcProg2_' + c.id;
+const prog = c => store.get(progKey(c), {});
+const saveProg = (c, p) => store.set(progKey(c), p);
+const keyOf = it => it.ws || ('v' + it.s);
+function flatten(c){ const out = []; c.units.forEach((u, ui) => u.items.forEach(it => out.push(Object.assign({unit: ui}, it)))); return out; }
+function vDone(c, it, p){ const x = (p || prog(c))[keyOf(it)]; return !!(x && (x.done || (x.sec||[]).length >= (it.e - it.s) * WATCH_RATIO)); }
+function wsState(c, it, p){ const x = (p || prog(c))[it.ws]; if (!x || !x.sent) return 'none'; return x.status === 'ผ่าน' ? 'pass' : x.status === 'แก้ไข' ? 'redo' : 'wait'; }
+// ขั้นที่ "ผ่านไปต่อได้": คลิปดูครบ / ใบงานส่งแล้ว (ไม่ต้องรอครูตรวจ)
+function stepDone(c, it, p){ return it.ws ? wsState(c, it, p) !== 'none' : vDone(c, it, p); }
+function unlocked(c, i){ const p = prog(c), f = flatten(c); for (let k = 0; k < i; k++) if (!stepDone(c, f[k], p)) return false; return true; }
+function counts(c){
+  const p = prog(c), f = flatten(c);
+  const vids = f.filter(x => !x.ws), wss = f.filter(x => x.ws);
+  return {v: vids.filter(x => vDone(c, x, p)).length, vn: vids.length, w: wss.filter(x => wsState(c, x, p) === 'pass').length,
+          ws: wss.filter(x => wsState(c, x, p) !== 'none').length, wn: wss.length, steps: f.filter(x => stepDone(c, x, p)).length, n: f.length};
+}
+
+function renderList(){
+  $('courseList').innerHTML = COURSES.map(c => {
+    const k = counts(c);
+    return `<div class="course" onclick="openCourse('${c.id}')">
+      <img src="${c.thumb}" alt="">
+      <div style="flex:1">
+        <div style="font-size:18px;font-weight:800">${esc(c.title)}</div>
+        <div class="meta">${esc(c.desc)}</div>
+        <div class="meta">⏱ ${esc(c.hours)} · ${c.units.length} หน่วย</div>
+        <div class="bar"><i style="width:${k.steps/k.n*100}%"></i></div>
+        <div class="meta">${k.steps ? `ทำแล้ว ${k.steps}/${k.n} ขั้น · ใบงานผ่าน ${k.w}/${k.wn}` : 'ยังไม่เริ่ม'}</div>
+        <button class="btn btn-or" style="margin-top:6px">${k.steps ? 'เรียนต่อ' : 'เข้าเรียน'}</button>
+      </div></div>`;
+  }).join('<hr style="border:none;border-top:1px solid var(--line);margin:14px 0">');
+}
+
+// ── ห้องเรียน ──
+function openCourse(id){
+  if (!profile){ pendingCourse = id; alert('กรุณาลงทะเบียนก่อนเข้าเรียน'); $('regBox').scrollIntoView({behavior:'smooth'}); $('fname').focus(); return; }
+  course = COURSES.find(c => c.id === id); if (!course) return;
+  flat = flatten(course);
+  $('listBox').classList.add('hidden'); $('courseBox').classList.remove('hidden');
+  $('cTitle').textContent = '📐 ' + course.title;
+  $('cMeta').textContent = course.hours;
+  location.hash = id;
+  const p = prog(course);
+  const first = flat.findIndex(it => !stepDone(course, it, p));
+  select(first < 0 ? flat.length - 1 : first, false);
+  $('courseBox').scrollIntoView({behavior:'smooth'});
+  refreshStatus();
+}
+function closeCourse(){
+  if (player && player.pauseVideo) player.pauseVideo();
+  $('courseBox').classList.add('hidden'); $('listBox').classList.remove('hidden');
+  history.replaceState(null, '', location.pathname); renderList();
+}
+function renderSide(){
+  const c = course, p = prog(c), k = counts(c);
+  $('cBar').style.width = (k.steps/k.n*100) + '%';
+  $('cProg').textContent = `ทำแล้ว ${k.steps}/${k.n} ขั้น · คลิป ${k.v}/${k.vn} · ใบงานส่งแล้ว ${k.ws}/${k.wn} (ครูตรวจผ่าน ${k.w})`;
+  let html = '', unitNow = -1;
+  flat.forEach((it, i) => {
+    if (it.unit !== unitNow){ if (unitNow >= 0) html += '</ul>'; unitNow = it.unit; html += `<div class="unit">${esc(c.units[it.unit].title)}</div><ul class="items">`; }
+    const open = unlocked(c, i);
+    let cls = '', icon = '▶', sub = '';
+    if (it.ws){
+      const st = wsState(c, it, p);
+      icon = '✏️'; sub = 'ปฏิบัติจริง ถ่ายรูปส่ง';
+      if (st === 'pass'){ cls = 'done'; icon = '✓'; sub = 'ครูตรวจผ่านแล้ว'; }
+      else if (st === 'wait'){ cls = 'wait'; sub = 'ส่งแล้ว รอครูตรวจ'; }
+      else if (st === 'redo'){ cls = 'redo'; sub = 'ครูให้แก้ไข ส่งใหม่'; }
+    } else {
+      if (vDone(c, it, p)){ cls = 'done'; icon = '✓'; }
+      sub = `คลิป ${fmt(it.e - it.s)} นาที`;
+    }
+    if (!open){ cls += ' lock'; icon = '🔒'; }
+    html += `<li class="${cls} ${i===cur?'on':''}" onclick="select(${i}, true)"><span class="n">${icon}</span>
+      <span class="t">${esc(it.ws ? it.title : it.v)}<div class="d">${sub}</div></span></li>`;
+  });
+  html += '</ul>';
+  $('itemList').innerHTML = html;
+  const ready = k.v === k.vn && k.w === k.wn;
+  $('finalBox').className = 'final' + (ready ? '' : ' lock');
+  $('finalBox').innerHTML = ready
+    ? `<b>🎉 ผ่านครบทุกขั้นแล้ว</b><div class="meta">${esc(c.quizNote)}</div>
+       <a class="btn btn-or" style="margin-top:8px;display:block" href="${c.quiz}">📝 ทำแบบทดสอบรับเกียรติบัตร</a>`
+    : `<b>🔒 แบบทดสอบรับเกียรติบัตร</b><div class="meta">เปิดเมื่อดูคลิปครบ (${k.v}/${k.vn}) และครูตรวจใบงานผ่านครบ (${k.w}/${k.wn})</div>`;
+}
+function select(i, user){
+  if (!unlocked(course, i)){ if (user) alert('ต้องทำขั้นก่อนหน้าให้เสร็จก่อน'); return; }
+  cur = i; lastT = null;
+  const it = flat[i];
+  $('videoPane').classList.toggle('hidden', !!it.ws);
+  $('wsPane').classList.toggle('hidden', !it.ws);
+  if (it.ws){ if (player && player.pauseVideo) player.pauseVideo(); renderWs(it); }
+  else {
+    $('nowTitle').textContent = it.v;
+    $('btnNext').classList.toggle('hidden', i >= flat.length - 1);
+    if (apiOK && player && player.loadVideoById){
+      const o = {videoId: course.video, startSeconds: it.s, endSeconds: it.e};
+      user ? player.loadVideoById(o) : player.cueVideoById(o);
+    } else if (apiOK) makePlayer();
+    else if (fellBack) fallbackFrame();
+    updateWatch();
+  }
+  renderSide();
+  if (user && innerWidth < 820) (it.ws ? $('wsPane') : $('videoPane')).scrollIntoView({behavior:'smooth'});
+}
+function nextItem(){
+  if (cur >= flat.length - 1) return;
+  if (!unlocked(course, cur + 1)){ alert('ดูคลิปนี้ให้ได้อย่างน้อย ' + Math.round(WATCH_RATIO*100) + '% ก่อน แล้วจึงไปขั้นถัดไป'); return; }
+  select(cur + 1, true);
+}
+function updateWatch(){
+  const it = flat[cur]; if (!it || it.ws) return;
+  const x = prog(course)[keyOf(it)] || {};
+  const need = Math.ceil((it.e - it.s) * WATCH_RATIO), got = (x.sec || []).length;
+  $('nowWatch').textContent = vDone(course, it) ? '✅ คลิปนี้ผ่านแล้ว'
+    : `ดูแล้ว ${fmt(Math.min(got, need))} / ${fmt(need)} นาที (ต้องดูอย่างน้อย ${Math.round(WATCH_RATIO*100)}% ของคลิป)`;
+}
+
+// ── ใบงาน: ดาวน์โหลด ตัวอย่างครู ส่งรูป ──
+function renderWs(it){
+  const p = prog(course), x = p[it.ws] || {}, st = wsState(course, it, p);
+  const badge = {none: '', wait: '<span class="badge b-wait">ส่งแล้ว · รอครูตรวจ</span>', pass: '<span class="badge b-pass">✓ ครูตรวจผ่าน</span>', redo: '<span class="badge b-redo">ครูให้แก้ไข</span>'}[st];
+  $('wsPane').innerHTML = `
+    <h3>✏️ ${esc(it.title)}</h3>
+    <div>${badge}${x.sent ? ` <span class="meta">ส่งล่าสุด ${new Date(x.sent).toLocaleString('th-TH')}</span>` : ''}</div>
+    ${x.comment ? `<div class="comment">💬 ครู: ${esc(x.comment)}</div>` : ''}
+    <p style="margin:10px 0 0"><b>ลงมือเขียนแบบจริง</b> บนกระดาษตามใบงาน แล้วถ่ายรูปส่งให้ครูตรวจ</p>
+    <ul class="subs">${it.subs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    <div class="links">
+      ${it.pdf ? `<a class="btn btn-navy" href="${it.pdf}" target="_blank" rel="noopener">📄 ใบงาน (PDF)</a>` : ''}
+      ${(it.papers||[]).map(([t, u]) => `<a class="btn btn-ghost" href="${u}" target="_blank" rel="noopener">🖨️ ${esc(t)}</a>`).join('')}
+      ${(it.links||[]).map(([t, u]) => `<a class="btn btn-ghost" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}
+    </div>
+    ${(it.examples||[]).length ? `<b>ตัวอย่างงานของครู</b> <span class="meta">(แตะเพื่อดูเต็ม)</span>
+      <div class="ex">${it.examples.map(([t, img, full]) => `<a href="${full || img}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(t)}" loading="lazy"><span>${esc(t)}</span></a>`).join('')}</div>` : ''}
+    <div class="up">
+      <b>📷 ส่งรูปงาน</b> <span class="meta">ถ่ายให้เห็นทั้งแผ่น ตรง ชัด ไม่มีเงา · ได้สูงสุด 8 รูป</span>
+      <input type="file" id="wsFiles" accept="image/*" multiple style="margin-top:8px" onchange="pickFiles(this)">
+      <div class="thumbs" id="wsThumbs"></div>
+      <textarea id="wsNote" rows="2" placeholder="ข้อความถึงครู (ถ้ามี) เช่น ปัญหาที่พบ"></textarea>
+      <button class="btn btn-or" id="wsSend" style="margin-top:8px" onclick="sendWs()" ${st === 'pass' ? 'disabled' : ''}>${st === 'none' ? 'ส่งงาน' : st === 'pass' ? 'ผ่านแล้ว' : 'ส่งงานใหม่'}</button>
+      <div class="note" id="wsMsg">${SUBMIT_URL ? '' : '⚠️ ระบบรับงานยังไม่เปิด — ครูกำลังตั้งค่า'}</div>
+    </div>
+    <div style="margin-top:10px"><button class="btn btn-navy" onclick="nextItem()" ${cur >= flat.length - 1 ? 'disabled' : ''}>ถัดไป →</button></div>`;
+  pending = [];
+}
+// ย่อรูปในเครื่องก่อนส่ง (ด้านยาวไม่เกิน 1600 px, JPEG) — มือถือส่งได้เร็ว ไม่เปลืองเน็ต
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      res(cv.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => rej(new Error('อ่านรูปไม่ได้'));
+    img.src = url;
+  });
+}
+async function pickFiles(input){
+  const files = [...input.files].slice(0, 8);
+  $('wsMsg').textContent = 'กำลังเตรียมรูป...';
+  try { pending = await Promise.all(files.map(shrink)); } catch(e){ pending = []; $('wsMsg').textContent = 'มีรูปที่อ่านไม่ได้ ลองเลือกใหม่'; return; }
+  $('wsThumbs').innerHTML = pending.map(u => `<img src="${u}" alt="">`).join('');
+  $('wsMsg').textContent = `เลือกแล้ว ${pending.length} รูป · กด "ส่งงาน" ได้เลย`;
+}
+async function sendWs(){
+  const it = flat[cur];
+  if (!SUBMIT_URL){ alert('ระบบรับงานยังไม่เปิด กรุณาลองใหม่ภายหลัง'); return; }
+  if (!pending.length){ alert('กรุณาเลือกรูปงานก่อน'); return; }
+  const btn = $('wsSend'); btn.disabled = true; $('wsMsg').textContent = '⏳ กำลังส่งงาน อย่าปิดหน้านี้...';
+  try {
+    const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({id: profile.id, course: course.id, task: it.ws, taskTitle: it.title, fname: profile.fname, lname: profile.lname,
+                            kind: profile.kind, dept: profile.dept, note: ($('wsNote').value || '').trim(), images: pending})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ');
+    const p = prog(course); p[it.ws] = {sent: Date.now(), status: 'รอตรวจ', comment: ''}; saveProg(course, p);
+    renderWs(it); renderSide();
+    $('wsMsg').textContent = '✅ ส่งงานแล้ว ครูจะตรวจและแจ้งผลในหน้านี้ · ทำขั้นถัดไปได้เลย';
+  } catch(e){
+    btn.disabled = false; $('wsMsg').textContent = '❌ ส่งไม่สำเร็จ: ' + e.message + ' · ลองใหม่อีกครั้ง';
+  }
+}
+// ดึงผลตรวจจากชีตครู
+async function refreshStatus(){
+  if (!SUBMIT_URL || !profile || !course) return;
+  try {
+    const r = await fetch(`${SUBMIT_URL}?action=status&id=${encodeURIComponent(profile.id)}&course=${encodeURIComponent(course.id)}`);
+    const j = await r.json(); if (!j.ok || !j.tasks) return;
+    const p = prog(course);
+    Object.entries(j.tasks).forEach(([t, v]) => { p[t] = {sent: v.at, status: v.status, comment: v.comment}; });
+    saveProg(course, p); renderSide(); if (flat[cur] && flat[cur].ws) renderWs(flat[cur]);
+  } catch(e){ /* ออฟไลน์ ใช้สถานะในเครื่อง */ }
+}
+
+// ── YouTube: นับวินาทีที่เล่นจริงในช่วงของคลิป (กรอข้ามไม่นับ) ──
+function makePlayer(){
+  const it = flat.find((x, i) => i === cur && !x.ws) || flat.find(x => !x.ws);
+  player = new YT.Player('yt', {videoId: course.video, playerVars: {start: it.s, end: it.e, rel: 0, playsinline: 1, modestbranding: 1}});
+}
+window.onYouTubeIframeAPIReady = () => { apiOK = true; if (course && !player && !flat[cur].ws) makePlayer(); };
+setInterval(() => {
+  const it = course && flat[cur];
+  if (!it || it.ws || !player || !player.getPlayerState || player.getPlayerState() !== 1){ lastT = null; return; }
+  const t = player.getCurrentTime();
+  if (t < it.s - 1 || t > it.e + 1){ lastT = null; return; }
+  const rate = player.getPlaybackRate ? player.getPlaybackRate() : 1;
+  const p = prog(course), x = p[keyOf(it)] || {sec: []};
+  const set = new Set(x.sec || []), now = Math.floor(t);
+  if (lastT !== null && now > lastT && now - lastT <= Math.ceil(rate) + 1){ for (let k = lastT + 1; k <= now; k++) set.add(k); }
+  else set.add(now);
+  lastT = now;
+  const was = vDone(course, it, p);
+  x.sec = [...set]; p[keyOf(it)] = x; saveProg(course, p);
+  if (!was && vDone(course, it, p)) renderSide();
+  updateWatch();
+}, 1000);
+let fellBack = false;
+(function(){
+  const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = fallback; document.head.appendChild(tag);
+  setTimeout(() => { if (!apiOK) fallback(); }, 10000);
+})();
+function fallback(){ if (apiOK || fellBack) return; fellBack = true; $('btnManual').classList.remove('hidden'); if (course && !flat[cur].ws) fallbackFrame(); }
+function fallbackFrame(){ const it = flat[cur];
+  $('yt').outerHTML = `<iframe id="yt" src="https://www.youtube.com/embed/${course.video}?start=${it.s}&end=${it.e}&rel=0&playsinline=1" allowfullscreen></iframe>`; }
+function markManual(){ const it = flat[cur]; const p = prog(course); p[keyOf(it)] = Object.assign(p[keyOf(it)] || {}, {done: true}); saveProg(course, p); renderSide(); updateWatch(); }
+
+// ── เรียนสด ──
+function renderLive(){
+  const today = new Date().toISOString().slice(0, 10);
+  const up = LIVE.filter(x => x.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  if (!up.length){ $('liveList').innerHTML = '<div class="meta">ยังไม่มีนัดหมายรอบถัดไป — ครูจะประกาศวันเวลาและลิงก์เข้าเรียนที่นี่</div>'; return; }
+  $('liveList').innerHTML = up.map(x => {
+    const d = new Date(x.date + 'T00:00:00');
+    return `<div class="live-item"><div class="live-date">${d.getDate()}<small>${d.toLocaleDateString('th-TH', {month:'short', year:'2-digit'})}</small></div>
+      <div style="flex:1"><b>${esc(x.topic)}</b><div class="meta">${esc(x.time)}</div>
+      ${x.link ? `<a class="btn btn-navy" style="margin-top:6px;padding:7px 14px;font-size:14px" href="${x.link}" target="_blank" rel="noopener">เข้าห้องเรียน</a>` : ''}</div></div>`;
+  }).join('');
+}
+
+if (profile && !profile.id){ profile.id = uid(); store.set('olcProfile', profile); }
+showProfile(); renderList(); renderLive();
+if (location.hash && profile) openCourse(location.hash.slice(1));
+</script>
+</body>
+</html>

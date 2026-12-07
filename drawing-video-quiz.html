@@ -149,7 +149,7 @@ table.rpt tr:hover td{background:#161622}
     </div>
     <div class="field"><label>ชื่อ (First Name)</label><input id="fname" placeholder="กรอกชื่อ..."></div>
     <div class="field"><label>นามสกุล (Last Name)</label><input id="lname" placeholder="กรอกนามสกุล..."></div>
-    <div class="field"><label>แผนก / ชั้นปี (Department / Class)</label><input id="dept" placeholder="เช่น ช่างกล 1/1..."></div>
+    <div class="field"><label>สถานศึกษา / หน่วยงาน / จังหวัด</label><input id="dept" placeholder="เช่น วก.บุรีรัมย์ ชช.1 หรือ ประชาชน จ.บุรีรัมย์"></div>
     <button class="btn-primary" onclick="startExam()">🚀 เริ่มสอบ</button>
     <button class="btn-ghost" onclick="openReport()">📊 รายงานผลสอบ (สำหรับครู)</button>
   </div>
@@ -197,6 +197,7 @@ table.rpt tr:hover td{background:#161622}
       <div id="rReview"></div>
       <button class="btn-primary" id="btnCert" style="display:none;margin-top:6px" onclick="downloadCertificate()">🎓 ดาวน์โหลดใบประกาศ</button>
       <button class="btn-primary" onclick="location.reload()" style="margin-top:10px">🔄 กลับหน้าแรก</button>
+      <a class="btn-primary" href="learn.html" style="display:block;margin-top:10px;text-decoration:none;text-align:center">🏫 กลับห้องเรียนออนไลน์</a>
     </div>
   </div>
 </div>
@@ -436,11 +437,19 @@ function show(id){
   document.getElementById(id).classList.add('active');
 }
 
+// เลขที่เกียรติบัตร: DV + วันที่สอบ (พ.ศ.) + 4 หลักท้ายของเวลาส่ง (ตรวจย้อนกับรายงานผลครูได้)
+function certNo(r){ const t = r.submittedAt || Date.now(); const d = new Date(t);
+  return 'DV' + String(d.getFullYear() + 543).slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0')
+    + '-' + String(t).slice(-4); }
+// เติมชื่อจากการลงทะเบียนในห้องเรียนออนไลน์ (เก็บในเครื่องผู้เรียนเท่านั้น)
+try { const p = JSON.parse(localStorage.getItem('olcProfile') || 'null');
+  if (p) { ['fname','lname','dept'].forEach(k => { const el = document.getElementById(k); if (el && !el.value && p[k]) el.value = p[k]; }); } } catch(e) {}
+
 function startExam(){
   const fname = document.getElementById('fname').value.trim();
   const lname = document.getElementById('lname').value.trim();
   const dept = document.getElementById('dept').value.trim();
-  if(!fname || !lname || !dept){ alert('กรุณากรอก ชื่อ นามสกุล และแผนก ให้ครบ'); return; }
+  if(!fname || !lname || !dept){ alert('กรุณากรอก ชื่อ นามสกุล และสถานศึกษา/หน่วยงาน ให้ครบ'); return; }
   student = {fname, lname, dept};
   document.getElementById('examWho').textContent = `${fname} ${lname} — ${dept}`;
   examQuestions = buildExamQuestions();
@@ -645,11 +654,11 @@ async function downloadCertificate(overrideResult){
 
   ctx.fillStyle = '#333';
   ctx.font = "400 24px 'Sarabun', sans-serif";
-  ctx.fillText(`แผนก / ชั้นปี ${r.dept}`, W/2, 445);
+  ctx.fillText(r.dept, W/2, 445);
 
   ctx.font = "400 26px 'Sarabun', sans-serif";
   const bodyLines = [
-    'ได้ผ่านแบบทดสอบหลังเรียน สื่อวีดิทัศน์วิชาเขียนแบบเทคนิคเบื้องต้น',
+    'ได้ผ่านการเรียนออนไลน์และแบบทดสอบหลังเรียน',
     CERT_BODY_LINE2,
   ];
   bodyLines.forEach((line,i)=> ctx.fillText(line, W/2, 495 + i*38));
@@ -680,7 +689,9 @@ async function downloadCertificate(overrideResult){
   ctx.fillText('(นายธานี ชมสุข)', W/2, 875);
   ctx.fillStyle = '#555';
   ctx.font = "400 20px 'Sarabun', sans-serif";
-  ctx.fillText('ครูผู้สอน วิทยาลัยการอาชีพบุรีรัมย์', W/2, 905);
+  ctx.fillText('ครูผู้สอน แผนกวิชาช่างเชื่อมโลหะ วิทยาลัยการอาชีพบุรีรัมย์', W/2, 905);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#777'; ctx.font = "400 18px 'Sarabun', sans-serif";
+  ctx.fillText('เลขที่ ' + certNo(r), W - 80, 95); ctx.textAlign = 'center';
 
   const fileName = `certificate-${DOWNLOAD_PREFIX}-${r.fname}-${r.lname}.png`;
   const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
