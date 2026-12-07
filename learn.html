@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ห้องเรียนออนไลน์ — แผนกวิชาช่างเชื่อมโลหะ วิทยาลัยการอาชีพบุรีรัมย์</title>
-<meta name="description" content="เรียนฟรีออนไลน์สำหรับนักศึกษาและประชาชน ดูคลิป ฝึกเขียนแบบจริงส่งรูปให้ครูตรวจ ทำแบบทดสอบ รับเกียรติบัตร">
+<meta name="description" content="เรียนฟรีออนไลน์สำหรับนักศึกษาและประชาชน ดูคลิป ทำใบงานจริงส่งรูปให้ครูตรวจ ทำแบบทดสอบ รับเกียรติบัตร">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <!--
   ห้องเรียนออนไลน์ (นโยบาย ผอ.: ครูที่มีงานพิเศษสอนออนไลน์) — นักศึกษา/ประชาชน
@@ -51,7 +51,12 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfc7b8;bord
 .layout{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
 @media(max-width:820px){.layout{grid-template-columns:1fr}}
 .player{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden}
+.player.wide{max-width:none;aspect-ratio:16/9}
 .player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
+.sl-wrap{background:#0c1726;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.sl-wrap img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#0c1726}
+.sl-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#142338;color:#e2e8f0;font-size:13px}
+.sl-note{background:#fffaf3;border:1px solid #e7c9a3;border-left:4px solid var(--or);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.6}
 .now{margin:10px 0 0;font-weight:700}
 .unit{margin:10px 0 4px;font-weight:800;font-size:15px;color:var(--navy);border-bottom:2px solid #f6c896;padding-bottom:2px}
 .items{list-style:none;margin:0;padding:0}
@@ -106,7 +111,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
     <div class="steps">
       <div class="step"><b>1</b> ลงทะเบียน</div>
       <div class="step"><b>2</b> ดูคลิป</div>
-      <div class="step"><b>3</b> เขียนแบบจริง ถ่ายรูปส่ง</div>
+      <div class="step"><b>3</b> ทำใบงานจริง ถ่ายรูปส่ง</div>
       <div class="step"><b>4</b> ทำแบบทดสอบ</div>
       <div class="step"><b>5</b> รับเกียรติบัตร</div>
     </div>
@@ -157,7 +162,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
     <div class="layout" style="margin-top:12px">
       <div>
         <div id="videoPane">
-          <div class="player"><div id="yt"></div></div>
+          <div class="player" id="playerWrap"><div id="yt"></div></div>
+          <div id="slidePane" class="hidden"></div>
           <p class="now" id="nowTitle"></p>
           <div class="meta" id="nowWatch"></div>
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
@@ -186,6 +192,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
 </footer>
 
 <script src="learn-files/20100-1001/micro.js"></script>
+<script src="learn-files/20103-2004/dt-course.js"></script>
+<script src="learn-files/20100-1004/wsm-course.js"></script>
 <script>
 // ═════════ แก้ข้อมูลตรงนี้ ═════════
 const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbwwLqKx67q-43fusVP27Tq1OBA-9ijO_2tOo_-9wsWKydFYsWtAU-v9kUzMCyl1pN8n/exec';   // URL เว็บแอป Apps Script (ลงท้าย /exec) — ว่าง = ระบบส่งงานยังไม่เปิด
@@ -277,6 +285,12 @@ if (window.MICRO_COURSE){
   m.units.forEach(u => u.items = u.items.map(it => typeof it === 'string' ? WS[it] : it).filter(Boolean));
   COURSES.unshift(m);
 }
+// หลักสูตรอื่นที่อยู่ในไฟล์แยก (เช่น learn-files/20103-2004/dt-course.js, 20100-1004/wsm-course.js)
+(window.EXTRA_COURSES || []).forEach(m => {
+  if (!m.video && !m.allowSlideMode) return;
+  m.units.forEach(u => u.items = u.items.map(it => typeof it === 'string' ? WS[it] : it).filter(Boolean));
+  COURSES.push(m);
+});
 // นัดเรียนสด: {date:'2026-12-20', time:'19.00–20.00 น.', topic:'...', link:'https://meet.google.com/...'}
 const LIVE = [];
 const WATCH_RATIO = 0.8;
@@ -318,7 +332,8 @@ function editProfile(){
 const progKey = c => 'olcProg2_' + c.id;
 const prog = c => store.get(progKey(c), {});
 const saveProg = (c, p) => store.set(progKey(c), p);
-const keyOf = it => it.ws || ('v' + it.s);
+const keyOf = it => it.ws || ('v' + (it.vid ? it.vid + '@' : '') + it.s);
+const vidOf = it => (it && it.vid) || (course && course.video) || '';
 function flatten(c){ const out = []; c.units.forEach((u, ui) => u.items.forEach(it => out.push(Object.assign({unit: ui}, it)))); return out; }
 function vDone(c, it, p){ const x = (p || prog(c))[keyOf(it)]; return !!(x && (x.done || (x.sec||[]).length >= (it.e - it.s) * WATCH_RATIO)); }
 function wsState(c, it, p){ const x = (p || prog(c))[it.ws]; if (!x || !x.sent) return 'none'; return x.status === 'ผ่าน' ? 'pass' : x.status === 'แก้ไข' ? 'redo' : 'wait'; }
@@ -356,7 +371,8 @@ function openCourse(id){
   course = COURSES.find(c => c.id === id); if (!course) return;
   flat = flatten(course);
   $('listBox').classList.add('hidden'); $('courseBox').classList.remove('hidden');
-  $('cTitle').textContent = '📐 ' + course.title;
+  $('cTitle').textContent = (course.icon || '📐') + ' ' + course.title;
+  document.querySelector('.player').classList.toggle('wide', !!course.wide);   // คลิปแนวนอน 16:9
   $('cMeta').textContent = course.hours;
   location.hash = id;
   const p = prog(course);
@@ -413,11 +429,21 @@ function select(i, user){
   else {
     $('nowTitle').textContent = it.v;
     $('btnNext').classList.toggle('hidden', i >= flat.length - 1);
-    if (apiOK && player && player.loadVideoById){
-      const o = {videoId: course.video, startSeconds: it.s, endSeconds: it.e};
-      user ? player.loadVideoById(o) : player.cueVideoById(o);
-    } else if (apiOK) makePlayer();
-    else if (fellBack) fallbackFrame();
+    const useSlide = !vidOf(it) && it.slides && it.slides.length;
+    $('playerWrap').classList.toggle('wide', !!course.wide);
+    $('playerWrap').classList.toggle('hidden', !!useSlide);
+    $('slidePane').classList.toggle('hidden', !useSlide);
+    $('btnManual').classList.toggle('hidden', !useSlide && !fellBack);
+    if (useSlide){
+      if (player && player.pauseVideo) player.pauseVideo();
+      renderSlideMode(it);
+    } else {
+      if (apiOK && player && player.loadVideoById){
+        const o = {videoId: vidOf(it), startSeconds: it.s, endSeconds: it.e};
+        user ? player.loadVideoById(o) : player.cueVideoById(o);
+      } else if (apiOK) makePlayer();
+      else if (fellBack) fallbackFrame();
+    }
     updateWatch(); renderMq();
   }
   renderSide();
@@ -432,8 +458,41 @@ function updateWatch(){
   const it = flat[cur]; if (!it || it.ws) return;
   const x = prog(course)[keyOf(it)] || {};
   const need = Math.ceil((it.e - it.s) * WATCH_RATIO), got = (x.sec || []).length;
+  if (!vidOf(it) && it.slides && it.slides.length){
+    $('nowWatch').textContent = vDone(course, it) ? (qDone(course, it) ? '✅ ช่วงนี้ผ่านแล้ว' : '✅ ศึกษาสไลด์ครบแล้ว — ตอบคำถามด้านล่างให้ถูกทุกข้อเพื่อไปต่อ')
+      : '📖 ศึกษาสไลด์และสรุปบทเรียนด้านบนให้ครบทุกแผ่น แล้วกดปุ่ม "✓ ดูคลิปนี้จบแล้ว" เพื่อเปิดคำถามท้ายช่วง';
+    return;
+  }
   $('nowWatch').textContent = vDone(course, it) ? (qDone(course, it) ? '✅ คลิปนี้ผ่านแล้ว' : '✅ ดูครบแล้ว — ตอบคำถามด้านล่างให้ถูกทุกข้อเพื่อไปต่อ')
     : `ดูแล้ว ${fmt(Math.min(got, need))} / ${fmt(need)} นาที (ต้องดูอย่างน้อย ${Math.round(WATCH_RATIO*100)}% ของคลิป)`;
+}
+let slIdx = 0;
+function renderSlideMode(it){
+  slIdx = 0;
+  const draw = () => {
+    const u = it.slides[slIdx];
+    $('slidePane').innerHTML = `
+      <div class="sl-wrap">
+        <a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${esc(it.v)}"></a>
+        <div class="sl-bar">
+          <span>สไลด์แผ่นที่ ${slIdx + 1} / ${it.slides.length} (แตะภาพเพื่อขยายเต็มจอ)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-ghost" style="padding:4px 10px;font-size:13px" onclick="stepSlide(-1)" ${slIdx===0?'disabled':''}>◀ แผ่นก่อน</button>
+            <button class="btn btn-or" style="padding:4px 10px;font-size:13px" onclick="stepSlide(1)" ${slIdx>=it.slides.length-1?'disabled':''}>แผ่นถัดไป ▶</button>
+            <button class="btn btn-ghost" style="padding:4px 10px;font-size:13px" onclick="speakSlide()">🔊 ฟังเสียงสรุป</button>
+            ${it.deck ? `<a class="btn btn-navy" style="padding:4px 10px;font-size:13px" href="${it.deck}" target="_blank" rel="noopener">📊 สไลด์โต้ตอบ</a>` : ''}
+          </div>
+        </div>
+      </div>
+      ${it.note ? `<div class="sl-note"><b>🎙️ สรุปเนื้อหาบรรยาย:</b> ${esc(it.note)}</div>` : ''}`;
+  };
+  window.stepSlide = d => { slIdx = Math.max(0, Math.min(it.slides.length - 1, slIdx + d)); draw(); };
+  window.speakSlide = () => {
+    if (!('speechSynthesis' in window) || !it.note) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(it.note); u.lang = 'th-TH'; u.rate = 1.02; speechSynthesis.speak(u);
+  };
+  draw();
 }
 
 // ── คำถามหลังคลิป: เปิดเมื่อดูครบ, ต้องถูกทุกข้อ, ตอบใหม่ได้ไม่จำกัด ──
@@ -474,7 +533,7 @@ function renderWs(it){
     <h3>✏️ ${esc(it.title)}</h3>
     <div>${badge}${x.sent ? ` <span class="meta">ส่งล่าสุด ${new Date(x.sent).toLocaleString('th-TH')}</span>` : ''}</div>
     ${x.comment ? `<div class="comment">💬 ครู: ${esc(x.comment)}</div>` : ''}
-    <p style="margin:10px 0 0"><b>ลงมือเขียนแบบจริง</b> บนกระดาษตามใบงาน แล้วถ่ายรูปส่งให้ครูตรวจ</p>
+    <p style="margin:10px 0 0"><b>ลงมือทำจริง</b> บนกระดาษตามใบงาน แล้วถ่ายรูปส่งให้ครูตรวจ</p>
     <ul class="subs">${it.subs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
     <div class="links">
       ${it.pdf ? `<a class="btn btn-navy" href="${it.pdf}" target="_blank" rel="noopener">📄 ใบงาน (PDF)</a>` : ''}
@@ -547,13 +606,16 @@ async function refreshStatus(){
 
 // ── YouTube: นับวินาทีที่เล่นจริงในช่วงของคลิป (กรอข้ามไม่นับ) ──
 function makePlayer(){
+  if (!course || !course.video) return;
   const it = flat.find((x, i) => i === cur && !x.ws) || flat.find(x => !x.ws);
-  player = new YT.Player('yt', {videoId: course.video, playerVars: {start: it.s, end: it.e, rel: 0, playsinline: 1, modestbranding: 1}});
+  player = new YT.Player('yt', {videoId: vidOf(it), playerVars: {start: it.s, end: it.e, rel: 0, playsinline: 1, modestbranding: 1}});
 }
-window.onYouTubeIframeAPIReady = () => { apiOK = true; if (course && !player && !flat[cur].ws) makePlayer(); };
+window.onYouTubeIframeAPIReady = () => { apiOK = true; if (course && course.video && !player && !flat[cur].ws) makePlayer(); };
 setInterval(() => {
   const it = course && flat[cur];
   if (!it || it.ws || !player || !player.getPlayerState || player.getPlayerState() !== 1){ lastT = null; return; }
+  const vd = player.getVideoData && player.getVideoData();
+  if (vd && vd.video_id && vd.video_id !== vidOf(it)){ lastT = null; return; }
   const t = player.getCurrentTime();
   if (t < it.s - 1 || t > it.e + 1){ lastT = null; return; }
   const rate = player.getPlaybackRate ? player.getPlaybackRate() : 1;
@@ -573,9 +635,9 @@ let fellBack = false;
   tag.onerror = fallback; document.head.appendChild(tag);
   setTimeout(() => { if (!apiOK) fallback(); }, 10000);
 })();
-function fallback(){ if (apiOK || fellBack) return; fellBack = true; $('btnManual').classList.remove('hidden'); if (course && !flat[cur].ws) fallbackFrame(); }
-function fallbackFrame(){ const it = flat[cur];
-  $('yt').outerHTML = `<iframe id="yt" src="https://www.youtube.com/embed/${course.video}?start=${it.s}&end=${it.e}&rel=0&playsinline=1" allowfullscreen></iframe>`; }
+function fallback(){ if (apiOK || fellBack) return; fellBack = true; $('btnManual').classList.remove('hidden'); if (course && course.video && !flat[cur].ws) fallbackFrame(); }
+function fallbackFrame(){ if (!course || !course.video) return; const it = flat[cur];
+  $('yt').outerHTML = `<iframe id="yt" src="https://www.youtube.com/embed/${vidOf(it)}?start=${it.s}&end=${it.e}&rel=0&playsinline=1" allowfullscreen></iframe>`; }
 function markManual(){ const it = flat[cur]; const p = prog(course); p[keyOf(it)] = Object.assign(p[keyOf(it)] || {}, {done: true}); saveProg(course, p); renderSide(); updateWatch(); renderMq(); }
 
 // ── เรียนสด ──
