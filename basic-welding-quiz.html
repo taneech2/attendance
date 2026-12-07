@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<!--
+  ═══════════════════════════════════════════════════════════════════
+  แบบทดสอบหลังเรียนงานเชื่อมโลหะเบื้องต้น — สร้างด้วย make_quiz2001.py
+  ═══════════════════════════════════════════════════════════════════
+  วิธีใช้เป็นต้นแบบสำหรับวิชาใหม่ (5 จุดที่ต้องแก้ ค้นหาคำว่า "แก้ตรงนี้"):
+
+  1. <title> และ EXAM_TITLE/EXAM_EMOJI/SUBJECT_NAME/SUBJECT_CODE ด้านล่าง
+  2. RESULTS_URL — เปลี่ยน path ท้าย URL ให้ไม่ซ้ำกับวิชาอื่น
+     (รูปแบบ: examResults/<subject_key>_midterm_2569)
+  3. SECTIONS — แทนที่ตัวอย่าง 2 หัวข้อ x 3 ข้อ ด้วยข้อสอบจริง
+     (โครงสร้างเดิมรองรับกี่หัวข้อก็ได้ กี่ข้อต่อหัวข้อก็ได้ ไม่ต้องเท่ากันทุกหัวข้อ
+      คะแนนคำนวณอัตโนมัติจาก 200/จำนวนข้อรวม)
+  4. CERT_BODY_LINE2 — ข้อความชื่อวิชาในใบประกาศ
+  5. ชื่อไฟล์ดาวน์โหลด (link.download ใน downloadCertificate และ downloadCSV)
+
+  ส่วนอื่นทั้งหมด (ระบบล็อกอิน, จับเวลา 2 ชม., สุ่มข้อ/ตัวเลือก, ตัดเกรด 0-4,
+  ใบประกาศพร้อมลายเซ็นจริง, รายงานผลครู PIN, Firebase) ใช้ร่วมกันได้เลย
+  ไม่ต้องแก้ ยกเว้นต้องการปรับพฤติกรรมจริงๆ
+  ═══════════════════════════════════════════════════════════════════
+-->
+<title>แบบทดสอบหลังเรียนงานเชื่อมโลหะเบื้องต้น — 20103-2001</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap');
+:root{--bg:#0a0a0f;--card:#12121a;--line:#232333;--cy:#22d3ee;--cyd:#0891b2;--tx:#e6e6f0;--mut:#8a8aa0;--rd:#f43f5e;--gr:#22c55e;--yw:#facc15;--pp:#a78bfa;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Sarabun',sans-serif;color:var(--tx);min-height:100vh;
+  background:
+    linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px),
+    linear-gradient(160deg,#0a0a0f 0%,#0d1420 100%);
+  background-size:28px 28px,28px 28px,100% 100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+.screen{display:none}
+.screen.active{display:block}
+
+/* LOGIN */
+#s-login{align-items:center;justify-content:center;min-height:100vh;padding:12px}
+#s-login.active{display:flex}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;width:100%;max-width:440px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.login-emblem{font-size:44px;text-align:center;margin-bottom:6px}
+.login-h1{text-align:center;font-size:20px;font-weight:800;color:var(--cy);line-height:1.4}
+.login-sub{text-align:center;font-size:13px;color:var(--mut);margin:4px 0 18px}
+.rules-box{background:#0d1a1e;border:1px solid var(--cyd);border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:13px;line-height:1.9;color:var(--cy)}
+.rules-box b{color:var(--yw)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:#aab;margin-bottom:6px}
+.field input{width:100%;background:#1a1a26;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--tx);font-family:'Sarabun',sans-serif;font-size:14px}
+.field input:focus{outline:none;border-color:var(--cy)}
+.btn-primary{display:block;width:100%;background:linear-gradient(135deg,var(--cyd),var(--cy));color:#001;border:none;border-radius:10px;padding:14px;font-size:17px;font-weight:800;font-family:'Sarabun',sans-serif;cursor:pointer;margin-top:6px}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{display:block;width:100%;background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:10px;font-size:13px;font-weight:700;font-family:'Sarabun',sans-serif;cursor:pointer;margin-top:10px}
+
+/* EXAM TOPBAR */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(10,10,15,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.topbar-inner{max-width:760px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar h1{font-size:15px;color:var(--cy);font-weight:800}
+.topbar .sub{font-size:11px;color:var(--mut)}
+.timer{display:flex;align-items:center;gap:8px}
+.timer-num{font-size:20px;font-weight:800;color:var(--gr);font-variant-numeric:tabular-nums;background:#0d1a1e;border:1px solid var(--cyd);border-radius:8px;padding:4px 12px}
+.timer-num.warn{color:var(--yw);border-color:var(--yw)}
+.timer-num.danger{color:var(--rd);border-color:var(--rd);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.btn-submit{background:var(--rd);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:800;cursor:pointer}
+
+/* NAVIGATOR */
+.navgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:18px}
+.navbtn{aspect-ratio:1;border-radius:6px;border:1.5px solid var(--line);background:#161622;color:var(--mut);font-size:11px;font-weight:700;font-family:'Sarabun',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.navbtn.answered{background:rgba(34,211,238,.15);border-color:var(--cyd);color:var(--cy)}
+.navbtn.current{border-color:var(--yw);color:var(--yw);box-shadow:0 0 0 2px rgba(250,204,21,.3)}
+
+/* QUESTION CARD */
+.quiz-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px;max-width:720px;margin:0 auto 20px}
+.q-badge{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:4px 12px;margin-bottom:10px;color:#001}
+.q-num{font-size:12px;color:var(--mut);margin-bottom:4px}
+.q-text{font-size:16px;font-weight:700;line-height:1.65;margin-bottom:16px;min-height:50px}
+.choices{display:grid;gap:9px;margin-bottom:18px}
+.choice-btn{display:flex;align-items:center;gap:11px;background:#161622;border:2px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;text-align:left;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:600;color:var(--tx);width:100%;transition:.12s}
+.choice-btn:active{transform:scale(.98)}
+.choice-ltr{width:26px;height:26px;background:var(--cyd);color:#001;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.choice-btn.sel{background:rgba(34,211,238,.12);border-color:var(--cy)}
+.choice-btn.sel .choice-ltr{background:var(--cy)}
+.nav-row{display:flex;gap:10px}
+.btn-nav{flex:1;background:#1a1a26;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:13px;font-size:14px;font-weight:800;font-family:'Sarabun',sans-serif;cursor:pointer}
+.btn-nav.primary{background:var(--cyd);border-color:var(--cyd);color:#001}
+.btn-nav:disabled{opacity:.4;cursor:default}
+
+/* RESULT */
+.result-emoji{font-size:56px;text-align:center;margin-bottom:6px}
+.result-score{text-align:center;font-size:34px;font-weight:800;color:var(--cy);margin-bottom:2px}
+.result-pct{text-align:center;font-size:14px;color:var(--mut);margin-bottom:20px}
+.result-who{text-align:center;font-size:14px;color:var(--tx);margin-bottom:20px}
+.sec-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+.sec-bar-wrap{background:#1a1a26;border-radius:20px;height:10px;overflow:hidden;flex:1;margin:0 10px}
+.sec-bar{height:100%;border-radius:20px}
+.sec-label{width:130px;color:var(--mut);flex-shrink:0}
+.sec-val{width:70px;text-align:right;color:var(--tx);font-weight:700;flex-shrink:0}
+
+/* REPORT */
+.report-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:100%;overflow-x:auto}
+.report-tools{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.report-tools input{flex:1;min-width:160px;background:#1a1a26;border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--tx);font-family:'Sarabun',sans-serif;font-size:13px}
+.report-tools button{background:#1a1a26;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 14px;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+table.rpt{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+table.rpt th{text-align:left;color:var(--mut);font-weight:700;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.rpt td{padding:8px;border-bottom:1px solid #1a1a26;white-space:nowrap}
+table.rpt tr:hover td{background:#161622}
+.rpt-total{color:var(--cy);font-weight:800}
+.rpt-empty{text-align:center;color:var(--mut);padding:30px;font-size:13px}
+.rpt-cert-btn{background:var(--cyd);color:#001;border:none;border-radius:6px;padding:5px 10px;font-family:'Sarabun',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.rpt-cert-btn:active{transform:scale(.96)}
+
+/* GRADE */
+.result-grade{text-align:center;margin-bottom:16px}
+.grade-badge{display:inline-block;border-radius:20px;padding:6px 18px;font-size:15px;font-weight:800}
+.grade-badge.g4{background:rgba(34,197,94,.15);color:var(--gr);border:1.5px solid var(--gr)}
+.grade-badge.g3{background:rgba(34,211,238,.15);color:var(--cy);border:1.5px solid var(--cyd)}
+.grade-badge.g2{background:rgba(250,204,21,.15);color:var(--yw);border:1.5px solid var(--yw)}
+.grade-badge.g1{background:rgba(251,146,60,.15);color:#fb923c;border:1.5px solid #fb923c}
+.grade-badge.g0{background:rgba(244,63,94,.15);color:var(--rd);border:1.5px solid var(--rd)}
+.rpt-grade{font-weight:800}
+.rpt-grade.g4{color:var(--gr)}
+.rpt-grade.g3{color:var(--cy)}
+.rpt-grade.g2{color:var(--yw)}
+.rpt-grade.g1{color:#fb923c}
+.rpt-grade.g0{color:var(--rd)}
+.sym{margin:12px 0 4px;color:var(--tx);background:#1a1a26;border-radius:10px;padding:6px;display:flex;justify-content:center}
+.sym svg{max-width:100%;height:auto}
+.rv-h{margin:22px 0 10px;font-size:17px;text-align:left}
+.rv{background:#181824;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;text-align:left;font-size:15px;line-height:1.7}
+.rv-n{color:var(--mut);font-size:13px}.rv-x{color:var(--rd)}.rv-ok{color:var(--gr);font-weight:700}.rv-e{color:var(--yw);margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN — แก้ตรงนี้: emoji, ชื่อวิชา, รหัสวิชา, กติกา (ถ้าจำนวนข้อ/เวลาไม่เท่าเดิม) -->
+<div id="s-login" class="screen active">
+  <div class="login-card">
+    <div class="login-emblem" id="loginEmblem">📘</div>
+    <div class="login-h1" id="loginH1"></div>
+    <div class="login-sub" id="loginSub">รหัสวิชา [XXXXX-XXXX]</div>
+    <div class="rules-box" id="rulesBox">
+      <!-- เติมอัตโนมัติจาก SECTIONS ด้านล่าง -->
+    </div>
+    <div class="field"><label>ชื่อ (First Name)</label><input id="fname" placeholder="กรอกชื่อ..."></div>
+    <div class="field"><label>นามสกุล (Last Name)</label><input id="lname" placeholder="กรอกนามสกุล..."></div>
+    <div class="field"><label>สถานศึกษา / หน่วยงาน / จังหวัด</label><input id="dept" placeholder="เช่น วก.บุรีรัมย์ ชย.1 หรือ ประชาชน จ.บุรีรัมย์"></div>
+    <button class="btn-primary" onclick="startExam()">🚀 เริ่มสอบ</button>
+    <button class="btn-ghost" onclick="openReport()">📊 รายงานผลสอบ (สำหรับครู)</button>
+  </div>
+</div>
+
+<!-- EXAM -->
+<div id="s-exam" class="screen">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 id="examTopbarTitle"></h1>
+        <div class="sub" id="examWho"></div>
+      </div>
+      <div class="timer">
+        <div class="timer-num" id="timerNum">2:00:00</div>
+        <button class="btn-submit" onclick="confirmSubmit()">ส่งข้อสอบ</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="navgrid" id="navgrid"></div>
+    <div class="quiz-card">
+      <div class="q-badge" id="qBadge"></div>
+      <div class="q-num" id="qNum"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="choices" id="qChoices"></div>
+      <div class="nav-row">
+        <button class="btn-nav" id="btnPrev" onclick="gotoQ(currentQ-1)">← ข้อก่อนหน้า</button>
+        <button class="btn-nav primary" id="btnNext" onclick="gotoQ(currentQ+1)">ข้อถัดไป →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="s-result" class="screen">
+  <div class="wrap">
+    <div class="quiz-card">
+      <div class="result-emoji" id="rEmoji">🏆</div>
+      <div class="result-score" id="rScore"></div>
+      <div class="result-pct" id="rPct"></div>
+      <div class="result-grade" id="rGrade"></div>
+      <div class="result-who" id="rWho"></div>
+      <div id="rBreakdown"></div>
+      <div id="rReview"></div>
+      <button class="btn-primary" id="btnCert" style="display:none;margin-top:6px" onclick="downloadCertificate()">🎓 ดาวน์โหลดใบประกาศ</button>
+      <button class="btn-primary" onclick="location.reload()" style="margin-top:10px">🔄 กลับหน้าแรก</button>
+      <a class="btn-primary" href="learn.html#bw-20103-2001" style="display:block;margin-top:10px;text-decoration:none;text-align:center">🏫 กลับห้องเรียนออนไลน์</a>
+    </div>
+  </div>
+</div>
+<canvas id="certCanvas" width="1400" height="990" style="display:none"></canvas>
+
+<!-- REPORT -->
+<div id="s-report" class="screen">
+  <div class="wrap">
+    <div class="topbar" style="position:static;margin-bottom:16px;padding:0">
+      <div class="topbar-inner" style="padding:0">
+        <h1 style="font-size:18px">📊 รายงานผล — แบบทดสอบหลังเรียนงานเชื่อมโลหะเบื้องต้น</h1>
+        <button class="btn-nav" style="flex:none" onclick="backToLogin()">← กลับหน้าแรก</button>
+      </div>
+    </div>
+    <div class="report-card">
+      <div class="report-tools">
+        <input id="rptFilter" placeholder="ค้นหาชื่อ / แผนก..." oninput="renderReport()">
+        <button onclick="loadReport()">🔄 รีเฟรช</button>
+        <button onclick="downloadCSV()">⬇️ ดาวน์โหลด CSV</button>
+      </div>
+      <div id="rptTableWrap"><div class="rpt-empty">กำลังโหลด...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// ส่วนที่ 1 — CONFIG (แก้ตรงนี้ทุกครั้งที่ทำวิชาใหม่)
+// ═══════════════════════════════════════════════════════════════
+const EXAM_TITLE = 'แบบทดสอบหลังเรียนงานเชื่อมโลหะเบื้องต้น';
+const FULL = 100;
+const EXAM_EMOJI = '⚡';                         // แก้ตรงนี้: อีโมจิหน้าล็อกอิน
+const SUBJECT_NAME = 'งานเชื่อมโลหะเบื้องต้น 20103-2001 — 7 หน่วย 17 สัปดาห์ (อาร์ก ทิก มิก)';                // แก้ตรงนี้: ชื่อวิชาเต็ม
+const SUBJECT_CODE = '';              // แก้ตรงนี้: รหัสวิชา (ใส่ '' ถ้าไม่ต้องการแสดง)
+const CERT_BODY_LINE2 = 'วิชางานเชื่อมโลหะเบื้องต้น (20103-2001) เชื่อมอาร์ก ทิก และมิก ครบ 7 หน่วย 17 สัปดาห์'; // แก้ตรงนี้: บรรทัดชื่อวิชาบนใบประกาศ
+const DOWNLOAD_PREFIX = 'bw-20103-2001';            // แก้ตรงนี้: ใช้ตั้งชื่อไฟล์ certificate-/exam-report- (ภาษาอังกฤษ ไม่มีเว้นวรรค)
+
+// ─── FIREBASE (ใช้โปรเจกต์เดียวกับระบบเช็คชื่อ, path แยกต่างหากต่อวิชา) ─────
+const DB_BASE = 'https://attendance-bric-default-rtdb.asia-southeast1.firebasedatabase.app';
+const RESULTS_URL = DB_BASE + '/examResults/bw_video_20103_2001.json'; // แก้ตรงนี้: path ให้ไม่ซ้ำวิชาอื่น
+const REPORT_PIN = '2569';
+const EXAM_SECONDS = 45 * 60;     // เวลาสอบ 45 นาที
+
+// ลายเซ็นครูธานี (พื้นขาว, ผสมด้วย multiply ตอนวาดลงใบประกาศ — ห้ามแก้ ยกเว้นเปลี่ยนผู้ลงนาม)
+const SIGNATURE_PNG_B64 = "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";
+
+// ═══════════════════════════════════════════════════════════════
+// ส่วนที่ 2 — SECTIONS: ธนาคารข้อสอบ (แก้ตรงนี้: แทนที่ตัวอย่างด้วยข้อสอบจริง)
+// ═══════════════════════════════════════════════════════════════
+// โครงสร้าง: แต่ละหัวข้อมี key (ภาษาอังกฤษ ไม่มีเว้นวรรค, ใช้เป็นชื่อคอลัมน์ในรายงาน),
+// label (ชื่อหัวข้อภาษาไทยที่แสดงบนหน้าจอ), color (สี badge แบบ hex), list (array คำถาม)
+// คำถามแต่ละข้อ: {q: "โจทย์", c: ["ตัวเลือก ก","ข","ค","ง"], a: ดัชนีตัวเลือกที่ถูก (0-3)}
+// จำนวนข้อในแต่ละหัวข้อไม่จำเป็นต้องเท่ากัน — คะแนนคำนวณอัตโนมัติจาก 200/จำนวนข้อรวมทั้งหมด
+
+// ข้อสอบรับเกียรติบัตร 20103-2001 งานเชื่อมโลหะเบื้องต้น (40 ข้อ)
+const U1_Q = [{"q": "ข้อใดไม่ใช่รายการตรวจความพร้อมพื้นที่ก่อนเชื่อม", "c": ["สีของแผ่นเหล็ก", "ถังดับเพลิงพร้อมใช้", "ฉากกั้นแสงปิดครบ", "พื้นแห้งไม่มีน้ำขัง"], "a": 0, "e": "สีของแผ่นเหล็ก <b>(ทบทวนคลิป สัปดาห์ที่ 1 · ใบปฏิบัติงานที่ 1.1)</b>"}, {"q": "อุปกรณ์ใดใช้จับลวดเชื่อมหุ้มฟลักซ์", "c": ["คีมจับสายดิน", "คีมจับลวดเชื่อม", "ปากกาจับงาน", "คีมล็อก"], "a": 1, "e": "คีมจับลวดเชื่อม <b>(ทบทวนคลิป สัปดาห์ที่ 1 · ใบปฏิบัติงานที่ 1.1)</b>"}, {"q": "การต่อเครื่องเชื่อมแบบขั้วกลับ (DCEP) ต่อสายอย่างไร", "c": ["สายเชื่อมต่อขั้วลบ สายดินต่อขั้วบวก", "ต่อทั้งสองสายที่ขั้วบวก", "สายเชื่อมต่อขั้วบวก สายดินต่อขั้วลบ", "ต่อทั้งสองสายที่ขั้วลบ"], "a": 2, "e": "สายเชื่อมต่อขั้วบวก สายดินต่อขั้วลบ <b>(ทบทวนคลิป สัปดาห์ที่ 1 · ใบปฏิบัติงานที่ 1.1)</b>"}, {"q": "ตัวเลข 1 ในลวดเชื่อม E6013 หมายถึงข้อใด", "c": ["ใช้เฉพาะท่าราบ", "ใช้ไฟตรงเท่านั้น", "ความหนาฟลักซ์ 1 มม.", "เชื่อมได้ทุกท่า"], "a": 3, "e": "เชื่อมได้ทุกท่า <b>(ทบทวนคลิป สัปดาห์ที่ 1 · ใบปฏิบัติงานที่ 1.1)</b>"}, {"q": "ลวดเชื่อมชนิดใดต้องอบก่อนใช้และเก็บในตู้อบ", "c": ["E7016", "E6013", "ลวดเติมทิก", "ลวดเชื่อมมิก"], "a": 0, "e": "E7016 <b>(ทบทวนคลิป สัปดาห์ที่ 1 · ใบปฏิบัติงานที่ 1.1)</b>"}, {"q": "ใช้ลวดเชื่อม E6013 ขนาด 3.2 มม. เชื่อมเดินแนวท่าราบ ควรตั้งกระแสเริ่มต้นเท่าใด", "c": ["40 แอมแปร์", "110 แอมแปร์", "60 แอมแปร์", "170 แอมแปร์"], "a": 1, "e": "110 แอมแปร์ <b>(ทบทวนคลิป สัปดาห์ที่ 1 · ใบปฏิบัติงานที่ 1.1)</b>"}, {"q": "ลวดเชื่อมขนาด 3.2 มม. ควรใช้ระยะอาร์กประมาณเท่าใด", "c": ["0.5 มม.", "8 มม.", "3 มม.", "12 มม."], "a": 2, "e": "3 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 2 · ใบปฏิบัติงานที่ 1.2)</b>"}];
+const U2_Q = [{"q": "แผ่นเหล็กบากข้างละ 30 องศา เมื่อประกอบกันได้มุมร่องรวมเท่าใด", "c": ["60 องศา", "30 องศา", "45 องศา", "90 องศา"], "a": 0, "e": "60 องศา <b>(ทบทวนคลิป สัปดาห์ที่ 3 · ใบปฏิบัติงานที่ 2.1)</b>"}, {"q": "หน้าสัมผัสรากหนาเกินไปจะเกิดผลอย่างไร", "c": ["รากแนวทะลุเป็นรู", "รากแนวไม่ซึมลึก", "แนวปิดหน้ากว้างขึ้น", "สแลกหลุดง่าย"], "a": 1, "e": "รากแนวไม่ซึมลึก <b>(ทบทวนคลิป สัปดาห์ที่ 3 · ใบปฏิบัติงานที่ 2.1)</b>"}, {"q": "ระยะห่างรากกว้างเกินไปจะเกิดข้อบกพร่องใด", "c": ["รากแนวไม่ซึมลึก", "รอยแหว่งด้านบน", "แอ่งหลอมละลายหยดทะลุ", "แนวปิดหน้าเล็กลง"], "a": 2, "e": "แอ่งหลอมละลายหยดทะลุ <b>(ทบทวนคลิป สัปดาห์ที่ 3 · ใบปฏิบัติงานที่ 2.1)</b>"}, {"q": "รอยเชื่อมยึดชิ้นทดสอบรอยต่อชนควรยาวประมาณเท่าใด", "c": ["1–2 มม.", "50 มม.", "ตลอดแนว", "10–15 มม."], "a": 3, "e": "10–15 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 3 · ใบปฏิบัติงานที่ 2.1)</b>"}, {"q": "เหตุใดต้องตั้งมุมเผื่อการบิดตัวก่อนเชื่อมรอยต่อชน", "c": ["ชดเชยการหดตัวของแนวเชื่อมที่ดึงแผ่นงานยกขึ้น", "ให้เชื่อมเร็วขึ้น", "ให้สแลกหลุดง่าย", "ลดกระแสเชื่อม"], "a": 0, "e": "ชดเชยการหดตัวของแนวเชื่อมที่ดึงแผ่นงานยกขึ้น <b>(ทบทวนคลิป สัปดาห์ที่ 3 · ใบปฏิบัติงานที่ 2.1)</b>"}, {"q": "การเชื่อมรากแนวชิ้นทดสอบหนา 9 มม. ระยะห่างราก 3 มม. ควรเลือกลวดและกระแสข้อใด", "c": ["E7016 ขนาด 4.0 มม. 160 แอมแปร์", "E7016 ขนาด 2.6 มม. 70–85 แอมแปร์", "E6013 ขนาด 5.0 มม. 200 แอมแปร์", "ลวดเติมทิก 2.4 มม."], "a": 1, "e": "E7016 ขนาด 2.6 มม. 70–85 แอมแปร์ <b>(ทบทวนคลิป สัปดาห์ที่ 3 · ใบปฏิบัติงานที่ 2.1)</b>"}, {"q": "แนวเติมแนวสุดท้ายควรต่ำกว่าผิวแผ่นงานประมาณเท่าใด", "c": ["ต่ำกว่า 5 มม.", "เสมอผิวพอดี", "ต่ำกว่า 1–1.5 มม.", "สูงกว่าผิว 3 มม."], "a": 2, "e": "ต่ำกว่า 1–1.5 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 4 · ใบปฏิบัติงานที่ 2.2)</b>"}];
+const U3_Q = [{"q": "ท่าเชื่อม 2G(PC) แนวเชื่อมอยู่ในลักษณะใด", "c": ["แนวนอนบนแผ่นที่ตั้งดิ่ง", "แนวนอนบนแผ่นที่วางราบ", "แนวดิ่ง", "เหนือศีรษะ"], "a": 0, "e": "แนวนอนบนแผ่นที่ตั้งดิ่ง <b>(ทบทวนคลิป สัปดาห์ที่ 5 · ใบปฏิบัติงานที่ 3.1)</b>"}, {"q": "การเชื่อมรากแนวท่าระดับ ควรตั้งมุมทำงานของลวดเชื่อมอย่างไร", "c": ["ชี้ลงพื้น 45 องศา", "เงยขึ้นจากแนวนอน 5–15 องศา", "ตั้งดิ่ง 90 องศากับพื้น", "ขนานกับแนวเชื่อม"], "a": 1, "e": "เงยขึ้นจากแนวนอน 5–15 องศา <b>(ทบทวนคลิป สัปดาห์ที่ 5 · ใบปฏิบัติงานที่ 3.1)</b>"}, {"q": "ข้อใดช่วยลดการไหลย้อยของแอ่งหลอมละลายในท่าระดับ", "c": ["ใช้อาร์กยาว", "เพิ่มกระแสสูงกว่าท่าราบมาก", "ใช้อาร์กสั้นและเลี้ยงแอ่งให้เล็ก", "ส่ายลวดกว้างมาก"], "a": 2, "e": "ใช้อาร์กสั้นและเลี้ยงแอ่งให้เล็ก <b>(ทบทวนคลิป สัปดาห์ที่ 5 · ใบปฏิบัติงานที่ 3.1)</b>"}, {"q": "แนวเชื่อมท่าระดับย้อยลงด้านล่าง ควรแก้ไขอย่างไร", "c": ["เพิ่มกระแสเชื่อม", "ใช้ลวดขนาดใหญ่ขึ้น", "ส่ายกว้างขึ้น", "ลดกระแส ใช้อาร์กสั้น และเรียงแนวแคบลง"], "a": 3, "e": "ลดกระแส ใช้อาร์กสั้น และเรียงแนวแคบลง <b>(ทบทวนคลิป สัปดาห์ที่ 6 · ใบปฏิบัติงานที่ 3.2)</b>"}];
+const U4_Q = [{"q": "ท่าเชื่อม 3G(PF) เชื่อมในทิศทางใด", "c": ["จากล่างขึ้นบน", "จากบนลงล่าง", "จากซ้ายไปขวาในแนวนอน", "เหนือศีรษะ"], "a": 0, "e": "จากล่างขึ้นบน <b>(ทบทวนคลิป สัปดาห์ที่ 7 · ใบปฏิบัติงานที่ 4.1)</b>"}, {"q": "การเชื่อมขึ้นท่าตั้ง ลวดเชื่อมควรทำมุมกับแนวเชื่อมด้านบนเท่าใด", "c": ["10–20 องศา", "70–80 องศา", "30–40 องศา", "120 องศา"], "a": 1, "e": "70–80 องศา <b>(ทบทวนคลิป สัปดาห์ที่ 7 · ใบปฏิบัติงานที่ 4.1)</b>"}, {"q": "รูปแบบการส่ายลวดใดเหมาะกับแนวเติมท่าตั้ง", "c": ["วงกลมใหญ่", "เส้นตรงเร็วมาก", "สามเหลี่ยมหรือซิกแซก หยุดค้างที่ขอบ", "ส่ายกว้าง 5 เท่าของลวด"], "a": 2, "e": "สามเหลี่ยมหรือซิกแซก หยุดค้างที่ขอบ <b>(ทบทวนคลิป สัปดาห์ที่ 7 · ใบปฏิบัติงานที่ 4.1)</b>"}, {"q": "ท่าราบใช้กระแสรากแนว 80 แอมแปร์ ท่าตั้งควรเริ่มที่ค่าใด", "c": ["40 แอมแปร์", "80 แอมแปร์", "100 แอมแปร์", "70 แอมแปร์"], "a": 3, "e": "70 แอมแปร์ <b>(ทบทวนคลิป สัปดาห์ที่ 7 · ใบปฏิบัติงานที่ 4.1)</b>"}, {"q": "แนวปิดหน้าท่าตั้งเป็นลอนนูนคล้ายหยดน้ำ ควรแก้ไขอย่างไร", "c": ["ลดกระแสและก้าวขึ้นเร็วขึ้น", "เพิ่มกระแส", "ใช้อาร์กยาว", "เชื่อมจากบนลงล่าง"], "a": 0, "e": "ลดกระแสและก้าวขึ้นเร็วขึ้น <b>(ทบทวนคลิป สัปดาห์ที่ 8 · ใบปฏิบัติงานที่ 4.2)</b>"}];
+const U5_Q = [{"q": "ชิ้นส่วนใดของทอร์ชเชื่อมทิกทำหน้าที่จับยึดทังสเตน", "c": ["คอลเล็ต", "นอซเซิล", "ฝาครอบหลัง", "สายดิน"], "a": 0, "e": "คอลเล็ต <b>(ทบทวนคลิป สัปดาห์ที่ 10 · ใบปฏิบัติงานที่ 5.1)</b>"}, {"q": "ทังสเตนปลายสีส้ม (EWCe-2 ตาม AWS A5.12) ผสมธาตุใด", "c": ["ทอเรียม", "ซีเรียม", "เซอร์โคเนียม", "ไม่ผสม"], "a": 1, "e": "ซีเรียม <b>(ทบทวนคลิป สัปดาห์ที่ 10 · ใบปฏิบัติงานที่ 5.1)</b>"}, {"q": "ทังสเตนขนาด 2.4 มม. ควรลับปลายเรียวยาวประมาณเท่าใด", "c": ["1 มม.", "2 มม.", "5–6 มม.", "15 มม."], "a": 2, "e": "5–6 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 10 · ใบปฏิบัติงานที่ 5.1)</b>"}, {"q": "อัตราการไหลของแก๊สอาร์กอนที่เหมาะสำหรับนอซเซิลเบอร์ 6–8 คือข้อใด", "c": ["1–2 ลิตรต่อนาที", "30 ลิตรต่อนาที", "50 ลิตรต่อนาที", "8–10 ลิตรต่อนาที"], "a": 3, "e": "8–10 ลิตรต่อนาที <b>(ทบทวนคลิป สัปดาห์ที่ 10 · ใบปฏิบัติงานที่ 5.1)</b>"}, {"q": "ลวดเติมข้อใดใช้เชื่อมทิกเหล็กกล้าคาร์บอน", "c": ["ER70S-6", "ER4043", "ER308L", "E6013"], "a": 0, "e": "ER70S-6 <b>(ทบทวนคลิป สัปดาห์ที่ 10 · ใบปฏิบัติงานที่ 5.1)</b>"}, {"q": "การเชื่อมทิกท่าราบ ทอร์ชควรทำมุมกับผิวงานในทิศทางเชื่อมเท่าใด", "c": ["15–20 องศา", "70–80 องศา", "40 องศา", "100 องศา"], "a": 1, "e": "70–80 องศา <b>(ทบทวนคลิป สัปดาห์ที่ 11 · ใบปฏิบัติงานที่ 5.2)</b>"}];
+const U6_Q = [{"q": "ลวดเชื่อมมิกชนิดใดใช้กับเหล็กกล้าคาร์บอน", "c": ["ER70S-6", "ER308L", "ER4043", "E7016"], "a": 0, "e": "ER70S-6 <b>(ทบทวนคลิป สัปดาห์ที่ 13 · ใบปฏิบัติงานที่ 6.1)</b>"}, {"q": "แก๊สคลุมข้อใดให้อาร์กนิ่งและสะเก็ดน้อยกว่าคาร์บอนไดออกไซด์ 100%", "c": ["ออกซิเจน 100%", "อาร์กอน 80% คาร์บอนไดออกไซด์ 20%", "อะเซทิลีน", "ไนโตรเจน"], "a": 1, "e": "อาร์กอน 80% คาร์บอนไดออกไซด์ 20% <b>(ทบทวนคลิป สัปดาห์ที่ 13 · ใบปฏิบัติงานที่ 6.1)</b>"}, {"q": "ในการเชื่อมมิก การเพิ่มความเร็วป้อนลวดมีผลอย่างไร", "c": ["แรงดันไฟฟ้าเป็นศูนย์", "แก๊สคลุมลดลง", "กระแสเชื่อมเพิ่มขึ้น", "ลวดหยุดป้อน"], "a": 2, "e": "กระแสเชื่อมเพิ่มขึ้น <b>(ทบทวนคลิป สัปดาห์ที่ 13 · ใบปฏิบัติงานที่ 6.1)</b>"}, {"q": "เชื่อมมิกแผ่นหนา 3 มม. ด้วยลวด 0.8 มม. ควรเลือกแรงดันไฟฟ้าช่วงใด", "c": ["8–10 โวลต์", "30–32 โวลต์", "40 โวลต์", "17–19 โวลต์"], "a": 3, "e": "17–19 โวลต์ <b>(ทบทวนคลิป สัปดาห์ที่ 13 · ใบปฏิบัติงานที่ 6.1)</b>"}, {"q": "ระยะยื่นลวดในการเชื่อมมิกแบบลัดวงจรควรเป็นเท่าใด", "c": ["10–15 มม.", "1–2 มม.", "30–40 มม.", "60 มม."], "a": 0, "e": "10–15 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 13 · ใบปฏิบัติงานที่ 6.1)</b>"}, {"q": "แนวเชื่อมมิกเกิดรูพรุน สาเหตุที่เป็นไปได้คือข้อใด", "c": ["ใช้แก๊สผสมที่ถูกต้อง", "นอซเซิลอุดตันด้วยสะเก็ดหรือแก๊สไม่พอ", "ระยะยื่นลวดพอดี", "ชิ้นงานสะอาด"], "a": 1, "e": "นอซเซิลอุดตันด้วยสะเก็ดหรือแก๊สไม่พอ <b>(ทบทวนคลิป สัปดาห์ที่ 14 · ใบปฏิบัติงานที่ 6.2)</b>"}, {"q": "แนวเชื่อมมิกนูนสูงและขอบแนวไม่หลอมรวมกับแผ่นงาน ควรปรับอย่างไร", "c": ["ลดแรงดันไฟฟ้า", "เพิ่มระยะยื่นลวดเป็น 40 มม.", "เพิ่มแรงดันไฟฟ้าเล็กน้อย", "ปิดแก๊ส"], "a": 2, "e": "เพิ่มแรงดันไฟฟ้าเล็กน้อย <b>(ทบทวนคลิป สัปดาห์ที่ 14 · ใบปฏิบัติงานที่ 6.2)</b>"}];
+const U7_Q = [{"q": "ตัวเตาจากแผ่นเหล็กหนา 2 มม. ควรเลือกกระบวนการเชื่อมใดเพื่อไม่ให้ทะลุและบิดตัว", "c": ["เชื่อมมิกลวด 0.8 มม.", "ลวดหุ้มฟลักซ์ขนาด 4.0 มม. กระแส 160 แอมแปร์", "เชื่อมแก๊สหัวใหญ่ที่สุด", "ไม่ต้องเชื่อม ใช้กาว"], "a": 0, "e": "เชื่อมมิกลวด 0.8 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 16 · ใบปฏิบัติงานที่ 7.1)</b>"}, {"q": "ขาตั้งเหล็กฉาก 25 × 25 × 3 มม. ถ้าโรงฝึกงานมีเครื่องเชื่อมอาร์กว่างอยู่ ควรใช้ลวดเชื่อมใด", "c": ["E7016 ขนาด 5.0 มม.", "E6013 ขนาด 2.6 มม.", "ลวดเติมทิก 1.0 มม.", "ลวดทองเหลือง"], "a": 1, "e": "E6013 ขนาด 2.6 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 16 · ใบปฏิบัติงานที่ 7.1)</b>"}, {"q": "ขาตั้งเหล็กฉาก 4 ขา ยาวขาละ 700 มม. เผื่อรอยตัดขาละ 3 มม. ต้องใช้เหล็กฉากยาวรวมเท่าใด", "c": ["700 มม.", "2,800 มม.", "2,812 มม.", "3,500 มม."], "a": 2, "e": "2,812 มม. <b>(ทบทวนคลิป สัปดาห์ที่ 16 · ใบปฏิบัติงานที่ 7.1)</b>"}, {"q": "กลุ่มมีค่าวัสดุ 600 บาท ค่าไฟฟ้า 50 บาท ค่าแรง 300 บาท ต้องการกำไร 10% ของต้นทุน ราคาขายควรเป็นเท่าใด", "c": ["650 บาท", "950 บาท", "1,200 บาท", "1,045 บาท"], "a": 3, "e": "1,045 บาท <b>(ทบทวนคลิป สัปดาห์ที่ 17 · ใบปฏิบัติงานที่ 7.2)</b>"}];
+
+const SECTIONS = [
+  {key:'u1', label:'หน่วย 1 เริ่มอาร์ก เดินแนว',      color:'#60a5fa', list: U1_Q},
+  {key:'u2', label:'หน่วย 2 อาร์ก ท่าราบ 1G',         color:'#fb923c', list: U2_Q},
+  {key:'u3', label:'หน่วย 3 อาร์ก ท่าระดับ 2G',       color:'#f43f5e', list: U3_Q},
+  {key:'u4', label:'หน่วย 4 อาร์ก ท่าตั้ง 3G / 4G',   color:'#22c55e', list: U4_Q},
+  {key:'u5', label:'หน่วย 5 เชื่อมทิก',               color:'#a78bfa', list: U5_Q},
+  {key:'u6', label:'หน่วย 6 เชื่อมมิก/แม็ก',          color:'#facc15', list: U6_Q},
+  {key:'u7', label:'หน่วย 7 เตาปิ้งย่าง',             color:'#2dd4bf', list: U7_Q},
+];
+
+// ═══════════════════════════════════════════════════════════════
+// ส่วนที่ 3 — INIT: เติมข้อความหน้าล็อกอิน/แถบบนจาก config (ไม่ต้องแก้)
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('loginEmblem').textContent = EXAM_EMOJI;
+document.getElementById('loginH1').innerHTML = `${EXAM_TITLE}<br><span style="font-size:.62em;font-weight:600">${SUBJECT_NAME}</span>`;
+document.getElementById('loginSub').textContent = SUBJECT_CODE ? `รหัสวิชา ${SUBJECT_CODE}` : '';
+document.getElementById('examTopbarTitle').textContent = EXAM_TITLE;
+
+// ═══════════════════════════════════════════════════════════════
+// ส่วนที่ 4 — ENGINE (ไม่ต้องแก้ ใช้ร่วมกันได้ทุกวิชา)
+// ═══════════════════════════════════════════════════════════════
+const MASTER_QUESTIONS = SECTIONS.flatMap(s => s.list.map(q => ({...q, sec: s.key, secTH: s.label, color: s.color})));
+const N = MASTER_QUESTIONS.length;
+const PT_PER_Q = FULL / N;
+const TOTAL_TOPICS = SECTIONS.length;
+
+document.getElementById('rulesBox').innerHTML = `
+  • ข้อสอบทั้งหมด <b>${N} ข้อ</b> (${TOTAL_TOPICS} หัวข้อ)<br>
+  • คะแนนเต็ม <b>${FULL} คะแนน</b><br>
+  • เวลาสอบ <b>${Math.round(EXAM_SECONDS/60)} นาที</b> — หมดเวลาระบบจะส่งข้อสอบให้อัตโนมัติ<br>
+  • สอบเสร็จ ระบบแสดงคะแนน + เฉลยพร้อมคำอธิบายและสัปดาห์ที่ทบทวนทันที`;
+
+function shuffled(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function buildExamQuestions(){
+  const out = [];
+  SECTIONS.forEach(({key, label, color, list})=>{
+    shuffled(list).forEach(q=>{
+      const order = shuffled([0,1,2,3]);
+      out.push({
+        q: q.q,
+        c: order.map(origIdx=>q.c[origIdx]),
+        a: order.indexOf(q.a), e: q.e,
+        sec: key, secTH: label, color,
+      });
+    });
+  });
+  return out;
+}
+let examQuestions = MASTER_QUESTIONS;
+
+function gradeOf(pct){
+  if(pct >= 80) return {n:4, label:'เกรด 4', pass:true};
+  if(pct >= 70) return {n:3, label:'เกรด 3', pass:true};
+  if(pct >= 60) return {n:2, label:'เกรด 2', pass:true};
+  if(pct >= 50) return {n:1, label:'เกรด 1', pass:true};
+  return {n:0, label:'เกรด 0 (ไม่ผ่าน)', pass:false};
+}
+
+let student = null;
+let answers = new Array(N).fill(-1);
+let currentQ = 0;
+let timeLeft = EXAM_SECONDS;
+let timerInterval = null;
+let submitted = false;
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// เลขที่เกียรติบัตร: WS + วันที่สอบ (พ.ศ.) + 4 หลักท้ายเวลาส่ง
+function certNo(r){ const t = r.submittedAt || Date.now(); const d = new Date(t);
+  return 'BW' + String(d.getFullYear() + 543).slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0')
+    + '-' + String(t).slice(-4); }
+try { const p = JSON.parse(localStorage.getItem('olcProfile') || 'null');
+  if (p) { ['fname','lname','dept'].forEach(k => { const el = document.getElementById(k); if (el && !el.value && p[k]) el.value = p[k]; }); } } catch(e) {}
+
+function startExam(){
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const dept = document.getElementById('dept').value.trim();
+  if(!fname || !lname || !dept){ alert('กรุณากรอก ชื่อ นามสกุล และสถานศึกษา/หน่วยงาน ให้ครบ'); return; }
+  student = {fname, lname, dept};
+  document.getElementById('examWho').textContent = `${fname} ${lname} — ${dept}`;
+  examQuestions = buildExamQuestions();
+  buildNavGrid();
+  gotoQ(0);
+  show('s-exam');
+  timeLeft = EXAM_SECONDS;
+  updateTimerDisplay();
+  timerInterval = setInterval(tick, 1000);
+  window.addEventListener('beforeunload', beforeUnload);
+}
+
+function beforeUnload(e){
+  if(!submitted){ e.preventDefault(); e.returnValue=''; }
+}
+
+function tick(){
+  timeLeft--;
+  updateTimerDisplay();
+  if(timeLeft <= 0){ doSubmit(); }
+}
+
+function updateTimerDisplay(){
+  const h = Math.floor(timeLeft/3600), m = Math.floor((timeLeft%3600)/60), s = timeLeft%60;
+  const el = document.getElementById('timerNum');
+  el.textContent = `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('warn', timeLeft <= 600 && timeLeft > 120);
+  el.classList.toggle('danger', timeLeft <= 120);
+}
+
+function buildNavGrid(){
+  const grid = document.getElementById('navgrid');
+  grid.innerHTML = '';
+  for(let i=0;i<N;i++){
+    const b = document.createElement('button');
+    b.className = 'navbtn';
+    b.id = 'nav'+i;
+    b.textContent = i+1;
+    b.onclick = ()=>gotoQ(i);
+    grid.appendChild(b);
+  }
+}
+function refreshNavGrid(){
+  for(let i=0;i<N;i++){
+    const b = document.getElementById('nav'+i);
+    b.classList.toggle('answered', answers[i] !== -1);
+    b.classList.toggle('current', i === currentQ);
+  }
+}
+
+function gotoQ(i){
+  if(i<0 || i>=N) return;
+  currentQ = i;
+  const item = examQuestions[i];
+  const badge = document.getElementById('qBadge');
+  badge.textContent = item.secTH;
+  badge.style.background = item.color;
+  document.getElementById('qNum').textContent = `ข้อที่ ${i+1} / ${N}`;
+  document.getElementById('qText').innerHTML = item.q;   // มีภาพสัญลักษณ์/แบบงาน SVG
+  const wrap = document.getElementById('qChoices');
+  wrap.innerHTML = '';
+  const letters = ['ก','ข','ค','ง'];
+  item.c.forEach((choice, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn' + (answers[i]===idx ? ' sel' : '');
+    btn.innerHTML = `<span class="choice-ltr">${letters[idx]}</span><span>${choice}</span>`;
+    btn.onclick = ()=>{ answers[i]=idx; gotoQ(i); };
+    wrap.appendChild(btn);
+  });
+  document.getElementById('btnPrev').disabled = (i===0);
+  document.getElementById('btnNext').textContent = (i===N-1) ? '✓ ไปหน้าส่งข้อสอบ' : 'ข้อถัดไป →';
+  document.getElementById('btnNext').onclick = (i===N-1) ? confirmSubmit : ()=>gotoQ(currentQ+1);
+  refreshNavGrid();
+}
+
+function confirmSubmit(){
+  const unanswered = answers.filter(a=>a===-1).length;
+  const msg = unanswered>0
+    ? `ยังมีข้อที่ยังไม่ได้ตอบ ${unanswered} ข้อ ยืนยันส่งข้อสอบหรือไม่?`
+    : 'ยืนยันส่งข้อสอบหรือไม่?';
+  if(confirm(msg)) doSubmit();
+}
+
+async function doSubmit(){
+  if(submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  window.removeEventListener('beforeunload', beforeUnload);
+
+  const secCorrect = {};
+  SECTIONS.forEach(s=> secCorrect[s.key] = 0);
+  examQuestions.forEach((item, i)=>{ if(answers[i] === item.a) secCorrect[item.sec]++; });
+
+  const totalCorrect = SECTIONS.reduce((sum,s)=> sum + secCorrect[s.key], 0);
+  const totalPts = +(totalCorrect * PT_PER_Q).toFixed(1);
+  const scores = {};
+  SECTIONS.forEach(s=> scores[s.key] = +(secCorrect[s.key] * PT_PER_Q).toFixed(1));
+  const pct = +(totalPts/FULL*100).toFixed(1);
+  const usedSec = EXAM_SECONDS - Math.max(timeLeft,0);
+
+  const grade = gradeOf(pct);
+  const record = {
+    fname: student.fname, lname: student.lname, dept: student.dept,
+    scores: scores,
+    total: totalPts, pct: pct,
+    gradeN: grade.n, gradeLabel: grade.label, pass: grade.pass,
+    usedSec: usedSec,
+    submittedAt: Date.now(),
+  };
+
+  try{
+    await fetch(RESULTS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(record)});
+  }catch(e){ /* เก็บผลไว้แสดงในเครื่องได้แม้ส่งขึ้นเซิร์ฟเวอร์ไม่สำเร็จ */ }
+
+  showResult(record);
+  renderReview();
+}
+
+let lastResult = null;
+function showResult(r){
+  lastResult = r;
+  document.getElementById('rScore').textContent = `${r.total} / ${FULL} คะแนน`;
+  document.getElementById('rPct').textContent = `คิดเป็น ${r.pct}%`;
+  document.getElementById('rWho').textContent = `${r.fname} ${r.lname} — ${r.dept}`;
+  document.getElementById('rGrade').innerHTML = `<span class="grade-badge g${r.gradeN}">${r.pass ? '✅' : '❌'} ${r.gradeLabel}</span>`;
+  document.getElementById('rEmoji').textContent = r.pct>=80 ? '🏆' : r.pct>=50 ? '👍' : '📘';
+  document.getElementById('rBreakdown').innerHTML = SECTIONS.map(s=>{
+    const val = r.scores[s.key];
+    const maxThisSec = +(s.list.length * PT_PER_Q).toFixed(1);
+    return `
+    <div class="sec-row">
+      <div class="sec-label">${s.label}</div>
+      <div class="sec-bar-wrap"><div class="sec-bar" style="width:${(val/maxThisSec*100)}%;background:${s.color}"></div></div>
+      <div class="sec-val">${val} / ${maxThisSec}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('btnCert').style.display = r.pass ? 'block' : 'none';
+  show('s-result');
+}
+
+// ─── เฉลยหลังส่ง (เฉพาะในเครื่องผู้สอบ) ─────────────────
+function renderReview(){
+  const L = ['ก','ข','ค','ง'];
+  const wrong = examQuestions.map((it,i)=>({it,i})).filter(x=>answers[x.i] !== x.it.a);
+  const head = wrong.length ? `<h3 class="rv-h">เฉลยข้อที่ผิด/ไม่ได้ตอบ (${wrong.length} ข้อ)</h3>` : '<h3 class="rv-h">ตอบถูกทุกข้อ 🎯 ยอดเยี่ยม!</h3>';
+  document.getElementById('rReview').innerHTML = head + wrong.map(({it,i})=>`
+    <div class="rv">
+      <div class="rv-n">ข้อ ${i+1} · ${it.secTH}</div>
+      <div class="rv-q">${it.q}</div>
+      <div class="rv-x">คุณตอบ: ${answers[i] === -1 ? 'ไม่ได้ตอบ' : L[answers[i]] + '. ' + it.c[answers[i]]}</div>
+      <div class="rv-ok">คำตอบที่ถูก: ${L[it.a]}. ${it.c[it.a]}</div>
+      <div class="rv-e">💡 ${it.e}</div>
+    </div>`).join('');
+}
+
+// ─── CERTIFICATE (ออกให้อัตโนมัติเมื่อสอบผ่าน) — แก้ได้แค่ CERT_BODY_LINE2/DOWNLOAD_PREFIX ด้านบน ─
+async function downloadCertificate(overrideResult){
+  const r = overrideResult || lastResult;
+  if(!r || !r.pass) return;
+  // ใช้ Web Share API (แชร์ไฟล์ตรง) เป็นหลักถ้ารองรับ — เชื่อถือได้สุดบนมือถือ ไม่ติดปัญหา popup/download attribute/in-app browser
+  const canWebShareFile = (() => {
+    try { return !!(navigator.canShare && navigator.share && navigator.canShare({files:[new File([''], 't.png', {type:'image/png'})]})); }
+    catch(e){ return false; }
+  })();
+  // ถ้าไม่รองรับ Web Share ค่อยเปิดแท็บใหม่แบบ synchronous ก่อน await ใดๆ (กันมือถือบล็อก popup)
+  const certWindow = canWebShareFile ? null : window.open('', '_blank');
+  if(document.fonts && document.fonts.ready){ try{ await document.fonts.ready; }catch(e){} }
+
+  const canvas = document.getElementById('certCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.fillStyle = '#fdfaf3';
+  ctx.fillRect(0,0,W,H);
+
+  ctx.strokeStyle = '#0b2d4a';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(30,30,W-60,H-60);
+  ctx.strokeStyle = '#c9a227';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(50,50,W-100,H-100);
+
+  ctx.textAlign = 'center';
+
+  ctx.fillStyle = '#0b2d4a';
+  ctx.font = "800 60px 'Sarabun', sans-serif";
+  ctx.fillText('ใบประกาศเกียรติคุณ', W/2, 175);
+  ctx.fillStyle = '#c9a227';
+  ctx.font = "700 24px 'Sarabun', sans-serif";
+  ctx.fillText('CERTIFICATE OF ACHIEVEMENT', W/2, 215);
+
+  ctx.fillStyle = '#333';
+  ctx.font = "400 26px 'Sarabun', sans-serif";
+  ctx.fillText('มอบให้เพื่อแสดงว่า', W/2, 300);
+
+  ctx.fillStyle = '#0b2d4a';
+  ctx.font = "800 52px 'Sarabun', sans-serif";
+  ctx.fillText(`${r.fname} ${r.lname}`, W/2, 375);
+  ctx.strokeStyle = '#c9a227';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W/2-260,400); ctx.lineTo(W/2+260,400); ctx.stroke();
+
+  ctx.fillStyle = '#333';
+  ctx.font = "400 24px 'Sarabun', sans-serif";
+  ctx.fillText(r.dept, W/2, 445);
+
+  ctx.font = "400 26px 'Sarabun', sans-serif";
+  const bodyLines = [
+    'ได้ผ่านการเรียนออนไลน์และแบบทดสอบหลังเรียน',
+    CERT_BODY_LINE2,
+  ];
+  bodyLines.forEach((line,i)=> ctx.fillText(line, W/2, 495 + i*38));
+
+  ctx.fillStyle = '#0b2d4a';
+  ctx.font = "700 30px 'Sarabun', sans-serif";
+  ctx.fillText(`คะแนน ${r.total} / ${FULL} (${r.pct}%)  —  ${r.gradeLabel}`, W/2, 605);
+
+  const dateTH = new Date(r.submittedAt || Date.now()).toLocaleDateString('th-TH-u-ca-buddhist', {day:'numeric', month:'long', year:'numeric'});
+  ctx.fillStyle = '#555';
+  ctx.font = "400 22px 'Sarabun', sans-serif";
+  ctx.fillText(`ให้ไว้ ณ วันที่ ${dateTH}`, W/2, 660);
+
+  try{
+    const sigImg = new Image();
+    await new Promise((res, rej) => { sigImg.onload = res; sigImg.onerror = rej; sigImg.src = 'data:image/png;base64,' + SIGNATURE_PNG_B64; });
+    const sigW = 210, sigH = sigW * (sigImg.naturalHeight / sigImg.naturalWidth);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(sigImg, W/2 - sigW/2, 840 - sigH - 8, sigW, sigH);
+    ctx.globalCompositeOperation = 'source-over';
+  }catch(e){ /* ไม่มีรูปลายเซ็น ใช้เส้นว่างแทน */ }
+
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(W/2-190,840); ctx.lineTo(W/2+190,840); ctx.stroke();
+  ctx.fillStyle = '#0b2d4a';
+  ctx.font = "700 24px 'Sarabun', sans-serif";
+  ctx.fillText('(นายธานี ชมสุข)', W/2, 875);
+  ctx.fillStyle = '#555';
+  ctx.font = "400 20px 'Sarabun', sans-serif";
+  ctx.fillText('ครูผู้สอน แผนกวิชาช่างเชื่อมโลหะ วิทยาลัยการอาชีพบุรีรัมย์', W/2, 905);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#777'; ctx.font = "400 18px 'Sarabun', sans-serif";
+  ctx.fillText('เลขที่ ' + certNo(r), W - 80, 95); ctx.textAlign = 'center';
+
+  const fileName = `certificate-${DOWNLOAD_PREFIX}-${r.fname}-${r.lname}.png`;
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+
+  if(canWebShareFile){
+    try{
+      await navigator.share({files:[new File([blob], fileName, {type:'image/png'})], title:'ใบประกาศเกียรติคุณ', text: `${r.fname} ${r.lname}`});
+    }catch(e){ /* ผู้ใช้กดยกเลิกการแชร์ หรือแชร์ไม่สำเร็จ — ถือเป็นการตัดสินใจของผู้ใช้ ไม่ต้องทำอะไรเพิ่ม */ }
+    return;
+  }
+
+  const blobUrl = URL.createObjectURL(blob);
+  if(certWindow){
+    certWindow.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ใบประกาศ - ${r.fname} ${r.lname}</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;background:#111;font-family:'Sarabun',sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px 12px 40px}p{color:#fff;text-align:center;margin:0 0 14px;font-size:15px;line-height:1.8}img{max-width:100%;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}</style></head><body><p>📱 มือถือ: แตะค้างที่รูปด้านล่าง แล้วเลือก "บันทึกรูปภาพ"<br>💻 คอมพิวเตอร์: คลิกขวาที่รูป แล้วเลือก "บันทึกรูปภาพเป็น"</p><img src="${blobUrl}" alt="certificate"></body></html>`);
+    certWindow.document.close();
+  }else{
+    const link = document.createElement('a');
+    link.download = fileName;
+    link.href = blobUrl;
+    link.click();
+    alert('เบราว์เซอร์บล็อกการเปิดหน้าต่างใหม่ กรุณาอนุญาต Pop-up ของเว็บนี้แล้วลองใหม่');
+  }
+}
+
+// ─── REPORT (สำหรับครู) — ไม่ต้องแก้ ─────────────────
+let reportData = [];
+let currentReportRows = [];
+function downloadCertificateForRow(i){ downloadCertificate(currentReportRows[i]); }
+function openReport(){
+  const pin = prompt('กรุณาใส่รหัสผ่านสำหรับครู เพื่อดูรายงานผลสอบ:');
+  if(pin !== REPORT_PIN){ if(pin!==null) alert('รหัสผ่านไม่ถูกต้อง'); return; }
+  show('s-report');
+  loadReport();
+}
+function backToLogin(){ show('s-login'); }
+
+async function loadReport(){
+  document.getElementById('rptTableWrap').innerHTML = '<div class="rpt-empty">กำลังโหลด...</div>';
+  try{
+    const res = await fetch(RESULTS_URL, {cache:'no-store'});
+    const data = await res.json();
+    reportData = data ? Object.values(data).sort((a,b)=>b.submittedAt-a.submittedAt) : [];
+  }catch(e){
+    reportData = [];
+    document.getElementById('rptTableWrap').innerHTML = '<div class="rpt-empty">โหลดข้อมูลไม่สำเร็จ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</div>';
+    return;
+  }
+  renderReport();
+}
+
+function renderReport(){
+  const filter = document.getElementById('rptFilter').value.trim().toLowerCase();
+  const rows = reportData.filter(r=>{
+    if(!filter) return true;
+    return (`${r.fname} ${r.lname} ${r.dept}`).toLowerCase().includes(filter);
+  });
+  const wrap = document.getElementById('rptTableWrap');
+  if(rows.length === 0){
+    wrap.innerHTML = '<div class="rpt-empty">ยังไม่มีนักเรียนสอบ หรือไม่พบข้อมูลที่ค้นหา</div>';
+    return;
+  }
+  const fmtTime = ts => new Date(ts).toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short'});
+  const gradeFor = r => r.gradeN != null ? {n:r.gradeN, label:r.gradeLabel} : (()=>{ const g=gradeOf(r.pct); return {n:g.n, label:g.label}; })();
+  currentReportRows = rows;
+  wrap.innerHTML = `<table class="rpt"><thead><tr>
+    <th>เวลาส่ง</th><th>ชื่อ-สกุล</th><th>แผนก</th>${SECTIONS.map(s=>`<th>${s.label}</th>`).join('')}<th>รวม</th><th>%</th><th>เกรด</th><th>ใบประกาศ</th>
+  </tr></thead><tbody>
+  ${rows.map((r,i)=>{ const g = gradeFor(r); return `<tr>
+    <td>${fmtTime(r.submittedAt)}</td>
+    <td>${r.fname} ${r.lname}</td>
+    <td>${r.dept}</td>
+    ${SECTIONS.map(s=>`<td>${r.scores ? r.scores[s.key] : ''}</td>`).join('')}
+    <td class="rpt-total">${r.total}</td>
+    <td>${r.pct}%</td>
+    <td class="rpt-grade g${g.n}">${g.label}</td>
+    <td>${r.pass ? `<button class="rpt-cert-btn" onclick="downloadCertificateForRow(${i})">🎓 ดาวน์โหลด</button>` : '—'}</td>
+  </tr>`; }).join('')}
+  </tbody></table>
+  <div style="margin-top:10px;font-size:12px;color:var(--mut)">ทั้งหมด ${rows.length} รายการ — เกณฑ์ผ่าน: 50% ขึ้นไป (เกรด 1-4)</div>`;
+}
+
+function downloadCSV(){
+  if(reportData.length === 0){ alert('ยังไม่มีข้อมูลให้ดาวน์โหลด'); return; }
+  const header = ['เวลาส่ง','ชื่อ','นามสกุล','แผนก', ...SECTIONS.map(s=>s.label), 'รวม','เปอร์เซ็นต์','เกรด'];
+  const lines = [header.join(',')];
+  reportData.forEach(r=>{
+    const ts = new Date(r.submittedAt).toLocaleString('th-TH');
+    const gradeLabel = r.gradeLabel != null ? r.gradeLabel : gradeOf(r.pct).label;
+    const secVals = SECTIONS.map(s=> r.scores ? r.scores[s.key] : '');
+    lines.push([ts, r.fname, r.lname, r.dept, ...secVals, r.total, r.pct, gradeLabel].map(v=>`"${v}"`).join(','));
+  });
+  const blob = new Blob(['﻿'+lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `exam-report-${DOWNLOAD_PREFIX}-2569.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
