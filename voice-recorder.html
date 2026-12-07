@@ -66,6 +66,8 @@
   .srcs input{display:none}
   .tip{display:none;background:var(--inset);border-left:3px solid var(--blue);padding:10px 12px;border-radius:6px;font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6}
   .tip b{color:var(--text)}
+  .tip .silent{display:block;font-size:14px;color:var(--text);margin-bottom:6px;cursor:pointer}
+  .tip .silent input{accent-color:var(--blue);transform:scale(1.2);margin-right:4px}
   .move{display:none;background:#3b2a05;border:1px solid #b45309;color:#fde68a;padding:12px;border-radius:10px;margin-bottom:12px;font-size:14px;line-height:1.6}
   .moveMsg{margin-top:6px;color:#fff}
   .err{background:#450a0a;border:1px solid #7f1d1d;color:#fecaca;padding:10px 12px;border-radius:10px;margin-bottom:12px;display:none}
@@ -192,8 +194,15 @@
       <label><input type="radio" name="src" value="both"> 🎙️+🔊 ทั้งสองอย่าง</label>
     </div>
     <div class="tip" id="sysTip">
-      กดอัดแล้วจะมีหน้าต่างให้เลือก → เลือกแท็บ <b>"ทั้งหน้าจอ (Entire screen)"</b> → ติ๊ก <b>"แชร์เสียงระบบ (Share system audio)"</b> → กด <b>แชร์</b><br>
-      หรือถ้าเปิด YouTube ใน Edge/Chrome ให้เลือกแท็บ <b>YouTube</b> แล้วติ๊ก <b>"แชร์เสียงในแท็บ"</b> ก็ได้ (โปรแกรมจะอัดเฉพาะเสียง ไม่อัดภาพ)
+      <label class="silent"><input type="checkbox" id="optSilent"> 🔇 <b>อัดเงียบ</b> — ลำโพงไม่ดัง แต่ยังอัดเสียงได้ (เช่น เสียงจาก Google AI Studio / YouTube)</label>
+      <div id="tipSilent">
+        กดอัด → เลือกแถบ <b>"แท็บ Chrome (Chrome Tab)"</b> → คลิกแท็บที่จะอัด เช่น <b>Google AI Studio</b> → ติ๊ก <b>"แชร์เสียงในแท็บด้วย"</b> → กด <b>แชร์</b> → ไปกด ▶ เล่นเสียงในแท็บนั้น<br>
+        ⚠️ โปรแกรมอัดเสียงกับแท็บที่จะอัดต้องเปิดใน<b>เบราว์เซอร์เดียวกัน</b> (Chrome กับ Chrome) · อัดต่อหลายคลิปได้ไม่ต้องหยุด หรือกด <b>P</b> พักระหว่างคลิป · ระหว่างอัดหน้าปัด/คลื่นเสียงจะขยับให้รู้ว่ามีเสียงเข้า
+      </div>
+      <div id="tipLoud">
+        กดอัดแล้วจะมีหน้าต่างให้เลือก → เลือกแท็บ <b>"ทั้งหน้าจอ (Entire screen)"</b> → ติ๊ก <b>"แชร์เสียงระบบ (Share system audio)"</b> → กด <b>แชร์</b><br>
+        หรือถ้าเปิด YouTube ใน Edge/Chrome ให้เลือกแท็บ <b>YouTube</b> แล้วติ๊ก <b>"แชร์เสียงในแท็บ"</b> ก็ได้ (โปรแกรมจะอัดเฉพาะเสียง ไม่อัดภาพ)
+      </div>
       <span id="bothTip"><br>⚠️ โหมดทั้งสองอย่าง: ใส่<b>หูฟัง</b> ไม่งั้นไมค์จะได้ยินเสียงลำโพงซ้ำ (เสียงก้อง)</span>
     </div>
     <div class="row" id="micRow">
@@ -420,14 +429,21 @@ function updateSrcUI(){
   const s = getSrc();
   $('sysTip').style.display = s==='mic' ? 'none' : 'block';
   $('bothTip').style.display = s==='both' ? 'inline' : 'none';
+  const silent = $('optSilent').checked;
+  $('tipSilent').style.display = silent ? 'block' : 'none';
+  $('tipLoud').style.display = silent ? 'none' : 'block';
+  localStorage.setItem('vr_silent', silent ? '1' : '0');
   $('micRow').style.display = s==='sys' ? 'none' : 'flex';
   $('optRow').style.display = s==='sys' ? 'none' : 'flex';
   localStorage.setItem('vr_src', s);
 }
 document.querySelectorAll('input[name=src]').forEach(r => r.onchange = updateSrcUI);
+$('optSilent').checked = localStorage.getItem('vr_silent') === '1';
+$('optSilent').onchange = updateSrcUI;
 { const s = localStorage.getItem('vr_src'); const r = s && document.querySelector(`input[name=src][value=${s}]`); if (r) r.checked = true; }
 
 let rawStreams = [];   // สตรีมต้นทางทั้งหมด (ไมค์ / หน้าจอ) — ต้องปิดตอนหยุด
+let sysWarn = '';      // คำเตือนเมื่อเลือก "อัดเงียบ" แต่ไปเลือกทั้งหน้าจอ
 const SRC_LABEL = {mic:'ไมค์', sys:'เสียงในคอม', both:'ไมค์+เสียงในคอม', file:'นำเข้าจากไฟล์'};
 
 async function getMic(){
@@ -439,7 +455,13 @@ async function getMic(){
   }});
 }
 async function getSystemAudio(){
-  const s = await navigator.mediaDevices.getDisplayMedia({
+  const silent = $('optSilent').checked;
+  const s = await navigator.mediaDevices.getDisplayMedia(silent ? {
+    // อัดเงียบ: เปิดหน้าเลือก "แท็บ" ไว้ก่อน + ปิดเสียงแท็บนั้นที่ลำโพง (suppressLocalAudioPlayback)
+    video: {displaySurface: 'browser'},
+    audio: {echoCancellation:false, noiseSuppression:false, autoGainControl:false, suppressLocalAudioPlayback: true},
+    selfBrowserSurface: 'exclude', surfaceSwitching: 'include', preferCurrentTab: false
+  } : {
     video: true,   // เบราว์เซอร์บังคับต้องขอภาพด้วย แต่เราจะปิดภาพทิ้งทันที
     audio: {echoCancellation:false, noiseSuppression:false, autoGainControl:false},
     systemAudio: 'include', selfBrowserSurface: 'exclude'
@@ -448,6 +470,10 @@ async function getSystemAudio(){
     s.getTracks().forEach(t=>t.stop());
     throw new Error('NOAUDIO');
   }
+  // อัดเงียบได้เฉพาะตอนเลือก "แท็บ" — ถ้าเลือกทั้งหน้าจอ เสียงจะยังออกลำโพง
+  const surface = (s.getVideoTracks()[0]?.getSettings() || {}).displaySurface;
+  sysWarn = silent && surface && surface !== 'browser'
+    ? ' — ⚠️ เลือกทั้งหน้าจอ/หน้าต่าง ลำโพงจะยังดัง (อัดเงียบต้องเลือก "แท็บ")' : '';
   s.getVideoTracks().forEach(t=>t.stop());
   // ถ้ากด "หยุดแชร์" ที่แถบของ Windows/เบราว์เซอร์ → หยุดอัดและบันทึกให้เลย
   s.getAudioTracks()[0].addEventListener('ended', () => stopRec());
@@ -498,7 +524,7 @@ async function startRec(){
   $('recCard').classList.add('recording');
   btnRec.disabled = true; btnPause.disabled = false; btnStop.disabled = false; micSel.disabled = true;
   document.querySelectorAll('input[name=src]').forEach(r=>r.disabled=true);
-  setStatus('● กำลังอัด (' + SRC_LABEL[src] + ')…', 'rec');
+  setStatus('● กำลังอัด (' + SRC_LABEL[src] + (src !== 'mic' && $('optSilent').checked && !sysWarn ? ' · 🔇 อัดเงียบ' : '') + ')…' + (src !== 'mic' ? sysWarn : ''), 'rec');
 }
 function elapsed(){
   const now = recorder && recorder.state==='paused' ? pauseStart : Date.now();
@@ -686,6 +712,28 @@ async function openTrim(r, div, btn){
   const st = {s:0, e:dur, ph:null};
   const MIN = 0.1;
   const xOf = t => t/dur*W, tOf = x => Math.max(0, Math.min(dur, x/W*dur));
+  // ---- ย่อช่วงเงียบตรงกลาง: เงียบเกิน 1 วิ → เหลือ 0.5 วิ (เก็บหัว/ท้ายช่วงเงียบไว้ข้างละ 0.25 วิ) ----
+  const sr = ab.sampleRate, FR = Math.round(sr*0.01), nF = Math.ceil(d.length/FR), fmax = new Float32Array(nF);
+  for (let f=0; f<nF; f++){ let m=0; for (let i=f*FR, e=Math.min(d.length,(f+1)*FR); i<e; i++){ const v=Math.abs(d[i]); if (v>m) m=v; } fmax[f]=m; }
+  const sthr = Math.max(0.008, top*0.04), GAP = 1.0, KEEP = 25;   // KEEP = 25 เฟรม (0.25 วิ)
+  function keptRanges(){   // ช่วงที่เก็บไว้ (หน่วย sample) ภายในจุดเริ่ม–จบ
+    const a = Math.floor(st.s*sr), b = Math.floor(st.e*sr);
+    if (!st.squeeze) return {ranges: [[a, b]], gaps: 0};
+    const ranges = []; let cur = a, gaps = 0, f = Math.ceil(a/FR);
+    const f1 = Math.floor(b/FR);
+    while (f < f1){
+      if (fmax[f] >= sthr){ f++; continue; }
+      let g = f; while (g < f1 && fmax[g] < sthr) g++;
+      if ((g - f)*0.01 > GAP){
+        const cutA = (f + KEEP)*FR, cutB = (g - KEEP)*FR;
+        if (cutA > cur) ranges.push([cur, cutA]);
+        cur = Math.max(cur, cutB); gaps++;
+      }
+      f = g;
+    }
+    if (b > cur) ranges.push([cur, b]);
+    return {ranges, gaps};
+  }
   function paint(){
     const cWave = cssVar('--wave'), cDim = cssVar('--wave-dim'), cHandle = cssVar('--handle');
     g.clearRect(0,0,W,H);
@@ -696,13 +744,19 @@ async function openTrim(r, div, btn){
       g.fillRect(x, H/2-h, 1, Math.max(1,h*2));
     }
     g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0,0,xs,H); g.fillRect(xe,0,W-xe,H);
+    const kr = keptRanges();
+    if (st.squeeze){   // ช่วงเงียบที่จะถูกย่อ = แถบแดงโปร่ง
+      g.fillStyle = 'rgba(220,38,38,.35)';
+      for (let i=1;i<kr.ranges.length;i++){ const x0 = xOf(kr.ranges[i-1][1]/sr), x1 = xOf(kr.ranges[i][0]/sr); g.fillRect(x0, 0, Math.max(1, x1-x0), H); }
+    }
     g.fillStyle = cHandle;
     for (const x of [xs, xe]){ g.fillRect(x-2,0,4,H); g.fillRect(x-10,0,20,16); g.fillRect(x-10,H-16,20,16); }
     if (st.ph != null){ g.fillStyle='#ef4444'; g.fillRect(xOf(st.ph)-1,0,3,H); }
     box._paint = paint;
     box.querySelector('.ts').textContent = fmtT(st.s);
     box.querySelector('.te').textContent = fmtT(st.e);
-    box.querySelector('.tl').textContent = fmtT(st.e - st.s) + ' (ตัดออก ' + fmtT(dur - (st.e - st.s)) + ')';
+    const newLen = kr.ranges.reduce((t, [p, q]) => t + (q - p), 0) / sr;
+    box.querySelector('.tl').textContent = fmtT(newLen) + ' (ตัดออก ' + fmtT(dur - newLen) + (st.squeeze ? ' · ย่อเงียบ ' + kr.gaps + ' ช่วง' : '') + ')';
   }
   function setS(t){ st.s = Math.max(0, Math.min(t, st.e - MIN)); paint(); }
   function setE(t){ st.e = Math.min(dur, Math.max(t, st.s + MIN)); paint(); }
@@ -740,18 +794,35 @@ async function openTrim(r, div, btn){
     if (!f) return alert('ไฟล์นี้เงียบทั้งไฟล์ — หาเสียงไม่เจอ');
     st.s = f.s; st.e = Math.max(f.e, f.s + MIN); paint();
   };
+  const bSq = box.querySelector('[data-t=squeeze]');
+  bSq.onclick = () => {
+    st.squeeze = !st.squeeze;
+    bSq.textContent = st.squeeze ? '🪄 ย่อช่วงเงียบ: เปิด ✓' : '🪄 ย่อช่วงเงียบตรงกลาง';
+    bSq.classList.toggle('b-mp3', st.squeeze);
+    paint();
+    if (st.squeeze && !keptRanges().gaps) setStatus('ไม่พบช่วงเงียบตรงกลางที่ยาวเกิน 1 วินาที');
+  };
   box.querySelector('[data-t=cancel]').onclick = () => { stopTrimPlay(); box.classList.remove('open'); };
   box.querySelector('[data-t=save]').onclick = async () => {
     stopTrimPlay();
-    if (st.s <= 0.001 && st.e >= dur - 0.001) return alert('ยังไม่ได้เลื่อนจุดตัด — ลากเส้นสีเหลือง หรือกด ✨ ตัดช่วงเงียบอัตโนมัติ');
+    const {ranges, gaps} = keptRanges();
+    if (st.s <= 0.001 && st.e >= dur - 0.001 && !gaps) return alert('ยังไม่ได้เลื่อนจุดตัด — ลากเส้นสีเหลือง หรือกด ✨ ตัดช่วงเงียบอัตโนมัติ / 🪄 ย่อช่วงเงียบตรงกลาง');
     const keep = box.querySelector('[data-t=keep]').checked;
     if (!keep && !confirm(`ตัดแล้ว "แทนที่" ไฟล์เดิม "${r.name}"?\nส่วนที่ตัดทิ้งจะกู้คืนไม่ได้`)) return;
-    const a = Math.floor(st.s*ab.sampleRate), b = Math.floor(st.e*ab.sampleRate), len = b - a;
-    const out = new AudioBuffer({length: len, numberOfChannels: ab.numberOfChannels, sampleRate: ab.sampleRate});
-    const fade = Math.min(Math.floor(ab.sampleRate*0.015), Math.floor(len/4));   // เฟด 15ms กันเสียง "ป๊อก"
+    const len = ranges.reduce((t, [p, q]) => t + (q - p), 0);
+    const out = new AudioBuffer({length: len, numberOfChannels: ab.numberOfChannels, sampleRate: sr});
+    const fadeEnd = Math.min(Math.floor(sr*0.015), Math.floor(len/4));    // เฟด 15ms หัว/ท้ายไฟล์ กันเสียง "ป๊อก"
     for (let c=0;c<ab.numberOfChannels;c++){
-      const seg = ab.getChannelData(c).slice(a, b);
-      for (let i=0;i<fade;i++){ const k=i/fade; seg[i]*=k; seg[len-1-i]*=k; }
+      const src = ab.getChannelData(c), seg = new Float32Array(len);
+      let pos = 0;
+      ranges.forEach(([p, q], k) => {
+        const part = src.subarray(p, q), n = part.length, fj = Math.min(Math.floor(sr*0.01), Math.floor(n/4));   // เฟด 10ms ตรงรอยต่อ
+        seg.set(part, pos);
+        if (k > 0) for (let i=0;i<fj;i++) seg[pos+i] *= i/fj;
+        if (k < ranges.length-1) for (let i=0;i<fj;i++) seg[pos+n-1-i] *= i/fj;
+        pos += n;
+      });
+      for (let i=0;i<fadeEnd;i++){ const kk=i/fadeEnd; seg[i]*=kk; seg[len-1-i]*=kk; }
       out.copyToChannel(seg, c);
     }
     const blob = bufferToWav(out);
@@ -802,6 +873,7 @@ async function renderList(){
         <div class="thint">ลาก<b style="color:var(--handle)">เส้นสีเหลือง</b> — เส้นซ้าย = จุดเริ่ม, เส้นขวา = จุดจบ (ส่วนที่มืดจะถูกตัดทิ้ง) · คลิกตรงไหนก็ได้ เส้นที่ใกล้ที่สุดจะย้ายไปที่นั่น</div>
         <div class="acts">
           <button class="b-blue" data-t="auto">✨ ตัดช่วงเงียบอัตโนมัติ</button>
+          <button data-t="squeeze" title="ช่วงเงียบระหว่างประโยค/บล็อกที่ยาวเกิน 1 วินาที จะถูกย่อเหลือ 0.5 วินาที (แถบแดง = ส่วนที่ย่อทิ้ง)">🪄 ย่อช่วงเงียบตรงกลาง</button>
           <button data-t="play">▶ ฟังช่วงที่เลือก</button>
           <button data-t="end">▶ ฟังตอนท้าย 3 วิ</button>
           <button class="b-mp3" data-t="save">✂️ ตัดและบันทึก</button>
