@@ -85,6 +85,14 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfc7b8;bord
 .live-date{background:var(--navy);color:#fff;border-radius:10px;padding:6px 10px;text-align:center;min-width:74px;font-weight:700;line-height:1.25}
 .live-date small{display:block;font-weight:400;font-size:12px;color:#c9d4e2}
 footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
+.mq{margin-top:12px;border:2px solid #f6c896;border-radius:12px;padding:12px;background:#fffaf3}
+.mq.lockq{border-style:dashed;border-color:var(--line);background:#f6f3ee;color:var(--mut)}
+.mq .qq{margin:10px 0 4px;font-weight:700}
+.mq .opt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:400;font-size:15px}
+.mq .opt input{width:auto;margin-top:4px}
+.mq .opt.ok{border-color:var(--gr);background:#f0fdf4}
+.mq .opt.bad{border-color:var(--rd);background:#fef2f2}
+.mq .res{margin-top:8px;font-weight:700}
 .hidden{display:none!important}
 </style>
 </head>
@@ -156,6 +164,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
             <button class="btn btn-navy" id="btnNext" onclick="nextItem()">ถัดไป →</button>
             <button class="btn btn-ghost hidden" id="btnManual" onclick="markManual()">✓ ดูคลิปนี้จบแล้ว</button>
           </div>
+          <div id="mqPane" class="mq hidden"></div>
         </div>
         <div id="wsPane" class="ws hidden"></div>
       </div>
@@ -176,11 +185,33 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
   แผนกวิชาช่างเชื่อมโลหะ วิทยาลัยการอาชีพบุรีรัมย์ · <a href="https://taneech2.github.io/attendance/teaching-hub.html">สื่อการสอนทั้งหมด</a>
 </footer>
 
+<script src="learn-files/20100-1001/micro.js"></script>
 <script>
 // ═════════ แก้ข้อมูลตรงนี้ ═════════
 const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbwwLqKx67q-43fusVP27Tq1OBA-9ijO_2tOo_-9wsWKydFYsWtAU-v9kUzMCyl1pN8n/exec';   // URL เว็บแอป Apps Script (ลงท้าย /exec) — ว่าง = ระบบส่งงานยังไม่เปิด
 const F = 'learn-files/20100-1001/';
-// คลิป: {v:'ชื่อ', s:วินาทีเริ่ม, e:วินาทีจบ} · ใบงาน: {ws:'รหัส', title, subs:[...], pdf, papers:[[ชื่อ,ไฟล์]], examples:[[ชื่อ,รูป,ไฟล์เต็ม]], links:[[ชื่อ,url]]}
+// ใบงานปฏิบัติ (ใช้ร่วมกันทุกหลักสูตร): {ws:'รหัส', title, subs:[...], pdf, papers:[[ชื่อ,ไฟล์]], examples:[[ชื่อ,รูป,ไฟล์เต็ม]], links:[[ชื่อ,url]]}
+const WS = {
+  ws1: {ws: 'ws1', title: 'ใบงานที่ 1 แผ่นป้ายชื่อ', pdf: F + 'ws1.pdf',
+        subs: ['1.1 เขียนเส้นด้วยไม้ทีและฉากสามเหลี่ยม', '1.2 เขียนกรอบแบบและเส้นมาตรฐาน', '1.3 เขียนแบบแผ่นป้ายชื่อ']},
+  ws2: {ws: 'ws2', title: 'ใบงานที่ 2 แผ่นเพลทฐานเสา', pdf: F + 'ws2.pdf',
+        subs: ['2.1 สร้างรูปเรขาคณิต', '2.2 เขียนส่วนโค้งสัมผัส', '2.3 กำหนดขนาดในแบบงาน', '2.4 เขียนแบบแผ่นเพลทฐานเสาพร้อมกำหนดขนาด'],
+        links: [['▶️ คลิปเสริม: เรขาคณิต 11 เรื่อง เรียงตามลำดับการสอน', 'https://youtu.be/-te-qii-m2U']]},
+  ws3: {ws: 'ws3', title: 'ใบงานที่ 3 สเกตช์ชิ้นงานจริง', pdf: F + 'ws3.pdf',
+        subs: ['3.1 สเกตช์ภาพด้วยมือเปล่า', '3.2 วัดขนาดชิ้นงานจริงด้วยเวอร์เนียคาลิปเปอร์', '3.3 สเกตช์ภาพสองมิติพร้อมบอกขนาดจากชิ้นงานจริง', '3.4 เขียนแบบภาพสองมิติจากภาพสเกตช์'],
+        links: [['📏 ฝึกอ่านเวอร์เนียร์คาลิเปอร์ (สื่อ Interactive)', 'vernier-caliper.html']]},
+  ws4: {ws: 'ws4', title: 'ใบงานที่ 4 ภาพฉายวีบล็อก', pdf: F + 'ws4.pdf',
+        subs: ['4.1 สเกตช์ภาพฉายจากหุ่นจำลอง', '4.2 เขียนภาพฉาย 3 ด้านระบบมุมที่ 1', '4.3 เขียนภาพฉาย 3 ด้านระบบมุมที่ 3', '4.4 เขียนแบบภาพฉายวีบล็อกพร้อมกำหนดขนาด'],
+        papers: [['กระดาษภาพฉาย (ซ้ายตารางไอโซ ขวาตารางภาพฉาย)', F + 'paper-projection.pdf']],
+        examples: [['ตัวอย่างงานครู: ไอโซเมตริก → ภาพฉายมุมที่ 1', F + 'example-projection-1st.jpg', F + 'example-projection-1st.pdf']]},
+  ws5: {ws: 'ws5', title: 'ใบงานที่ 5 ฉากยึดงานเชื่อม', pdf: F + 'ws5.pdf',
+        subs: ['5.1 เขียนภาพไอโซเมตริกและภาพออบลีกของฉากยึด', '5.2 เขียนภาพตัดเต็มและภาพตัดครึ่งของฉากยึด', '5.3 เขียนสัญลักษณ์ลงในแบบฉากยึด ตรวจแบบ'],
+        papers: [['กระดาษตารางไอโซเมตริก A4', F + 'paper-isometric.pdf'], ['กระดาษภาพฉาย', F + 'paper-projection.pdf']]},
+  final: {ws: 'final', title: 'ใบงานสุดท้าย เขียนแบบชิ้นงานจริงตามแบบของครู',
+        subs: ['ศึกษาแบบชิ้นงานตัวอย่างของครู 2 แผ่น (แผ่นโค้ง และตะแกรงโค้ง)', 'เขียนแบบลงกระดาษ A4 ด้วยเครื่องมือเขียนแบบ ครบทุกภาพ ขนาด มาตราส่วน และตารางรายการ', 'ตรวจแบบตามมาตรฐานที่เรียนมา แล้วถ่ายรูปส่งให้ครบทุกแผ่น'],
+        examples: [['แบบชิ้นงานครู แผ่นที่ 1', F + 'example-final-1.jpg', F + 'example-final-1.pdf'], ['แบบชิ้นงานครู แผ่นที่ 2', F + 'example-final-2.jpg', F + 'example-final-2.pdf']]},
+};
+// คลิป: {v:'ชื่อ', s:วินาทีเริ่ม, e:วินาทีจบ, q:[คำถามหลังดูคลิป (ถ้ามี)]} · ใบงาน: WS.ws1 หรือข้อความ 'ws1'
 const COURSES = [{
   id: 'drawing-20100-1001',
   title: 'เขียนแบบเทคนิคเบื้องต้น (20100-1001)',
@@ -192,28 +223,18 @@ const COURSES = [{
     {title: 'หน่วยที่ 1 เส้น เครื่องมือ และแผ่นป้ายชื่อ', items: [
       {v: 'ขั้นตอนเขียนแบบด้วยเครื่องมือ', s: 418, e: 599},
       {v: 'มาตรฐานงานเขียนแบบ ISO (กระดาษ เส้น การบอกขนาด)', s: 1386, e: 1727},
-      {ws: 'ws1', title: 'ใบงานที่ 1 แผ่นป้ายชื่อ', pdf: F + 'ws1.pdf',
-       subs: ['1.1 เขียนเส้นด้วยไม้ทีและฉากสามเหลี่ยม', '1.2 เขียนกรอบแบบและเส้นมาตรฐาน', '1.3 เขียนแบบแผ่นป้ายชื่อ']},
+      WS.ws1,
     ]},
     {title: 'หน่วยที่ 2 เรขาคณิตและแผ่นเพลทฐานเสา', items: [
       {v: 'เรขาคณิตเบื้องต้น ไม้ทีและฉาก', s: 849, e: 1105},
       {v: 'เรขาคณิตแบบมาตรฐาน 6 เรื่อง', s: 1105, e: 1386},
-      {ws: 'ws2', title: 'ใบงานที่ 2 แผ่นเพลทฐานเสา', pdf: F + 'ws2.pdf',
-       subs: ['2.1 สร้างรูปเรขาคณิต', '2.2 เขียนส่วนโค้งสัมผัส', '2.3 กำหนดขนาดในแบบงาน', '2.4 เขียนแบบแผ่นเพลทฐานเสาพร้อมกำหนดขนาด'],
-       links: [['▶️ คลิปเสริม: เรขาคณิต 11 เรื่อง เรียงตามลำดับการสอน', 'https://youtu.be/-te-qii-m2U']]},
+      WS.ws2,
     ]},
-    {title: 'หน่วยที่ 3 วัดและสเกตช์ชิ้นงานจริง', items: [
-      {ws: 'ws3', title: 'ใบงานที่ 3 สเกตช์ชิ้นงานจริง', pdf: F + 'ws3.pdf',
-       subs: ['3.1 สเกตช์ภาพด้วยมือเปล่า', '3.2 วัดขนาดชิ้นงานจริงด้วยเวอร์เนียคาลิปเปอร์', '3.3 สเกตช์ภาพสองมิติพร้อมบอกขนาดจากชิ้นงานจริง', '3.4 เขียนแบบภาพสองมิติจากภาพสเกตช์'],
-       links: [['📏 ฝึกอ่านเวอร์เนียร์คาลิเปอร์ (สื่อ Interactive)', 'vernier-caliper.html']]},
-    ]},
+    {title: 'หน่วยที่ 3 วัดและสเกตช์ชิ้นงานจริง', items: [WS.ws3]},
     {title: 'หน่วยที่ 4 ภาพฉายและวีบล็อก', items: [
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 1', s: 0, e: 206},
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 3', s: 206, e: 418},
-      {ws: 'ws4', title: 'ใบงานที่ 4 ภาพฉายวีบล็อก', pdf: F + 'ws4.pdf',
-       subs: ['4.1 สเกตช์ภาพฉายจากหุ่นจำลอง', '4.2 เขียนภาพฉาย 3 ด้านระบบมุมที่ 1', '4.3 เขียนภาพฉาย 3 ด้านระบบมุมที่ 3', '4.4 เขียนแบบภาพฉายวีบล็อกพร้อมกำหนดขนาด'],
-       papers: [['กระดาษภาพฉาย (ซ้ายตารางไอโซ ขวาตารางภาพฉาย)', F + 'paper-projection.pdf']],
-       examples: [['ตัวอย่างงานครู: ไอโซเมตริก → ภาพฉายมุมที่ 1', F + 'example-projection-1st.jpg', F + 'example-projection-1st.pdf']]},
+      WS.ws4,
     ]},
     {title: 'หน่วยที่ 5 ภาพสามมิติ ภาพตัด และฉากยึดงานเชื่อม', items: [
       {v: 'ขั้นตอนเขียนภาพไอโซเมตริก', s: 599, e: 723},
@@ -221,22 +242,24 @@ const COURSES = [{
       {v: 'ภาพตัดชนิดต่าง ๆ ISO', s: 1727, e: 1994},
       {v: 'ภาพช่วย ISO', s: 1994, e: 2148},
       {v: 'สัญลักษณ์งานเชื่อม ISO 2553', s: 2148, e: 2361},
-      {ws: 'ws5', title: 'ใบงานที่ 5 ฉากยึดงานเชื่อม', pdf: F + 'ws5.pdf',
-       subs: ['5.1 เขียนภาพไอโซเมตริกและภาพออบลีกของฉากยึด', '5.2 เขียนภาพตัดเต็มและภาพตัดครึ่งของฉากยึด', '5.3 เขียนสัญลักษณ์ลงในแบบฉากยึด ตรวจแบบ'],
-       papers: [['กระดาษตารางไอโซเมตริก A4', F + 'paper-isometric.pdf'], ['กระดาษภาพฉาย', F + 'paper-projection.pdf']]},
+      WS.ws5,
     ]},
     {title: 'หน่วยที่ 6 แบบงานจริงและงานสุดท้าย', items: [
       {v: 'การเขียนแบบเกลียว ISO 6410', s: 2361, e: 2528},
       {v: 'แบบประกอบและตารางรายการ', s: 2528, e: 2665},
       {v: 'พิกัดความเผื่อและความหยาบผิว', s: 2665, e: 2860},
-      {ws: 'final', title: 'ใบงานสุดท้าย เขียนแบบชิ้นงานจริงตามแบบของครู',
-       subs: ['ศึกษาแบบชิ้นงานตัวอย่างของครู 2 แผ่น (แผ่นโค้ง และตะแกรงโค้ง)', 'เขียนแบบลงกระดาษ A4 ด้วยเครื่องมือเขียนแบบ ครบทุกภาพ ขนาด มาตราส่วน และตารางรายการ', 'ตรวจแบบตามมาตรฐานที่เรียนมา แล้วถ่ายรูปส่งให้ครบทุกแผ่น'],
-       examples: [['แบบชิ้นงานครู แผ่นที่ 1', F + 'example-final-1.jpg', F + 'example-final-1.pdf'], ['แบบชิ้นงานครู แผ่นที่ 2', F + 'example-final-2.jpg', F + 'example-final-2.pdf']]},
+      WS.final,
     ]},
   ],
   quiz: 'drawing-video-quiz.html',
   quizNote: 'แบบทดสอบ 30 ข้อ 40 นาที · ได้ 50% ขึ้นไปรับเกียรติบัตร',
 }];
+// หลักสูตร "เขียนแบบทีละนาที" (คลิปสั้น → คำถาม) อยู่ในไฟล์ learn-files/20100-1001/micro.js
+if (window.MICRO_COURSE){
+  const m = window.MICRO_COURSE;
+  m.units.forEach(u => u.items = u.items.map(it => typeof it === 'string' ? WS[it] : it).filter(Boolean));
+  COURSES.unshift(m);
+}
 // นัดเรียนสด: {date:'2026-12-20', time:'19.00–20.00 น.', topic:'...', link:'https://meet.google.com/...'}
 const LIVE = [];
 const WATCH_RATIO = 0.8;
@@ -283,12 +306,14 @@ function flatten(c){ const out = []; c.units.forEach((u, ui) => u.items.forEach(
 function vDone(c, it, p){ const x = (p || prog(c))[keyOf(it)]; return !!(x && (x.done || (x.sec||[]).length >= (it.e - it.s) * WATCH_RATIO)); }
 function wsState(c, it, p){ const x = (p || prog(c))[it.ws]; if (!x || !x.sent) return 'none'; return x.status === 'ผ่าน' ? 'pass' : x.status === 'แก้ไข' ? 'redo' : 'wait'; }
 // ขั้นที่ "ผ่านไปต่อได้": คลิปดูครบ / ใบงานส่งแล้ว (ไม่ต้องรอครูตรวจ)
-function stepDone(c, it, p){ return it.ws ? wsState(c, it, p) !== 'none' : vDone(c, it, p); }
+function qDone(c, it, p){ return !it.q || !!((p || prog(c))[keyOf(it)] || {}).quiz; }
+// คลิปที่มีคำถาม: ต้องดูครบ + ตอบถูกทุกข้อ จึงไปต่อได้
+function stepDone(c, it, p){ return it.ws ? wsState(c, it, p) !== 'none' : vDone(c, it, p) && qDone(c, it, p); }
 function unlocked(c, i){ const p = prog(c), f = flatten(c); for (let k = 0; k < i; k++) if (!stepDone(c, f[k], p)) return false; return true; }
 function counts(c){
   const p = prog(c), f = flatten(c);
   const vids = f.filter(x => !x.ws), wss = f.filter(x => x.ws);
-  return {v: vids.filter(x => vDone(c, x, p)).length, vn: vids.length, w: wss.filter(x => wsState(c, x, p) === 'pass').length,
+  return {v: vids.filter(x => stepDone(c, x, p)).length, q: vids.some(x => x.q), vn: vids.length, w: wss.filter(x => wsState(c, x, p) === 'pass').length,
           ws: wss.filter(x => wsState(c, x, p) !== 'none').length, wn: wss.length, steps: f.filter(x => stepDone(c, x, p)).length, n: f.length};
 }
 
@@ -331,7 +356,7 @@ function closeCourse(){
 function renderSide(){
   const c = course, p = prog(c), k = counts(c);
   $('cBar').style.width = (k.steps/k.n*100) + '%';
-  $('cProg').textContent = `ทำแล้ว ${k.steps}/${k.n} ขั้น · คลิป ${k.v}/${k.vn} · ใบงานส่งแล้ว ${k.ws}/${k.wn} (ครูตรวจผ่าน ${k.w})`;
+  $('cProg').textContent = `ทำแล้ว ${k.steps}/${k.n} ขั้น · คลิป${k.q ? '+คำถาม' : ''} ${k.v}/${k.vn} · ใบงานส่งแล้ว ${k.ws}/${k.wn} (ครูตรวจผ่าน ${k.w})`;
   let html = '', unitNow = -1;
   flat.forEach((it, i) => {
     if (it.unit !== unitNow){ if (unitNow >= 0) html += '</ul>'; unitNow = it.unit; html += `<div class="unit">${esc(c.units[it.unit].title)}</div><ul class="items">`; }
@@ -344,8 +369,9 @@ function renderSide(){
       else if (st === 'wait'){ cls = 'wait'; sub = 'ส่งแล้ว รอครูตรวจ'; }
       else if (st === 'redo'){ cls = 'redo'; sub = 'ครูให้แก้ไข ส่งใหม่'; }
     } else {
-      if (vDone(c, it, p)){ cls = 'done'; icon = '✓'; }
-      sub = `คลิป ${fmt(it.e - it.s)} นาที`;
+      sub = `คลิป ${fmt(it.e - it.s)} นาที` + (it.q ? ` · คำถาม ${it.q.length} ข้อ` : '');
+      if (stepDone(c, it, p)){ cls = 'done'; icon = '✓'; }
+      else if (vDone(c, it, p)){ cls = 'wait'; icon = '?'; sub = 'ดูครบแล้ว · ตอบคำถามเพื่อไปต่อ'; }
     }
     if (!open){ cls += ' lock'; icon = '🔒'; }
     html += `<li class="${cls} ${i===cur?'on':''}" onclick="select(${i}, true)"><span class="n">${icon}</span>
@@ -358,7 +384,7 @@ function renderSide(){
   $('finalBox').innerHTML = ready
     ? `<b>🎉 ผ่านครบทุกขั้นแล้ว</b><div class="meta">${esc(c.quizNote)}</div>
        <a class="btn btn-or" style="margin-top:8px;display:block" href="${c.quiz}">📝 ทำแบบทดสอบรับเกียรติบัตร</a>`
-    : `<b>🔒 แบบทดสอบรับเกียรติบัตร</b><div class="meta">เปิดเมื่อดูคลิปครบ (${k.v}/${k.vn}) และครูตรวจใบงานผ่านครบ (${k.w}/${k.wn})</div>`;
+    : `<b>🔒 แบบทดสอบรับเกียรติบัตร</b><div class="meta">เปิดเมื่อดูคลิป${k.q ? 'และตอบคำถาม' : ''}ครบ (${k.v}/${k.vn}) และครูตรวจใบงานผ่านครบ (${k.w}/${k.wn})</div>`;
 }
 function select(i, user){
   if (!unlocked(course, i)){ if (user) alert('ต้องทำขั้นก่อนหน้าให้เสร็จก่อน'); return; }
@@ -375,22 +401,52 @@ function select(i, user){
       user ? player.loadVideoById(o) : player.cueVideoById(o);
     } else if (apiOK) makePlayer();
     else if (fellBack) fallbackFrame();
-    updateWatch();
+    updateWatch(); renderMq();
   }
   renderSide();
   if (user && innerWidth < 820) (it.ws ? $('wsPane') : $('videoPane')).scrollIntoView({behavior:'smooth'});
 }
 function nextItem(){
   if (cur >= flat.length - 1) return;
-  if (!unlocked(course, cur + 1)){ alert('ดูคลิปนี้ให้ได้อย่างน้อย ' + Math.round(WATCH_RATIO*100) + '% ก่อน แล้วจึงไปขั้นถัดไป'); return; }
+  if (!unlocked(course, cur + 1)){ alert('ดูคลิปนี้ให้ได้อย่างน้อย ' + Math.round(WATCH_RATIO*100) + '%' + (flat[cur].q ? ' และตอบคำถามให้ถูกทุกข้อ' : '') + ' ก่อน แล้วจึงไปขั้นถัดไป'); return; }
   select(cur + 1, true);
 }
 function updateWatch(){
   const it = flat[cur]; if (!it || it.ws) return;
   const x = prog(course)[keyOf(it)] || {};
   const need = Math.ceil((it.e - it.s) * WATCH_RATIO), got = (x.sec || []).length;
-  $('nowWatch').textContent = vDone(course, it) ? '✅ คลิปนี้ผ่านแล้ว'
+  $('nowWatch').textContent = vDone(course, it) ? (qDone(course, it) ? '✅ คลิปนี้ผ่านแล้ว' : '✅ ดูครบแล้ว — ตอบคำถามด้านล่างให้ถูกทุกข้อเพื่อไปต่อ')
     : `ดูแล้ว ${fmt(Math.min(got, need))} / ${fmt(need)} นาที (ต้องดูอย่างน้อย ${Math.round(WATCH_RATIO*100)}% ของคลิป)`;
+}
+
+// ── คำถามหลังคลิป: เปิดเมื่อดูครบ, ต้องถูกทุกข้อ, ตอบใหม่ได้ไม่จำกัด ──
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function renderMq(){
+  const it = flat[cur], box = $('mqPane');
+  if (!it || it.ws || !it.q){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  if (!vDone(course, it)){ box.className = 'mq lockq'; box.innerHTML = `🔒 <b>คำถามหลังดูคลิป ${it.q.length} ข้อ</b> — ดูคลิปให้ครบ ${Math.round(WATCH_RATIO*100)}% แล้วคำถามจะเปิด`; return; }
+  box.className = 'mq';
+  const done = qDone(course, it);
+  box.innerHTML = `<b>📝 คำถามหลังดูคลิป</b> <span class="meta">ตอบให้ถูกทุกข้อ แล้วไปช่วงถัดไป</span>` +
+    it.q.map(([t, opts], i) => `<div class="qq">${i + 1}. ${esc(t)}</div>` +
+      shuffle(opts).map(o => `<label class="opt${done && o === opts[0] ? ' ok' : ''}"><input type="radio" name="mq${i}" value="${esc(o)}"${done && o === opts[0] ? ' checked' : ''}${done ? ' disabled' : ''}> <span>${esc(o)}</span></label>`).join('')).join('') +
+    (done ? `<div class="res" style="color:var(--gr)">✅ ตอบถูกครบแล้ว</div>`
+          : `<button class="btn btn-or" style="margin-top:8px" onclick="checkMq()">ส่งคำตอบ</button><div class="res" id="mqRes"></div>`);
+}
+function checkMq(){
+  const it = flat[cur]; let right = 0, blank = 0;
+  it.q.forEach(([t, opts], i) => {
+    const sel = document.querySelector(`input[name="mq${i}"]:checked`);
+    document.querySelectorAll(`input[name="mq${i}"]`).forEach(r => r.parentElement.classList.remove('ok', 'bad'));
+    if (!sel){ blank++; return; }
+    const ok = sel.value === opts[0]; if (ok) right++;
+    sel.parentElement.classList.add(ok ? 'ok' : 'bad');
+  });
+  if (blank){ $('mqRes').textContent = 'กรุณาตอบให้ครบทุกข้อ'; $('mqRes').style.color = 'var(--yw)'; return; }
+  if (right < it.q.length){ $('mqRes').textContent = `ถูก ${right}/${it.q.length} ข้อ — ข้อที่ผิดแสดงสีแดง ลองดูคลิปช่วงนี้ซ้ำ แล้วตอบใหม่`; $('mqRes').style.color = 'var(--rd)'; return; }
+  const p = prog(course); p[keyOf(it)] = Object.assign(p[keyOf(it)] || {}, {quiz: true}); saveProg(course, p);
+  renderMq(); renderSide(); updateWatch();
 }
 
 // ── ใบงาน: ดาวน์โหลด ตัวอย่างครู ส่งรูป ──
@@ -491,7 +547,7 @@ setInterval(() => {
   lastT = now;
   const was = vDone(course, it, p);
   x.sec = [...set]; p[keyOf(it)] = x; saveProg(course, p);
-  if (!was && vDone(course, it, p)) renderSide();
+  if (!was && vDone(course, it, p)){ renderSide(); renderMq(); }
   updateWatch();
 }, 1000);
 let fellBack = false;
@@ -503,7 +559,7 @@ let fellBack = false;
 function fallback(){ if (apiOK || fellBack) return; fellBack = true; $('btnManual').classList.remove('hidden'); if (course && !flat[cur].ws) fallbackFrame(); }
 function fallbackFrame(){ const it = flat[cur];
   $('yt').outerHTML = `<iframe id="yt" src="https://www.youtube.com/embed/${course.video}?start=${it.s}&end=${it.e}&rel=0&playsinline=1" allowfullscreen></iframe>`; }
-function markManual(){ const it = flat[cur]; const p = prog(course); p[keyOf(it)] = Object.assign(p[keyOf(it)] || {}, {done: true}); saveProg(course, p); renderSide(); updateWatch(); }
+function markManual(){ const it = flat[cur]; const p = prog(course); p[keyOf(it)] = Object.assign(p[keyOf(it)] || {}, {done: true}); saveProg(course, p); renderSide(); updateWatch(); renderMq(); }
 
 // ── เรียนสด ──
 function renderLive(){
