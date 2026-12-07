@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สไลด์โต้ตอบ หน่วยที่ 5 งานเชื่อมและโลหะแผ่นขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#0d1520; --bg2:#142235; --card:#1a2d44; --line:#2c4560;
+  --ink:#eef4fb; --dim:#9db3c9; --arc:#5cc8ff; --amber:#ffb84a; --ok:#6fe0a0; --bad:#ff7f73; --warn:#ff6a5c;
+  --f:"Sarabun","Leelawadee UI","Tahoma",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);overflow:hidden;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(92,200,255,.14),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(255,184,74,.10),transparent 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+#deck{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left)) 6px;color:var(--dim);font-size:clamp(13px,1.5vw,16px)}
+.top b{color:var(--amber);font-weight:700}
+.top .sp{flex:1}
+.top button{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--dim)}
+.top button:hover{border-color:var(--arc);color:var(--ink)}
+.prog{height:4px;background:var(--bg2)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--arc),var(--amber));transition:width .3s}
+#slides{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:clamp(14px,3vw,40px) max(18px,5vw);display:none}
+.slide.on{display:block;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}.f{transition:none!important}}
+.wrap{max-width:1100px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,22px)}
+.tag{font-size:clamp(13px,1.6vw,17px);letter-spacing:.04em;color:var(--arc);font-weight:700}
+h1{font-size:clamp(28px,5.4vw,60px);line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(21px,3.2vw,36px);line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:clamp(17px,2.2vw,24px);margin:0;color:var(--amber);font-weight:700}
+p,li{font-size:clamp(16px,2.2vw,24px);line-height:1.55;margin:0}
+.dim{color:var(--dim)}
+mark{background:rgba(255,184,74,.18);color:var(--amber);padding:0 .25em;border-radius:5px;font-weight:700}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:rgba(92,200,255,.14);color:var(--arc);padding:.05em .35em;border-radius:5px}
+.list{display:grid;gap:clamp(6px,1.1vh,12px);padding:0;margin:0;list-style:none}
+.list li{background:var(--card);border-left:5px solid var(--arc);border-radius:10px;padding:clamp(8px,1.3vh,14px) clamp(12px,2vw,20px)}
+.f{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
+.f.show{opacity:1;transform:none}
+.build .f{opacity:.28;transform:none}
+.build .f.show{opacity:.5}
+.build .f.cur{opacity:1;border-left-color:var(--amber);background:#22405f;transform:scale(1.015)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,22px)}
+.warn li{border-left-color:var(--warn);background:#2c1f26}
+.warn li::before{content:"⚠ ";color:var(--warn)}
+.chk li{display:flex;gap:12px;align-items:flex-start;cursor:pointer;user-select:none;border-left-color:var(--line)}
+.chk li .box{flex:none;width:1.2em;height:1.2em;border:2px solid var(--dim);border-radius:6px;margin-top:.2em;display:grid;place-items:center;font-size:.8em;line-height:1}
+.chk li.on{border-left-color:var(--ok)}
+.chk li.on .box{background:var(--ok);border-color:var(--ok);color:#06210f}
+.chk li.on .box::after{content:"✓"}
+.counter{font-size:clamp(15px,2vw,20px);color:var(--dim)}
+.counter b{color:var(--ok)}
+table.t{border-collapse:collapse;width:100%;font-size:clamp(14px,2vw,22px)}
+.t th{background:#22405f;color:var(--amber);text-align:left;padding:10px 12px;position:sticky;top:0}
+.t td{padding:10px 12px;border-top:1px solid var(--line)}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover{background:rgba(92,200,255,.08)}
+.t tbody tr.sel{background:rgba(255,184,74,.16);outline:2px solid var(--amber)}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:clamp(10px,1.6vh,16px) clamp(12px,2vw,20px);font-size:clamp(15px,2vw,23px);line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--arc)}
+.opt .k{display:inline-block;width:1.7em;color:var(--dim);font-weight:700}
+.opt.right{border-color:var(--ok);background:rgba(111,224,160,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,127,115,.14)}
+.fb{min-height:1.6em;font-size:clamp(16px,2.2vw,24px);font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.rub{display:grid;gap:12px}
+.rrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rrow h3{margin-bottom:8px;color:var(--ink);font-size:clamp(16px,2.1vw,22px)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lv button{text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:clamp(12px,1.5vw,16px);line-height:1.4}
+.lv button b{display:block;color:var(--amber);font-size:1.3em}
+.lv button.sel{border-color:var(--amber);background:#2a3f58}
+@media (max-width:760px){.lv{grid-template-columns:1fr 1fr}}
+.total{font-size:clamp(20px,3vw,32px);font-weight:700}
+.nav{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
+.nav .big{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:clamp(16px,2.2vw,22px);font-weight:700}
+.nav .big:hover:not(:disabled){border-color:var(--arc)}
+.nav .big.go{background:linear-gradient(90deg,#1f6f9f,#2a8fc4);border-color:#3aa7de}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .hint{font-size:13px;color:var(--dim);min-width:7em;text-align:center}
+#menu{position:fixed;inset:0;background:rgba(5,10,16,.8);display:none;z-index:9;padding:20px;overflow:auto}
+#menu.on{display:block}
+#menu .box{max-width:760px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+#menu button.i{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 6px;font-size:16px}
+#menu button.i:hover{background:rgba(92,200,255,.08)}
+#menu .n{color:var(--dim);min-width:2.5em}
+.big-num{font-size:clamp(40px,8vw,90px);font-weight:700;color:var(--amber);line-height:1}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;background:rgba(92,200,255,.15);color:var(--arc);font-size:.8em;font-weight:700;margin-right:6px}
+.sbadge{display:inline-block;min-width:2.6em;text-align:center;border-radius:6px;background:#22405f;color:var(--amber);font-weight:700;font-size:.8em;margin-right:8px;padding:0 6px}
+</style>
+</head>
+<body>
+<div id="deck">
+  <div><div class="top"><b id="unitlab"></b><span class="sp"></span><span id="count"></span><button id="bdiag" title="เปิดแบบงานเทคนิค ISO" style="border-color:#ffb84a;color:#ffb84a;font-weight:700">📐 แบบงาน ISO</button><a href="../../../welding-sheetmetal-20100-1004.html" style="border:1px solid #2c4560;border-radius:8px;padding:4px 10px;color:#9db3c9;text-decoration:none;font-size:14px">← กลับหน้าวิชา</a><button id="bmenu" title="สารบัญ (M)">☰ สารบัญ</button><button id="bfs" title="เต็มจอ (F)">⛶</button></div><div class="prog"><i id="bar"></i></div></div>
+  <div id="slides"></div>
+  <div class="nav"><button class="big" id="prev">◀ ย้อน</button><span class="hint" id="hint">← →</span><button class="big go" id="next">ถัดไป ▶</button></div>
+</div>
+<div id="menu"><div class="box"><h3 style="margin-bottom:8px">สารบัญ แตะเพื่อกระโดดไปหน้านั้น</h3><div id="menulist"></div><p class="dim" style="font-size:14px;margin-top:10px">ปุ่มลัด: ← → เลื่อน, M สารบัญ, F เต็มจอ, Esc ปิด</p></div></div>
+<script>
+const U = [{"no": 5, "name": "งานเชื่อมและโลหะแผ่นขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร", "lo": "วางแผนงาน เชื่อมไฟฟ้าประกอบโครงขาตั้ง และประกอบแผ่นยึดโลหะแผ่นเป็นขาตั้งแผงโซลาร์เซลล์ตามแบบ แล้วส่งมอบให้ผู้ใช้ในชุมชนได้", "link": "", "product": "ขาตั้งแผงโซลาร์เซลล์สำหรับระบบสูบน้ำเพื่อการเกษตร ส่งมอบให้แปลงเกษตรของวิทยาลัยหรือชุมชน", "weeks": [14, 17], "kobjs": ["5.1.1 อธิบายขนาดและรายละเอียดชิ้นส่วนแบบขาตั้งแผงโซลาร์เซลล์ได้", "5.1.2 คำนวณความยาวขาหน้าและขาหลังจากมุมเอียงของแผงได้", "5.1.3 อธิบายวิธีจัดทำใบรายการวัสดุได้", "5.1.5 อธิบายขั้นตอนการทำงานและการแบ่งหน้าที่ในกลุ่มได้", "5.2.1 อธิบายวิธีตัดเหล็กฉากตามมุมที่กำหนดได้ถูกต้อง", "5.2.3 อธิบายเทคนิคการเชื่อมต่อตัวทีท่าตั้งได้", "5.2.4 เลือกกระแสเชื่อมสำหรับท่าราบและท่าตั้งได้", "5.2.5 อธิบายวิธีควบคุมมุมเอียงและการบิดตัวของโครงขาตั้งได้", "5.2.6 ประยุกต์ลำดับการเชื่อมกับแบบโครงขาตั้งได้", "5.3.1 บอกขนาดและตำแหน่งรูของแผ่นยึดจากแบบได้", "5.3.2 อธิบายลำดับการตัดและพับแผ่นยึดได้", "5.3.4 เลือกขนาดดอกสว่านและความเร็วรอบได้", "5.3.5 อธิบายวิธีจับยึดชิ้นงานขณะเจาะอย่างปลอดภัยได้ถูกต้อง", "5.3.7 อธิบายวิธียึดแผ่นยึดเข้ากับโครงด้วยสลักเกลียวได้", "5.4.1 บอกรายการตรวจสอบขาตั้งแผงโซลาร์เซลล์ได้", "5.4.2 อธิบายวิธีตรวจมุมเอียงและความมั่นคงของขาตั้งได้", "5.4.4 อธิบายขั้นตอนการทาสีกันสนิมได้", "5.4.6 คำนวณค่าบริการขาตั้งแผงโซลาร์เซลล์ได้"], "topics": [{"title": "5.1 งานอ่านแบบและวางแผนงานขาตั้งแผงโซลาร์เซลล์", "subs": [{"title": "5.1.1 ขนาดและชิ้นส่วน", "items": [{"kind": "text", "frags": ["ชิ้นส่วนหลัก ได้แก่ ขาหน้า ขาหลัง คานรับแผง ค้ำยัน และแผ่นยึด เหล็กฉาก 40×40×3 มม. (รองรับแผง 330–450W): ขาหน้า 800 มม. · ขาหลัง 1,059 มม. · คาน 1,000–2,000 มม. เอียง 15° ทิศใต้"]}]}, {"title": "5.1.2 มุมเอียงของแผง", "items": [{"kind": "text", "frags": ["จังหวัดบุรีรัมย์อยู่ที่ละติจูดประมาณ 15 องศาเหนือ จึงตั้งแผงเอียงประมาณ 15 องศา หันไปทางทิศใต้"]}, {"kind": "text", "frags": ["ผลต่างความสูงขาหลังกับขาหน้า = ความยาวคานรับแผง x sin ของมุมเอียง เช่น คานยาว 1,000 มม. เอียง 15 องศา ผลต่างประมาณ 259", "มม."]}]}, {"title": "5.1.3 วิธีจัดทำใบรายการวัสดุ", "items": [{"kind": "text", "frags": ["ใบรายการวัสดุระบุลำดับ ชื่อชิ้นส่วน ขนาด จำนวน วัสดุ และหมายเหตุ ใช้เป็นข้อมูลตัดและคิดราคา"]}]}, {"title": "5.1.5 ขั้นตอนและการแบ่งหน้าที่", "items": [{"kind": "text", "frags": ["ขั้นตอน: ตัดวัสดุ เชื่อมโครง ทำแผ่นยึด ประกอบ ตรวจสอบ ทาสี และส่งมอบ"]}, {"kind": "text", "frags": ["แบ่งหน้าที่ตามความถนัดและหมุนเวียนให้ทุกคนได้เชื่อม พร้อมกำหนดเวลาแต่ละขั้น"]}]}], "items": []}, {"title": "5.2 งานเชื่อมไฟฟ้าโครงขาตั้งแผงโซลาร์เซลล์", "subs": [{"title": "5.2.1 การตัดมุมเหล็กฉาก", "items": [{"kind": "text", "frags": ["ร่างมุมด้วยฉากเลื่อนหรือไม้โปรแทรกเตอร์ ตั้งปากกาเครื่องตัดไฟเบอร์ตามมุม จับยึดแน่น และตัดด้านทิ้ง"]}]}, {"title": "5.2.3 การเชื่อมท่าตั้ง", "items": [{"kind": "text", "frags": ["เชื่อมขึ้นจากล่างไปบน ลวดเชื่อมชี้ขึ้น 70-80 องศา ส่ายลวดแบบสามเหลี่ยมหรือซิกแซก และหยุดค้างที่ขอบเล็กน้อย"]}]}, {"title": "5.2.4 กระแสเชื่อมท่าราบและท่าตั้ง", "items": [{"kind": "text", "frags": ["ท่าตั้งใช้กระแสต่ำกว่าท่าราบประมาณร้อยละ 10-15 ของค่าในตารางกระแสเชื่อม เพื่อไม่ให้น้ำโลหะไหลย้อย"]}]}, {"title": "5.2.5 การควบคุมมุมเอียง", "items": [{"kind": "text", "frags": ["ใช้แผ่นจิ๊กหรือฉากเลื่อนจับมุมก่อนเชื่อมยึด ตรวจมุมหลังเชื่อมยึดทุกจุด และเชื่อมสลับด้าน"]}]}, {"title": "5.2.6 ลำดับการเชื่อมโครง", "items": [{"kind": "text", "frags": ["เขียนหมายเลขลำดับแนวเชื่อมบนแบบโครงขาตั้ง เริ่มจากโครงด้านข้างทั้งสองด้าน แล้วจึงเชื่อมคานเชื่อมและค้ำยัน"]}]}], "items": []}, {"title": "5.3 งานทำแผ่นยึดและประกอบขาตั้ง", "subs": [{"title": "5.3.1 แบบแผ่นยึด", "items": [{"kind": "text", "frags": ["อ่านขนาดแผ่น ระยะพับ และระยะศูนย์กลางรูจากแบบ ตำแหน่งรูต้องตรงกับรูยึดของกรอบแผงโซลาร์เซลล์"]}]}, {"title": "5.3.2 งานตัดและพับแผ่นยึด", "items": [{"kind": "text", "frags": ["ร่างแบบ ตัดแผ่นทั้งหมดพร้อมกัน ลบคม แล้วพับทุกชิ้นด้วยการตั้งเครื่องครั้งเดียวเพื่อให้มุมเท่ากัน"]}]}, {"title": "5.3.4 ดอกสว่านและความเร็วรอบ", "items": [{"kind": "text", "frags": ["ดอกสว่านโตกว่าสลักเกลียวประมาณ 1 มม. เช่น สลักเกลียว M8 ใช้ดอก 9 มม."]}, {"kind": "text", "frags": ["ความเร็วรอบ = (ความเร็วตัด x 1000) / (3.14 x ขนาดดอกสว่าน) เหล็กกล้าคาร์บอนใช้ความเร็วตัดประมาณ 20-30 เมตรต่อนาที"]}]}, {"title": "5.3.5 การจับยึดชิ้นงานขณะเจาะ", "items": [{"kind": "text", "frags": ["จับชิ้นงานด้วยปากกาจับงานบนโต๊ะสว่าน ห้ามจับด้วยมือ ห้ามสวมถุงมือขณะเจาะ และใช้น้ำมันหล่อเย็น"]}]}, {"title": "5.3.7 สลักเกลียว", "items": [{"kind": "text", "frags": ["ใช้สลักเกลียว แหวนอีแปะ และแหวนสปริงชุบกันสนิม ขันแน่นแบบสลับทแยงมุม"]}]}], "items": []}, {"title": "5.4 งานตรวจสอบและส่งมอบขาตั้งแผงโซลาร์เซลล์", "subs": [{"title": "5.4.1 รายการตรวจสอบ", "items": [{"kind": "text", "frags": ["ขนาดตามแบบ มุมเอียง ความมั่นคงไม่โยก แนวเชื่อมไม่แตก สลักเกลียวแน่น และสีกันสนิมทั่วถึง"]}]}, {"title": "5.4.2 มุมเอียงและความมั่นคง", "items": [{"kind": "text", "frags": ["วางระดับน้ำดิจิทัลหรือไม้โปรแทรกเตอร์บนคานรับแผง ทดสอบความมั่นคงด้วยการโยกที่มุมทั้งสี่"]}]}, {"title": "5.4.4 ขั้นตอนการทาสีกันสนิม", "items": [{"kind": "text", "frags": ["ขัดสนิมและสแลก เช็ดคราบน้ำมัน ทาสีรองพื้นกันสนิมให้ทั่ว รอแห้ง แล้วทาสีทับหน้า เพราะขาตั้งอยู่กลางแจ้ง"]}]}, {"title": "5.4.6 ค่าบริการขาตั้ง", "items": [{"kind": "text", "frags": ["ค่าบริการ = ค่าวัสดุ (เหล็กฉาก แผ่นยึด สลักเกลียว สี ลวดเชื่อม) + ค่าแรง + ค่าใช้จ่ายอื่น (ตัวอย่างอ้างอิง: เหล็กฉาก 40×40×3 ≈ 260 บ./เส้น, สลัก M8+แหวน ≈ 45 บ., สีรองพื้น+ทับหน้า ≈ 120 บ.)"]}]}], "items": []}], "sheets": [{"objs": ["5.1.4 จัดทำใบรายการวัสดุขาตั้งได้", "5.1.6 จัดทำแผนการทำงานขาตั้งได้", "5.1.7 แบ่งหน้าที่และรับผิดชอบงานตามแผนการทำงานของกลุ่มได้"], "tools": ["ตลับเมตร เครื่องคิดเลข แบบฟอร์มใบรายการวัสดุและแผนการทำงาน", "แบบขาตั้งแผงโซลาร์เซลล์ ข้อมูลขนาดแผงของผู้ใช้"], "caution": ["ยืนยันขนาดแผงและตำแหน่งติดตั้งกับผู้ใช้ก่อนตัดวัสดุ"], "steps": ["อ่านแบบและวัดขนาดแผงจริง", "คำนวณความยาวขาหน้าและขาหลังจากมุมเอียง", "จัดทำใบรายการวัสดุ", "จัดทำแผนการทำงานและแบ่งหน้าที่", "นำเสนอแผนให้ครูตรวจก่อนเริ่มงาน"], "id": "5.1", "week": 14, "name": "งานอ่านแบบและวางแผนงานขาตั้งแผงโซลาร์เซลล์"}, {"objs": ["5.2.2 ตัดเหล็กฉากได้ถูกต้อง", "5.2.7 จับยึดและเชื่อมยึดโครงขาตั้งได้", "5.2.8 เชื่อมเหล็กฉากท่าราบได้", "5.2.9 เชื่อมเหล็กฉากท่าตั้งได้"], "tools": ["เครื่องเชื่อมไฟฟ้า เครื่องตัดไฟเบอร์ ฉากเลื่อน ไม้โปรแทรกเตอร์ แคลมป์", "อุปกรณ์ป้องกันอันตรายส่วนบุคคลครบชุด", "เหล็กฉากตามใบรายการวัสดุ (อ้างอิงแบบงานมาตรฐาน ISO ในสไลด์และใบงาน PDF)", "ลวดเชื่อม E6013 ขนาด 2.6 และ 3.2 มม."], "caution": ["โครงขาตั้งมีขนาดใหญ่ ใช้คน 2 คนยกและพลิกชิ้นงาน", "ตรวจมุมทุกครั้งหลังเชื่อมยึด"], "steps": ["ตัดเหล็กฉากตามใบรายการวัสดุ ลบคม", "จับยึดโครงด้านข้างด้วยแคลมป์ ตรวจมุมเอียง แล้วเชื่อมยึด", "เชื่อมยึดคานรับแผงและค้ำยัน ตรวจฉากและเส้นทแยงมุม", "เชื่อมท่าราบตามลำดับที่เขียนบนแบบ", "เชื่อมท่าตั้งในตำแหน่งที่พลิกชิ้นงานไม่ได้", "เคาะสแลกและตรวจแนวเชื่อม"], "id": "5.2", "week": 15, "name": "งานเชื่อมไฟฟ้าโครงขาตั้งแผงโซลาร์เซลล์"}, {"objs": ["5.3.3 ตัดและพับแผ่นยึดได้ถูกต้อง", "5.3.6 เจาะรูแผ่นยึดได้ถูกต้อง", "5.3.8 ประกอบแผ่นยึดเข้ากับโครงขาตั้งได้"], "tools": ["กรรไกรตัดโลหะแผ่น เครื่องพับ สว่านแท่น ปากกาจับงาน", "ประแจแหวน เหล็กนำศูนย์ ตลับเมตร", "แผ่นเหล็กสำหรับแผ่นยึด (อ้างอิงแบบงานมาตรฐาน ISO ในสไลด์และใบงาน PDF)", "สลักเกลียว แหวนอีแปะ แหวนสปริง (ชุบกันสนิม)"], "caution": ["ห้ามสวมถุงมือขณะใช้สว่านแท่น", "เก็บเศษโลหะจากการเจาะด้วยแปรง ห้ามใช้มือ"], "steps": ["ร่างแบบและตัดแผ่นยึดทุกชิ้น", "พับแผ่นยึดด้วยการตั้งเครื่องครั้งเดียว", "ตอกเหล็กนำศูนย์และเจาะรูตามแบบ", "ทาบแผ่นยึดกับโครง ทำเครื่องหมายและเจาะรูที่โครง", "ประกอบแผ่นยึดด้วยสลักเกลียว ทดลองวางกรอบแผง"], "id": "5.3", "week": 16, "name": "งานทำแผ่นยึดและประกอบขาตั้ง"}, {"objs": ["5.4.3 ตรวจสอบความแข็งแรงและมุมเอียงของขาตั้งได้", "5.4.5 ทาสีกันสนิมขาตั้งได้", "5.4.7 นำเสนอผลงานขาตั้งพร้อมใบเสนอราคาได้", "5.4.8 ส่งมอบขาตั้งให้ผู้ใช้ตรงเวลาด้วยความรับผิดชอบได้"], "tools": ["ระดับน้ำดิจิทัลหรือไม้โปรแทรกเตอร์ ตลับเมตร ประแจ", "แปรงลวด แปรงทาสี", "สีรองพื้นกันสนิม สีทับหน้า ทินเนอร์", "แบบฟอร์มใบตรวจสอบ ใบเสนอราคา และแบบบันทึกการส่งมอบ"], "caution": ["ทาสีในที่อากาศถ่ายเท สวมหน้ากากกันไอระเหย", "ขนย้ายขาตั้งด้วยคนอย่างน้อย 2 คน"], "steps": ["ตรวจขนาด มุมเอียง และความมั่นคง บันทึกในใบตรวจสอบ", "ขัดทำความสะอาด ทาสีรองพื้นและสีทับหน้า", "คำนวณค่าบริการและจัดทำใบเสนอราคา", "นำเสนอผลงานต่อครูและผู้ใช้", "ส่งมอบขาตั้งให้แปลงเกษตรของวิทยาลัยหรือชุมชน และบันทึกความพึงพอใจของผู้ใช้"], "id": "5.4", "week": 17, "name": "งานตรวจสอบและส่งมอบขาตั้งแผงโซลาร์เซลล์"}], "rubric": [{"item": "1. ใบรายการวัสดุและแผนการทำงาน (5.1.4, 5.1.6)", "lv": {"4": "ครบถ้วนถูกต้อง", "3": "ผิด 1 จุด", "2": "ผิด 2-3 จุด", "1": "ผิดมากกว่า 3 จุด"}}, {"item": "2. การตัดเหล็กฉาก (5.2.2)", "lv": {"4": "คลาดเคลื่อนไม่เกิน ±2 มม. มุมตัดถูกต้อง", "3": "เกินเกณฑ์ 1 ชิ้น", "2": "เกินเกณฑ์ 2-3 ชิ้น", "1": "เกินเกณฑ์มากกว่า 3 ชิ้น"}}, {"item": "3. แนวเชื่อมท่าราบและท่าตั้ง (5.2.8, 5.2.9)", "lv": {"4": "ไม่มีรอยกัดแหว่ง รูพรุน และรอยแตก", "3": "มีข้อบกพร่อง 1 จุด", "2": "มีข้อบกพร่อง 2-3 จุด", "1": "มีข้อบกพร่องมากกว่า 3 จุด"}}, {"item": "4. มุมเอียงและความมั่นคง (5.4.3)", "lv": {"4": "มุมเอียงคลาดเคลื่อนไม่เกิน ±1 องศา ไม่โยก", "3": "คลาดเคลื่อน 2 องศา", "2": "คลาดเคลื่อน 3 องศา หรือโยก", "1": "ใช้งานไม่ได้"}}, {"item": "5. การนำเสนอและส่งมอบ (5.4.7, 5.4.8)", "lv": {"4": "นำเสนอครบ ส่งมอบตรงเวลา", "3": "ขาด 1 ข้อ", "2": "ขาด 2 ข้อ", "1": "ขาดมากกว่า 2 ข้อ"}}], "qs": [{"q": "ชิ้นส่วนใดของขาตั้งแผงโซลาร์เซลล์ทำหน้าที่รองรับกรอบแผง", "c": ["คานรับแผง", "ขาหน้า", "ค้ำยัน", "แผ่นรองพื้น", "สลักเกลียว"], "a": 0, "obj": "5.1.1"}, {"q": "ค้ำยันในโครงขาตั้งแผงโซลาร์เซลล์มีหน้าที่อะไร", "c": ["ยึดแผงกับคาน", "เป็นที่เดินสายไฟ", "ปรับมุมเอียงอัตโนมัติ", "เพิ่มความแข็งแรงและกันโครงโยก", "ลดน้ำหนักโครง"], "a": 3, "obj": "5.1.1"}, {"q": "จังหวัดบุรีรัมย์ควรตั้งแผงโซลาร์เซลล์เอียงประมาณกี่องศา และหันไปทางทิศใด", "c": ["15 องศา หันทิศใต้", "15 องศา หันทิศเหนือ", "45 องศา หันทิศตะวันออก", "60 องศา หันทิศใต้", "0 องศา หันทิศตะวันตก"], "a": 0, "obj": "5.1.2"}, {"q": "คานรับแผงยาว 1,000 มม. เอียง 15 องศา (sin 15 องศา ประมาณ 0.259) ขาหลังต้องสูงกว่าขาหน้าประมาณเท่าใด", "c": ["15 มม.", "150 มม.", "259 มม.", "500 มม.", "966 มม."], "a": 2, "obj": "5.1.2"}, {"q": "ใบรายการวัสดุต้องระบุข้อมูลใด", "c": ["ชื่อผู้ซื้อและเบอร์โทร", "เวลาเลิกงาน", "ลำดับ ชื่อชิ้นส่วน ขนาด จำนวน วัสดุ และหมายเหตุ", "ยี่ห้อเครื่องเชื่อม", "สีที่ชอบ"], "a": 2, "obj": "5.1.3"}, {"q": "ขั้นตอนใดควรทำก่อนการเชื่อมโครงขาตั้ง", "c": ["ตัดวัสดุ", "ทาสี", "ส่งมอบ", "ตรวจสอบมุมเอียงขั้นสุดท้าย", "ขันสลักเกลียวแผ่นยึด"], "a": 0, "obj": "5.1.5"}, {"q": "การแบ่งหน้าที่ในกลุ่มที่เหมาะสมคือข้อใด", "c": ["ให้คนเก่งเชื่อมคนเดียว", "ให้ครูทำแทน", "ไม่ต้องแบ่งหน้าที่", "แบ่งตามความถนัดและหมุนเวียนให้ทุกคนได้เชื่อม พร้อมกำหนดเวลาแต่ละขั้น", "ให้ทุกคนทำขั้นเดียวกันพร้อมกัน"], "a": 3, "obj": "5.1.5"}, {"q": "การตัดเหล็กฉากตามมุมที่กำหนดด้วยเครื่องตัดไฟเบอร์ ควรทำอย่างไร", "c": ["ตัดด้วยสายตา", "ร่างมุม ตั้งปากกาเครื่องตามมุม จับยึดแน่น และตัดด้านทิ้ง", "ตัดก่อนแล้วจึงร่างมุม", "ใช้มือจับชิ้นงาน", "ตัดทับเส้นด้านชิ้นงาน"], "a": 1, "obj": "5.2.1"}, {"q": "เครื่องมือใดใช้ร่างมุมบนเหล็กฉาก", "c": ["ค้อนเคาะสแลก", "ตะไบ", "แปรงลวด", "คีมจับสายดิน", "ฉากเลื่อนหรือไม้โปรแทรกเตอร์"], "a": 4, "obj": "5.2.1"}, {"q": "การเชื่อมต่อตัวทีท่าตั้ง ควรเดินแนวเชื่อมทิศทางใด", "c": ["จากบนลงล่างเสมอ", "จากซ้ายไปขวาในแนวนอน", "จากล่างขึ้นบน", "สลับขึ้นลง", "ทิศใดก็ได้"], "a": 2, "obj": "5.2.3"}, {"q": "การส่ายลวดในการเชื่อมท่าตั้ง ควรใช้แบบใด และปฏิบัติที่ขอบอย่างไร", "c": ["ส่ายแบบสามเหลี่ยมหรือซิกแซก หยุดค้างที่ขอบเล็กน้อย", "ส่ายเป็นวงกลมใหญ่ ไม่หยุดที่ขอบ", "ไม่ส่ายลวด ลากเร็ว", "ส่ายกว้าง 50 มม.", "ส่ายเฉพาะกลางแนว"], "a": 0, "obj": "5.2.3"}, {"q": "ถ้าท่าราบใช้กระแส 100 แอมแปร์ ท่าตั้งควรใช้กระแสประมาณเท่าใด", "c": ["50 แอมแปร์", "85-90 แอมแปร์", "100 แอมแปร์", "115 แอมแปร์", "150 แอมแปร์"], "a": 1, "obj": "5.2.4"}, {"q": "ข้อใดช่วยควบคุมมุมเอียงของโครงขาตั้งให้ตรงแบบ", "c": ["เชื่อมเต็มแนวทันทีโดยไม่จับมุม", "ใช้แผ่นจิ๊กหรือฉากเลื่อนจับมุมก่อนเชื่อมยึด และตรวจมุมทุกจุด", "เชื่อมด้านเดียวต่อเนื่อง", "ใช้กระแสสูงสุด", "ดัดโครงหลังทาสี"], "a": 1, "obj": "5.2.5"}, {"q": "ลำดับการเชื่อมโครงขาตั้งแผงโซลาร์เซลล์ที่เหมาะสมคือข้อใด", "c": ["เชื่อมค้ำยันก่อนทั้งหมด", "เชื่อมหลังทาสี", "เชื่อมแผ่นยึดก่อนโครง", "เชื่อมตามความสะดวก", "เชื่อมโครงด้านข้างทั้งสองด้านก่อน แล้วจึงเชื่อมคานเชื่อมและค้ำยัน"], "a": 4, "obj": "5.2.6"}, {"q": "ตำแหน่งรูบนแผ่นยึดต้องสอดคล้องกับสิ่งใด", "c": ["ความยาวขาหลัง", "ขนาดลวดเชื่อม", "รูยึดของกรอบแผงโซลาร์เซลล์", "สีของแผง", "ความหนาสี"], "a": 2, "obj": "5.3.1"}, {"q": "ทำไมจึงพับแผ่นยึดทุกชิ้นด้วยการตั้งเครื่องครั้งเดียว", "c": ["เพื่อให้มุมพับของทุกชิ้นเท่ากัน", "เพื่อให้เครื่องไม่ร้อน", "เพื่อลดน้ำหนัก", "เพื่อให้ทาสีง่าย", "เพื่อประหยัดไฟฟ้าเท่านั้น"], "a": 0, "obj": "5.3.2"}, {"q": "สลักเกลียว M8 ควรเจาะรูด้วยดอกสว่านขนาดเท่าใด", "c": ["6 มม.", "8 มม.", "9 มม.", "12 มม.", "16 มม."], "a": 2, "obj": "5.3.4"}, {"q": "ดอกสว่าน 10 มม. ความเร็วตัด 25 เมตรต่อนาที ความเร็วรอบประมาณเท่าใด (รอบ = ความเร็วตัด x 1000 / (3.14 x ขนาดดอก))", "c": ["80 รอบต่อนาที", "250 รอบต่อนาที", "796 รอบต่อนาที", "2,500 รอบต่อนาที", "7,960 รอบต่อนาที"], "a": 2, "obj": "5.3.4"}, {"q": "ข้อใดเป็นการจับยึดชิ้นงานขณะเจาะอย่างปลอดภัย", "c": ["จับชิ้นงานด้วยมือเปล่า", "สวมถุงมือจับชิ้นงาน", "วางชิ้นงานบนพื้น", "ให้เพื่อนถือชิ้นงาน", "จับด้วยปากกาจับงานบนโต๊ะสว่าน"], "a": 4, "obj": "5.3.5"}, {"q": "อุปกรณ์ยึดแผ่นยึดเข้ากับโครงที่ใช้งานกลางแจ้งควรเป็นแบบใด", "c": ["สลักเกลียวเหล็กดำไม่มีแหวน", "ลวดผูก", "สลักเกลียว แหวนอีแปะ และแหวนสปริงชุบกันสนิม", "กาวร้อน", "เทปพันสายไฟ"], "a": 2, "obj": "5.3.7"}, {"q": "การขันสลักเกลียวยึดแผ่นยึดหลายตัว ควรขันอย่างไร", "c": ["ขันแน่นแบบสลับทแยงมุม", "ขันให้แน่นทีละตัวเรียงไปด้านเดียว", "ขันหลวม ๆ ไว้", "ขันเฉพาะตัวกลาง", "ขันตัวเดียวพอ"], "a": 0, "obj": "5.3.7"}, {"q": "ข้อใดไม่อยู่ในรายการตรวจสอบขาตั้งแผงโซลาร์เซลล์", "c": ["มุมเอียง", "ความมั่นคงไม่โยก", "สลักเกลียวแน่น", "ยี่ห้อแผงโซลาร์เซลล์", "สีกันสนิมทั่วถึง"], "a": 3, "obj": "5.4.1"}, {"q": "การตรวจมุมเอียงของขาตั้ง ควรใช้เครื่องมือใด วางที่ตำแหน่งใด", "c": ["ตลับเมตร วางที่ขาหน้า", "ระดับน้ำดิจิทัลหรือไม้โปรแทรกเตอร์ วางบนคานรับแผง", "ฉากเหล็ก วางที่พื้น", "เวอร์เนียร์ วางที่สลักเกลียว", "ค้อน เคาะที่ค้ำยัน"], "a": 1, "obj": "5.4.2"}, {"q": "ลำดับการทาสีกันสนิมขาตั้งที่ถูกต้องคือข้อใด", "c": ["ทาสีทับหน้าแล้วจึงรองพื้น", "ทาเฉพาะด้านที่มองเห็น", "ทาสีทันทีโดยไม่ขัด", "ทาบนคราบน้ำมัน", "ขัดสนิมและสแลก เช็ดคราบน้ำมัน ทารองพื้นกันสนิม รอแห้ง แล้วทาสีทับหน้า"], "a": 4, "obj": "5.4.4"}, {"q": "ค่าบริการขาตั้งแผงโซลาร์เซลล์ประกอบด้วยรายการใด", "c": ["ค่าวัสดุเท่านั้น", "ค่าแรงเท่านั้น", "ค่าวัสดุ ค่าแรง และค่าใช้จ่ายอื่น", "ราคาแผงโซลาร์เซลล์", "ค่าไฟฟ้าที่ผลิตได้"], "a": 2, "obj": "5.4.6"}, {"q": "ค่าวัสดุ 1,200 บาท ค่าแรง 600 บาท ค่าใช้จ่ายอื่น 100 บาท ค่าบริการรวมเท่ากับเท่าใด", "c": ["1,300 บาท", "1,700 บาท", "1,800 บาท", "1,900 บาท", "2,000 บาท"], "a": 3, "obj": "5.4.6"}, {"q": "ทำงาน 4 คน คนละ 3 ชั่วโมง อัตราค่าแรงชั่วโมงละ 50 บาท ค่าแรงรวมเท่ากับเท่าใด", "c": ["150 บาท", "200 บาท", "450 บาท", "600 บาท", "1,200 บาท"], "a": 3, "obj": "5.4.6"}], "kpoints": 6, "spoints": 8}];
+const FORMS_NOTE = "ทำแบบทดสอบท้ายหน่วยใน Google Forms ตามลิงก์ที่ครูโพสต์ใน Classroom";
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// เน้นตัวเลขพร้อมหน่วย และรหัสมาตรฐาน
+const UNIT = '(?:องศาเซลเซียส|องศา|มม\\.|ซม\\.|ลิตร/นาที|ลิตร|เมตร|แอมแปร์|วินาที|นาที|ชั่วโมง|โวลต์|เท่า|เบอร์|ร้อยละ|%|A\\b|V\\b|kg|กก\\.)';
+const RE_NUM = new RegExp('(\\d+(?:[.,]\\d+)?(?:\\s?[–\\-]\\s?\\d+(?:[.,]\\d+)?)?\\s?' + UNIT + ')', 'g');
+const RE_CODE = /\b([A-Z]{2,}[A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)+|[1-6]F\([A-Z]{2}\)|DCEN|DCEP|GTAW|AWS|ISO)\b/g;
+function hl(s){ let t = esc(s); t = t.replace(RE_NUM,'<mark>$1</mark>'); t = t.replace(RE_CODE,(m)=>'<code>'+m+'</code>'); return t; }
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+const slides = [];   // {node, frags:[], shown, title, unit}
+let score = {}, tools = {};
+function add(unit, title, build, opts = {}) {
+  const node = el('section', 'slide' + (opts.build ? ' build' : ''));
+  const wrap = el('div', 'wrap'); node.appendChild(wrap);
+  build(wrap, node);
+  document.getElementById('slides').appendChild(node);
+  slides.push({ node, unit, title, frags: [...node.querySelectorAll('.f')], shown: 0 });
+}
+function listFrag(items, cls) {
+  const ul = el('ul', 'list ' + (cls || ''));
+  items.forEach(t => ul.appendChild(el('li', 'f', hl(t))));
+  return ul;
+}
+function chunkFrags(frags, budget) {
+  const out = []; let cur = [], tot = 0;
+  frags.forEach(f => { if (cur.length && tot + f.length > budget) { out.push(cur); cur = []; tot = 0; } cur.push(f); tot += f.length; });
+  if (cur.length) out.push(cur); return out;
+}
+
+U.forEach(u => {
+  const ul = `หน่วยที่ ${u.no}`;
+  // 1 ปก
+  add(ul, 'ปก', w => {
+    w.appendChild(el('div', 'tag', `20100-1004 งานเชื่อมและโลหะแผ่นเบื้องต้น · ${ul} · สัปดาห์ที่ ${u.weeks[0]}${u.weeks[1] != u.weeks[0] ? '–' + u.weeks[1] : ''}`));
+    w.appendChild(el('h1', '', esc(u.name)));
+    w.appendChild(el('p', 'dim', 'สไลด์โต้ตอบ: กด → หรือปุ่ม "ถัดไป" ทีละจังหวะ ตอบคำถามระหว่างทาง และประเมินตนเองท้ายหน่วย<br>วิทยาลัยการอาชีพบุรีรัมย์ · นายธานี ชมสุข'));
+  });
+  // 2 เป้าหมาย
+  add(ul, 'เรียนแล้วทำอะไรได้', w => {
+    w.appendChild(el('div', 'tag', 'เป้าหมายของหน่วย'));
+    w.appendChild(el('h2', '', 'เรียนหน่วยนี้แล้วทำอะไรได้'));
+    const ls = el('ul', 'list');
+    [['ผลลัพธ์', u.lo], ['มาตรฐานและงานจริง', u.link], ['ชิ้นงานของหน่วย', u.product]].filter(x => x[1]).forEach(([k, v]) => ls.appendChild(el('li', 'f', `<span class="pill">${k}</span>${esc(v)}`)));
+    w.appendChild(ls);
+  });
+  // 3 จุดประสงค์ความรู้ (ติ๊กเมื่อทำได้)
+  const chkSlide = (title, tag, items, key) => chunkFrags(items, 260).forEach((part, pi, arr) => add(ul, title, w => {
+    w.appendChild(el('div', 'tag', tag + (arr.length > 1 ? ` (${pi + 1}/${arr.length})` : '')));
+    w.appendChild(el('h2', '', title));
+    const ls = el('ul', 'list chk'); const cnt = el('p', 'counter', '');
+    const upd = () => { const n = ls.querySelectorAll('.on').length; cnt.innerHTML = `ติ๊กข้อที่ตอบหรือทำได้แล้ว: <b>${n}</b> / ${part.length}`; };
+    part.forEach(t => { const li = el('li', '', `<span class="box"></span><span>${hl(t)}</span>`); li.onclick = () => { li.classList.toggle('on'); upd(); }; ls.appendChild(li); });
+    w.appendChild(ls); w.appendChild(cnt); upd();
+  }));
+  chkSlide('จุดประสงค์ด้านความรู้ของหน่วย', 'ตรวจตัวเองก่อนเรียน', u.kobjs.map(s => s.replace(/^[\d.]+ /, '')), 'k');
+
+  // 4 เนื้อหา + ข้อสอบย่อย
+  u.topics.forEach(tp => {
+    const tno = tp.title.split(' ')[0];
+    add(ul, tp.title, w => {
+      w.appendChild(el('div', 'tag', `${ul} · หัวข้อ`));
+      w.appendChild(el('h1', '', esc(tp.title.replace(/^[\d.]+ /, ''))));
+    });
+    const pushItems = (title, sub, items) => {
+      const texts = []; items.forEach(it => { if (it.kind === 'text') texts.push(...it.frags); });
+      chunkFrags(texts, 330).forEach((part, pi) => add(ul, title, w => {
+        w.appendChild(el('div', 'tag', esc(sub) + (pi ? ' (ต่อ)' : '')));
+        w.appendChild(el('h2', '', esc(title)));
+        w.appendChild(listFrag(part));
+      }));
+      items.filter(it => it.kind === 'table').forEach(it => add(ul, it.caption || title, w => {
+        w.appendChild(el('div', 'tag', esc(sub)));
+        w.appendChild(el('h2', '', esc(it.caption || title)));
+        const tw = el('div', 'tw'); const t = el('table', 't');
+        t.innerHTML = '<thead><tr>' + it.rows[0].map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' + it.rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+        t.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => { t.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); });
+        tw.appendChild(t); w.appendChild(tw);
+        w.appendChild(el('p', 'dim', 'แตะแถวเพื่อเน้นค่าที่ต้องใช้ ค่าในตารางเป็นค่าเริ่มต้น ปรับตามเครื่องจริง'));
+      }));
+    };
+    pushItems(tp.title.replace(/^[\d.]+ /, ''), tp.title, tp.items);
+    tp.subs.forEach(s => {
+      const st = s.title.replace(/^[\d.]+ /, '');
+      if (!s.implicit) pushItems(st, s.title.split(' ')[0] + ' ' + st, s.items);
+      (s.l3 || []).forEach(l => pushItems(l.title.replace(/^\d+\) /, ''), s.implicit ? tp.title : st, l.items));
+    });
+    // ลองตอบ (ข้อสอบของหัวข้อนี้)
+    u.qs.forEach((q, qi) => { if (!q.obj.startsWith(tno + '.')) return;
+      const key = u.no + '-' + qi;
+      add(ul, 'ลองตอบ', w => {
+        w.appendChild(el('div', 'tag', `ลองตอบ · ข้อสอบท้ายหน่วย ข้อ ${qi + 1} (จุดประสงค์ ${q.obj})`));
+        w.appendChild(el('h2', '', esc(q.q)));
+        const os = el('div', 'opts'); const fb = el('div', 'fb', '');
+        q.c.forEach((c, ci) => { const b = el('button', 'opt', `<span class="k">${'กขคงจ'[ci]}.</span>${esc(c)}`); b.type = 'button';
+          b.onclick = () => { const ok = ci === q.a; if (!(key in score)) score[key] = ok;
+            b.classList.add(ok ? 'right' : 'wrong'); if (ok) os.querySelectorAll('button').forEach(x => x.disabled = true);
+            fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.textContent = ok ? 'ถูกต้อง' : 'ยังไม่ใช่ ลองเลือกใหม่ หรือกลับไปอ่านหน้าก่อนหน้า'; };
+          os.appendChild(b); });
+        w.appendChild(os); w.appendChild(fb);
+      });
+    });
+  });
+
+  // 5 ใบปฏิบัติงาน
+  u.sheets.forEach(sh => {
+    add(ul, 'ใบปฏิบัติงาน ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `${ul} · สัปดาห์ที่ ${sh.week} · ใบปฏิบัติงานที่ ${sh.id}`));
+      w.appendChild(el('h1', '', esc(sh.name)));
+      const ls = el('ul', 'list');
+      sh.objs.forEach(o => { const m = o.match(/^([\d.]+) (.*?)(?: \(([A-Za-z]+\d*)\))?$/); ls.appendChild(el('li', 'f', `<span class="sbadge">${m && m[3] ? m[3] : ''}</span>${hl(m ? m[2] : o)}`)); });
+      w.appendChild(el('h3', '', 'จุดประสงค์ด้านทักษะและเจตคติของครั้งนี้'));
+      w.appendChild(ls);
+    });
+    add(ul, 'เตรียมเครื่องมือ ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · ก่อนเริ่มงาน`));
+      w.appendChild(el('h2', '', 'เตรียมเครื่องมือและวัสดุให้ครบ'));
+      const ls = el('ul', 'list chk'); const cnt = el('p', 'counter', '');
+      const upd = () => { const n = ls.querySelectorAll('.on').length; cnt.innerHTML = `เตรียมแล้ว <b>${n}</b> / ${sh.tools.length}` + (n === sh.tools.length ? ' · พร้อมเริ่ม' : ''); };
+      sh.tools.forEach(t => { const li = el('li', '', `<span class="box"></span><span>${hl(t)}</span>`); li.onclick = () => { li.classList.toggle('on'); upd(); }; ls.appendChild(li); });
+      w.appendChild(ls); w.appendChild(cnt); upd();
+    });
+    add(ul, 'ความปลอดภัย ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · อ่านก่อนลงมือ`));
+      w.appendChild(el('h2', '', 'ข้อควรระวังด้านความปลอดภัย'));
+      w.appendChild(listFrag(sh.caution, 'warn'));
+    });
+    chunkFrags(sh.steps, 430).forEach((part, pi, arr) => add(ul, 'ขั้นตอน ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · ขั้นตอน` + (arr.length > 1 ? ` (${pi + 1}/${arr.length})` : '')));
+      w.appendChild(el('h2', '', 'ทำตามลำดับทีละขั้น'));
+      const base = arr.slice(0, pi).reduce((a, p) => a + p.length, 0);
+      const ls = el('ul', 'list');
+      part.forEach((t, i) => ls.appendChild(el('li', 'f', `<span class="sbadge">${base + i + 1}</span>${hl(t)}`)));
+      w.appendChild(ls);
+      w.appendChild(el('p', 'dim', 'กด "ถัดไป" ทีละขั้น ขั้นที่กำลังทำจะสว่างขึ้น'));
+    }, { build: true }));
+  });
+
+  // 6 ประเมินตนเอง
+  if (u.rubric.length) add(ul, 'ประเมินตนเอง', w => {
+    w.appendChild(el('div', 'tag', `${ul} · ก่อนส่งชิ้นงาน`));
+    w.appendChild(el('h2', '', 'ประเมินตนเองตามเกณฑ์ชิ้นงาน'));
+    w.appendChild(el('p', 'dim', 'แตะระดับที่ตรงกับงานของคุณในแต่ละรายการ ผ่านเมื่อรวมตั้งแต่ 16 จาก 20 คะแนน (ร้อยละ 80) ถ้ายังไม่ผ่านให้ปรับปรุงแล้วทำซ้ำ'));
+    const box = el('div', 'rub'); const sel = {}; const tot = el('div', 'total', '');
+    const upd = () => { const vals = Object.values(sel); const s = vals.reduce((a, b) => a + b, 0);
+      const full = u.rubric.length * 4;
+      tot.innerHTML = `คะแนน ${s} / ${full} ` + (vals.length < u.rubric.length ? `<span class="dim">(เลือกแล้ว ${vals.length}/${u.rubric.length} รายการ)</span>`
+        : (s * 20 / full >= 16 ? '<span style="color:var(--ok)">ผ่านเกณฑ์</span>' : '<span style="color:var(--bad)">ยังไม่ผ่าน ปรับปรุงแล้วทำซ้ำ</span>') + (u.spoints ? ` · เทียบเป็นคะแนนหน่วย ${(s * u.spoints / full).toFixed(1)} / ${u.spoints}` : '')); };
+    u.rubric.forEach((r, ri) => { const row = el('div', 'rrow', `<h3>${esc(r.item)}</h3>`); const lv = el('div', 'lv');
+      ['4', '3', '2', '1'].forEach(k => { const b = el('button', '', `<b>${k}</b>${esc(r.lv[k])}`); b.type = 'button';
+        b.onclick = () => { lv.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel[ri] = +k; upd(); }; lv.appendChild(b); });
+      row.appendChild(lv); box.appendChild(row); });
+    w.appendChild(box); w.appendChild(tot); upd();
+  });
+});
+
+// สรุปท้ายเล่ม
+add('', 'สรุป', (w, node) => {
+  w.appendChild(el('div', 'tag', 'ครบแล้ว'));
+  w.appendChild(el('h2', '', 'สรุปผลการลองตอบระหว่างเรียน'));
+  const out = el('div', 'big-num', ''); const msg = el('p', '', '');
+  node.refresh = () => { const v = Object.values(score); const ok = v.filter(Boolean).length;
+    out.textContent = v.length ? `${ok} / ${v.length}` : '–';
+    msg.innerHTML = v.length ? 'นับเฉพาะครั้งแรกที่ตอบแต่ละข้อ ข้อที่พลาดให้กลับไปอ่านหัวข้อนั้นอีกครั้ง' : 'ยังไม่ได้ลองตอบข้อใด ใช้ปุ่ม "สารบัญ" ย้อนกลับไปลองได้';
+  };
+  w.appendChild(out); w.appendChild(msg);
+  w.appendChild(el('p', '', `<span class="pill">ขั้นต่อไป</span>${FORMS_NOTE} และส่งชิ้นงานตามกำหนด`));
+  w.appendChild(el('p', 'dim', 'ถ้ามาเรียนไม่ได้ ดูโพสต์ "ชุดเรียนที่บ้าน" ในหน่วยนี้ใน Classroom'));
+});
+
+// ---- ควบคุมการเลื่อน
+let cur = 0;
+const $ = id => document.getElementById(id);
+function render() {
+  slides.forEach((s, i) => s.node.classList.toggle('on', i === cur));
+  const s = slides[cur];
+  s.frags.forEach((f, i) => { f.classList.toggle('show', i < s.shown); f.classList.toggle('cur', s.node.classList.contains('build') && i === s.shown - 1); });
+  if (s.node.refresh) s.node.refresh();
+  $('unitlab').textContent = s.unit ? `${s.unit}` : '20100-1004';
+  $('count').textContent = `${cur + 1} / ${slides.length}`;
+  $('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+  $('prev').disabled = cur === 0 && s.shown === 0;
+  $('next').disabled = cur === slides.length - 1 && s.shown >= s.frags.length;
+  $('hint').textContent = s.shown < s.frags.length ? `เหลือ ${s.frags.length - s.shown} จังหวะ` : '';
+  s.node.scrollTop = 0;
+}
+function next() { const s = slides[cur]; if (s.shown < s.frags.length) { s.shown++; render(); return; } if (cur < slides.length - 1) { cur++; render(); } }
+function prev() { const s = slides[cur]; if (s.shown > 0) { s.shown--; render(); return; } if (cur > 0) { cur--; const p = slides[cur]; p.shown = p.frags.length; render(); } }
+function go(i) { cur = i; const s = slides[cur]; s.shown = s.frags.length; render(); }
+$('next').onclick = next; $('prev').onclick = prev;
+addEventListener('keydown', e => {
+  if ($('menu').classList.contains('on')) { if (e.key === 'Escape' || e.key === 'm') $('menu').classList.remove('on'); return; }
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && !(e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'm' || e.key === 'M') openMenu();
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+let tx = null;
+$('slides').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+$('slides').addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 70) (dx < 0 ? next : prev)(); }, { passive: true });
+function openMenu() {
+  const L = $('menulist'); L.innerHTML = '';
+  slides.forEach((s, i) => { if (s.title === 'ลองตอบ') return; const b = el('button', 'i', `<span class="n">${i + 1}</span><span>${esc((s.unit ? s.unit + ' · ' : '') + s.title)}</span>`); b.onclick = () => { $('menu').classList.remove('on'); go(i); }; L.appendChild(b); });
+  $('menu').classList.add('on');
+}
+$('bmenu').onclick = openMenu;
+$('menu').onclick = e => { if (e.target.id === 'menu') $('menu').classList.remove('on'); };
+function toggleFs() { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+$('bfs').onclick = toggleFs;
+render();
+</script>
+
+<div id="diagModal" style="position:fixed;inset:0;background:rgba(5,10,16,.88);display:none;z-index:20;padding:18px;overflow:auto">
+  <div style="max-width:960px;margin:0 auto;background:#142235;border:1.5px solid #2c4560;border-radius:16px;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+      <div>
+        <div style="color:#5cc8ff;font-size:13px;font-weight:700">ISO 6947 (PF/3F-3G) · ISO 2553 · ISO 4017 · ISO 898-1 · ISO 12944</div>
+        <h3 style="margin:2px 0 0;color:#ffb84a">📐 แบบงานเทคนิคและผังมาตรฐาน ISO — หน่วยที่ 5</h3>
+      </div>
+      <button onclick="document.getElementById('diagModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700">✕ ปิด</button>
+    </div>
+    <div style="background:#132238;border:1px solid #2c4560;border-radius:12px;padding:12px;margin-bottom:14px"><div style="color:#ffb84a;font-weight:700;margin-bottom:8px;font-size:17px">📐 แบบขาตั้งแผงโซลาร์เซลล์มุมเอียง 15° ทิศใต้ · เชื่อมท่าตั้ง PF · สูตรความเร็วรอบเจาะ RPM</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#132238"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">แบบงานหน่วยที่ 5: ขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร (เหล็กฉาก 40×40×3 · ท่าตั้ง PF)</text>
+    <!-- Left: Side View with 15 deg tilt -->
+    <rect x="14" y="34" width="346" height="248" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="187" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8">ภาพด้านข้าง — มุมเอียง 15° หันทิศใต้ (จ.บุรีรัมย์)</text>
+    <g transform="translate(36,72)">
+      <!-- Ground -->
+      <line x1="0" y1="168" x2="296" y2="168" stroke="#94a3b8" stroke-width="2"/>
+      <!-- Front Leg (H1 = 800) -->
+      <line x1="46" y1="168" x2="46" y2="96" stroke="#e2e8f0" stroke-width="6"/>
+      <!-- Rear Leg (H2 = 1059) -->
+      <line x1="238" y1="168" x2="238" y2="44" stroke="#e2e8f0" stroke-width="6"/>
+      <!-- Diagonal Brace -->
+      <line x1="46" y1="150" x2="238" y2="62" stroke="#38bdf8" stroke-width="4.5"/>
+      <!-- Tilted Rail & Solar Panel (15 deg) -->
+      <line x1="24" y1="102" x2="262" y2="38" stroke="#f59e0b" stroke-width="6"/>
+      <line x1="16" y1="94" x2="256" y2="28" stroke="#22c55e" stroke-width="8" opacity="0.8"/>
+      <!-- Horizontal reference for 15 deg -->
+      <line x1="46" y1="96" x2="238" y2="96" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <path d="M108,96 A62,62 0 0,0 105,80" fill="none" stroke="#f59e0b" stroke-width="2"/>
+      <text x="116" y="88" font-size="12" font-weight="800" fill="#f59e0b">15°</text>
+      <!-- Labels -->
+      <text x="20" y="138" font-size="10.5" font-weight="700" fill="#f1f5f9">ขาหน้า</text>
+      <text x="20" y="151" font-size="10" fill="#38bdf8">800 มม.</text>
+      <text x="246" y="112" font-size="10.5" font-weight="700" fill="#f1f5f9">ขาหลัง</text>
+      <text x="246" y="125" font-size="10" fill="#38bdf8">1,059 มม.</text>
+      <text x="246" y="72" font-size="10.5" font-weight="700" fill="#f59e0b">ΔH = 259</text>
+      <text x="142" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#22c55e">แผงโซลาร์เซลล์ (คานยาว 1,000 มม.)</text>
+      <text x="148" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">ΔH = L × sin(15°) = 1,000 × 0.2588 ≈ 259 มม.</text>
+    </g>
+    <!-- Right Top: Vertical-Up PF (3F/3G) -->
+    <rect x="372" y="34" width="254" height="118" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="499" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f59e0b">เชื่อมท่าตั้งขึ้น PF (ISO 6947)</text>
+    <g transform="translate(384,64)">
+      <!-- Weave diagram -->
+      <rect x="6" y="2" width="44" height="74" rx="4" fill="#1e293b" stroke="#64748b"/>
+      <polyline points="14,70 42,60 14,50 42,40 14,30 42,20 14,10" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+      <polygon points="28,2 22,12 34,12" fill="#22c55e"/>
+      <text x="62" y="16" font-size="11" font-weight="700" fill="#f1f5f9">• เดินจากล่างขึ้นบน (PF)</text>
+      <text x="62" y="34" font-size="11" font-weight="700" fill="#38bdf8">• ลดกระแส 10–15% จากท่าราบ</text>
+      <text x="62" y="52" font-size="11" fill="#f1f5f9">• ชี้ลวดขึ้น 70°–80° ส่ายซิกแซก</text>
+      <text x="62" y="69" font-size="10.5" fill="#94a3b8">• หยุดค้างที่ขอบกันรอยกัดแหว่ง</text>
+    </g>
+    <!-- Right Bottom: Drill RPM & Mounting Plate -->
+    <rect x="372" y="160" width="254" height="122" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="499" y="179" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">เจาะรูแผ่นยึด &amp; สลักเกลียว ISO 4017</text>
+    <g transform="translate(384,194)" font-size="11" fill="#f1f5f9">
+      <text x="0" y="0" font-weight="700" fill="#38bdf8">ความเร็วรอบเจาะ: N = (1000 × V) / (π × D)</text>
+      <text x="0" y="18">• เหล็กคาร์บอน V = 20–30 ม./นาที</text>
+      <text x="0" y="36">• สลัก M8 → ดอกสว่าน Ø9 มม. (N ≈ 885 rpm)</text>
+      <text x="0" y="54">• <tspan font-weight="700" fill="#ef4444">ห้ามสวมถุงมือขณะเจาะ!</tspan> จับด้วยปากกา</text>
+      <text x="0" y="72" font-size="10.5" fill="#94a3b8">• ทาสีรองพื้นกันสนิม + สีทับหน้า (ISO 12944)</text>
+    </g>
+    </svg></div><div style="background:#132238;border:1px solid #2c4560;border-radius:12px;padding:12px;margin-bottom:14px"><div style="color:#ffb84a;font-weight:700;margin-bottom:8px;font-size:17px">📐 สรุปมาตรฐาน ISO ครบ 3 กระบวนการหลัก วิชา 20100-1004</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#132238"/>
+    <text x="320" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#f59e0b">มาตรฐานสากล ISO ครบ 3 กระบวนการหลัก — วิชา 20100-1004 (72 ชม. · 5 หน่วย)</text>
+    <!-- Col 1: SMAW -->
+    <rect x="16" y="42" width="194" height="238" rx="10" fill="#1e3350" stroke="#3b82f6" stroke-width="2"/>
+    <text x="113" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#38bdf8">1. เชื่อมไฟฟ้า SMAW</text>
+    <text x="113" y="86" text-anchor="middle" font-size="11" fill="#f59e0b">ISO 4063 (111) · หน่วย 1, 2, 5</text>
+    <g transform="translate(28,104)" font-size="11.5" fill="#f1f5f9">
+      <text x="0" y="0">• ISO 16321: เลนส์ Shade 10–12</text>
+      <text x="0" y="22">• ISO 2560-B: E4313 (=E6013)</text>
+      <text x="0" y="44">• ISO 6947: ท่า PA, PB, PF</text>
+      <text x="0" y="66">• ISO 2553: สัญลักษณ์ฟิลเล็ต</text>
+      <text x="0" y="88">• ISO 5817: ตรวจพินิจรอยเชื่อม</text>
+      <text x="0" y="110">• ISO 13920-B: ±2 / ±3 มม.</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ต่อตัวทีท่าราบ PB</text>
+    </g>
+    <!-- Col 2: OFW -->
+    <rect x="223" y="42" width="194" height="238" rx="10" fill="#1e3350" stroke="#f59e0b" stroke-width="2"/>
+    <text x="320" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#f59e0b">2. เชื่อมแก๊ส OFW</text>
+    <text x="320" y="86" text-anchor="middle" font-size="11" fill="#38bdf8">ISO 4063 (311) · หน่วย 3</text>
+    <g transform="translate(235,104)" font-size="11.5" fill="#f1f5f9">
+      <text x="0" y="0">• ISO 3821: สายแดง/น้ำเงิน</text>
+      <text x="0" y="22">• ISO 5175: กันไฟย้อนกลับ</text>
+      <text x="0" y="44">• ISO 2503: เกจ (ใช้ C₂H₂ ≤ 1 bar)</text>
+      <text x="0" y="66">• เปลวกลาง 3,150°C (เหล็ก)</text>
+      <text x="0" y="88">• เอียงหัว 30°–45° ห่าง 2–3 มม.</text>
+      <text x="0" y="110">• ปิด C₂H₂ ก่อน O₂ ทุกครั้ง</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ต่อชนแผ่นบาง 1.2</text>
+    </g>
+    <!-- Col 3: Sheet Metal -->
+    <rect x="430" y="42" width="194" height="238" rx="10" fill="#1e3350" stroke="#22c55e" stroke-width="2"/>
+    <text x="527" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#22c55e">3. งานโลหะแผ่น</text>
+    <text x="527" y="86" text-anchor="middle" font-size="11" fill="#f59e0b">ISO 2768-m · หน่วย 4, 5</text>
+    <g transform="translate(442,104)" font-size="11.5" fill="#f1f5f9">
+      <text x="0" y="0">• แบบคลี่เส้นขนาน (Parallel)</text>
+      <text x="0" y="22">• Single Hem 6–10 มม. (180°)</text>
+      <text x="0" y="44">• ตะเข็บพับล็อก (เผื่อ 3W)</text>
+      <text x="0" y="66">• บากมุม 45° กันซ้อนเกย</text>
+      <text x="0" y="88">• ISO 15977: รีเวท Ø3.2→รู 3.3</text>
+      <text x="0" y="110">• ISO 4017: สลัก M8→รู Ø9</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ตัด-พับถาดโลหะ</text>
+    </g>
+    </svg></div>
+    <div style="text-align:right;margin-top:8px">
+      <a href="../wsm5.pdf" target="_blank" style="display:inline-block;background:#f59e0b;color:#0d1520;padding:9px 16px;border-radius:10px;font-weight:700;text-decoration:none">📄 ดาวน์โหลดใบงานหน่วยที่ 5 (PDF)</a>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('bdiag').onclick = function(){ document.getElementById('diagModal').style.display='block'; };
+document.getElementById('diagModal').onclick = function(e){ if(e.target===this) this.style.display='none'; };
+</script>
+</body>
+</html>

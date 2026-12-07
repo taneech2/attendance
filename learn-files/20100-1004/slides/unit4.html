@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สไลด์โต้ตอบ หน่วยที่ 4 งานโลหะแผ่นกล่องควบคุมปั๊มน้ำเพื่อการเกษตร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#0d1520; --bg2:#142235; --card:#1a2d44; --line:#2c4560;
+  --ink:#eef4fb; --dim:#9db3c9; --arc:#5cc8ff; --amber:#ffb84a; --ok:#6fe0a0; --bad:#ff7f73; --warn:#ff6a5c;
+  --f:"Sarabun","Leelawadee UI","Tahoma",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);overflow:hidden;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(92,200,255,.14),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(255,184,74,.10),transparent 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+#deck{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left)) 6px;color:var(--dim);font-size:clamp(13px,1.5vw,16px)}
+.top b{color:var(--amber);font-weight:700}
+.top .sp{flex:1}
+.top button{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--dim)}
+.top button:hover{border-color:var(--arc);color:var(--ink)}
+.prog{height:4px;background:var(--bg2)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--arc),var(--amber));transition:width .3s}
+#slides{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:clamp(14px,3vw,40px) max(18px,5vw);display:none}
+.slide.on{display:block;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}.f{transition:none!important}}
+.wrap{max-width:1100px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,22px)}
+.tag{font-size:clamp(13px,1.6vw,17px);letter-spacing:.04em;color:var(--arc);font-weight:700}
+h1{font-size:clamp(28px,5.4vw,60px);line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(21px,3.2vw,36px);line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:clamp(17px,2.2vw,24px);margin:0;color:var(--amber);font-weight:700}
+p,li{font-size:clamp(16px,2.2vw,24px);line-height:1.55;margin:0}
+.dim{color:var(--dim)}
+mark{background:rgba(255,184,74,.18);color:var(--amber);padding:0 .25em;border-radius:5px;font-weight:700}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:rgba(92,200,255,.14);color:var(--arc);padding:.05em .35em;border-radius:5px}
+.list{display:grid;gap:clamp(6px,1.1vh,12px);padding:0;margin:0;list-style:none}
+.list li{background:var(--card);border-left:5px solid var(--arc);border-radius:10px;padding:clamp(8px,1.3vh,14px) clamp(12px,2vw,20px)}
+.f{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
+.f.show{opacity:1;transform:none}
+.build .f{opacity:.28;transform:none}
+.build .f.show{opacity:.5}
+.build .f.cur{opacity:1;border-left-color:var(--amber);background:#22405f;transform:scale(1.015)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,22px)}
+.warn li{border-left-color:var(--warn);background:#2c1f26}
+.warn li::before{content:"⚠ ";color:var(--warn)}
+.chk li{display:flex;gap:12px;align-items:flex-start;cursor:pointer;user-select:none;border-left-color:var(--line)}
+.chk li .box{flex:none;width:1.2em;height:1.2em;border:2px solid var(--dim);border-radius:6px;margin-top:.2em;display:grid;place-items:center;font-size:.8em;line-height:1}
+.chk li.on{border-left-color:var(--ok)}
+.chk li.on .box{background:var(--ok);border-color:var(--ok);color:#06210f}
+.chk li.on .box::after{content:"✓"}
+.counter{font-size:clamp(15px,2vw,20px);color:var(--dim)}
+.counter b{color:var(--ok)}
+table.t{border-collapse:collapse;width:100%;font-size:clamp(14px,2vw,22px)}
+.t th{background:#22405f;color:var(--amber);text-align:left;padding:10px 12px;position:sticky;top:0}
+.t td{padding:10px 12px;border-top:1px solid var(--line)}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover{background:rgba(92,200,255,.08)}
+.t tbody tr.sel{background:rgba(255,184,74,.16);outline:2px solid var(--amber)}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:clamp(10px,1.6vh,16px) clamp(12px,2vw,20px);font-size:clamp(15px,2vw,23px);line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--arc)}
+.opt .k{display:inline-block;width:1.7em;color:var(--dim);font-weight:700}
+.opt.right{border-color:var(--ok);background:rgba(111,224,160,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,127,115,.14)}
+.fb{min-height:1.6em;font-size:clamp(16px,2.2vw,24px);font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.rub{display:grid;gap:12px}
+.rrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rrow h3{margin-bottom:8px;color:var(--ink);font-size:clamp(16px,2.1vw,22px)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lv button{text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:clamp(12px,1.5vw,16px);line-height:1.4}
+.lv button b{display:block;color:var(--amber);font-size:1.3em}
+.lv button.sel{border-color:var(--amber);background:#2a3f58}
+@media (max-width:760px){.lv{grid-template-columns:1fr 1fr}}
+.total{font-size:clamp(20px,3vw,32px);font-weight:700}
+.nav{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
+.nav .big{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:clamp(16px,2.2vw,22px);font-weight:700}
+.nav .big:hover:not(:disabled){border-color:var(--arc)}
+.nav .big.go{background:linear-gradient(90deg,#1f6f9f,#2a8fc4);border-color:#3aa7de}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .hint{font-size:13px;color:var(--dim);min-width:7em;text-align:center}
+#menu{position:fixed;inset:0;background:rgba(5,10,16,.8);display:none;z-index:9;padding:20px;overflow:auto}
+#menu.on{display:block}
+#menu .box{max-width:760px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+#menu button.i{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 6px;font-size:16px}
+#menu button.i:hover{background:rgba(92,200,255,.08)}
+#menu .n{color:var(--dim);min-width:2.5em}
+.big-num{font-size:clamp(40px,8vw,90px);font-weight:700;color:var(--amber);line-height:1}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;background:rgba(92,200,255,.15);color:var(--arc);font-size:.8em;font-weight:700;margin-right:6px}
+.sbadge{display:inline-block;min-width:2.6em;text-align:center;border-radius:6px;background:#22405f;color:var(--amber);font-weight:700;font-size:.8em;margin-right:8px;padding:0 6px}
+</style>
+</head>
+<body>
+<div id="deck">
+  <div><div class="top"><b id="unitlab"></b><span class="sp"></span><span id="count"></span><button id="bdiag" title="เปิดแบบงานเทคนิค ISO" style="border-color:#ffb84a;color:#ffb84a;font-weight:700">📐 แบบงาน ISO</button><a href="../../../welding-sheetmetal-20100-1004.html" style="border:1px solid #2c4560;border-radius:8px;padding:4px 10px;color:#9db3c9;text-decoration:none;font-size:14px">← กลับหน้าวิชา</a><button id="bmenu" title="สารบัญ (M)">☰ สารบัญ</button><button id="bfs" title="เต็มจอ (F)">⛶</button></div><div class="prog"><i id="bar"></i></div></div>
+  <div id="slides"></div>
+  <div class="nav"><button class="big" id="prev">◀ ย้อน</button><span class="hint" id="hint">← →</span><button class="big go" id="next">ถัดไป ▶</button></div>
+</div>
+<div id="menu"><div class="box"><h3 style="margin-bottom:8px">สารบัญ แตะเพื่อกระโดดไปหน้านั้น</h3><div id="menulist"></div><p class="dim" style="font-size:14px;margin-top:10px">ปุ่มลัด: ← → เลื่อน, M สารบัญ, F เต็มจอ, Esc ปิด</p></div></div>
+<script>
+const U = [{"no": 4, "name": "งานโลหะแผ่นกล่องควบคุมปั๊มน้ำเพื่อการเกษตร", "lo": "เขียนแบบคลี่ ตัด พับ และประกอบกล่องควบคุมปั๊มน้ำจากโลหะแผ่นตามแบบ พร้อมประมาณค่าบริการ และส่งมอบให้ผู้ใช้ได้", "link": "", "product": "กล่องโลหะแผ่นสำหรับติดตั้งเบรกเกอร์และสวิตช์ควบคุมปั๊มน้ำในแปลงเกษตร ร่วมงานกับแผนกช่างไฟฟ้า", "weeks": [10, 13], "kobjs": ["4.1.1 บอกขนาดของเบรกเกอร์และสวิตช์ที่ติดตั้งในกล่องได้", "4.1.2 คำนวณขนาดกล่องจากขนาดอุปกรณ์ควบคุมได้", "4.1.3 อธิบายหลักการเขียนแบบคลี่แบบเส้นขนานได้", "4.1.4 คำนวณระยะเผื่อขอบพับและตะเข็บได้", "4.2.1 บอกชนิดและหน้าที่ของเครื่องมือร่างแบบโลหะแผ่นได้", "4.2.2 อธิบายวิธีถ่ายแบบคลี่ลงบนแผ่นโลหะได้", "4.2.4 อธิบายวิธีใช้กรรไกรตัดโลหะแผ่นได้ถูกต้อง", "4.2.5 อธิบายวิธีใช้เครื่องตัดโลหะแผ่นอย่างปลอดภัยได้ถูกต้อง", "4.2.6 เลือกเครื่องมือตัดให้เหมาะกับความหนาของโลหะแผ่นได้", "4.3.1 บอกส่วนประกอบของเครื่องพับโลหะแผ่นได้", "4.3.2 อธิบายลำดับการพับกล่องได้", "4.3.4 อธิบายวิธีพับตะเข็บได้", "4.3.5 เลือกขนาดหมุดย้ำและดอกสว่านได้", "4.3.6 อธิบายวิธีเจาะรูและย้ำหมุดได้ถูกต้อง", "4.4.1 บอกรายการตรวจสอบขนาดและฉากของกล่องได้", "4.4.2 อธิบายเกณฑ์ตรวจขอบคมและความเรียบร้อยของกล่องได้", "4.4.4 คำนวณราคาค่าวัสดุกล่องควบคุมได้", "4.4.5 คำนวณค่าแรงและค่าบริการกล่องควบคุมได้"], "topics": [{"title": "4.1 งานเขียนแบบคลี่กล่องควบคุม", "subs": [{"title": "4.1.1 ขนาดอุปกรณ์ควบคุม", "items": [{"kind": "text", "frags": ["วัดความกว้าง ความสูง และความลึกของเบรกเกอร์ สวิตช์ และรางยึดจากอุปกรณ์จริงหรือเอกสารผู้ผลิต"]}]}, {"title": "4.1.2 ขนาดกล่อง", "items": [{"kind": "text", "frags": ["ขนาดกล่อง = ขนาดอุปกรณ์รวม + ระยะเว้นสำหรับเดินสายทุกด้าน (มาตรฐานทั่วไปเว้นระยะเดินสาย 40 มม./ด้าน → ขนาดภายในกล่อง 230×300×120 มม.)"]}]}, {"title": "4.1.3 หลักการเขียนแบบคลี่แบบเส้นขนาน", "items": [{"kind": "text", "frags": ["ใช้กับรูปทรงที่มีด้านขนานกัน เช่น กล่องและทรงกระบอก โดยคลี่ทุกด้านต่อกันบนแนวเส้นฐานเดียว"]}]}, {"title": "4.1.4 ระยะเผื่อขอบพับและตะเข็บ", "items": [{"kind": "text", "frags": ["ขอบพับซ้อนเผื่อประมาณ 6-10 มม. ตามความหนาของแผ่น"]}, {"kind": "text", "frags": ["ตะเข็บพับล็อกเผื่อรวมประมาณ 3 เท่าของความกว้างตะเข็บ"]}]}], "items": []}, {"title": "4.2 งานร่างแบบและตัดโลหะแผ่น", "subs": [{"title": "4.2.1 ชนิดของเครื่องมือร่างแบบ", "items": [{"kind": "text", "frags": ["บรรทัดเหล็ก ฉากเหล็ก เหล็กขีด วงเวียนเหล็ก เหล็กนำศูนย์ และตลับเมตร"]}]}, {"title": "4.2.2 งานร่างแบบ", "items": [{"kind": "text", "frags": ["ตรวจขอบแผ่นให้ได้ฉากเป็นขอบอ้างอิง วัดทุกขนาดจากขอบอ้างอิง และเขียนเส้นพับด้วยดินสอ"]}]}, {"title": "4.2.4 กรรไกรตัดโลหะแผ่น", "items": [{"kind": "text", "frags": ["กรรไกรตัดตรง ตัดโค้ง และกรรไกรตัดซ้ายขวา ตัดด้านนอกเส้นร่างแบบ และไม่ตัดเกินมุมบาก"]}]}, {"title": "4.2.5 เครื่องตัดโลหะแผ่น", "items": [{"kind": "text", "frags": ["ตัดได้ไม่เกินความหนาที่ระบุบนเครื่อง ห้ามสอดมือใต้แผ่นกดและใบมีด ให้ผู้ใช้เครื่องครั้งละ 1 คน"]}]}, {"title": "4.2.6 ความหนาของโลหะแผ่น", "items": [{"kind": "text", "frags": ["แผ่นบางและแนวตัดสั้นใช้กรรไกรมือ แผ่นหนากว่าหรือแนวตัดยาวตรงใช้เครื่องตัดโลหะแผ่น (กรรไกรมือ ≤0.8 มม. · เครื่องตัดเท้าเหยียบ ≤1.2 มม. สังกะสีเบอร์ 24 หนา 0.6 มม.)"]}]}], "items": []}, {"title": "4.3 งานพับขึ้นรูปและประกอบกล่องควบคุม", "subs": [{"title": "4.3.1 ส่วนประกอบของเครื่องพับ", "items": [{"kind": "text", "frags": ["โต๊ะฐาน คานกด ใบพับ คันโยก และชุดนิ้วกดแบบถอดได้สำหรับพับกล่อง"]}]}, {"title": "4.3.2 ลำดับการพับ", "items": [{"kind": "text", "frags": ["พับขอบเล็กและขอบพับซ้อนก่อน แล้วพับด้านยาว และพับด้านสั้นเป็นลำดับสุดท้าย"]}, {"kind": "text", "frags": ["ทดลองพับเศษแผ่นก่อนพับชิ้นงานจริงเพื่อตรวจมุมพับ"]}]}, {"title": "4.3.4 ตะเข็บ", "items": [{"kind": "text", "frags": ["พับขอบทั้งสองแผ่นเป็นตะขอ เกี่ยวเข้าหากัน แล้วตอกอัดด้วยค้อนยางหรือเครื่องมือตอกตะเข็บ"]}]}, {"title": "4.3.5 หมุดย้ำ", "items": [{"kind": "text", "frags": ["หมุดย้ำแบบดึงขนาด 3.2 มม. ใช้ดอกสว่าน 3.3 มม. ความยาวหมุดต้องมากกว่าความหนารวมของแผ่นที่ย้ำ"]}]}, {"title": "4.3.6 การเจาะรูและย้ำหมุด", "items": [{"kind": "text", "frags": ["ตอกเหล็กนำศูนย์ก่อนเจาะ จับยึดชิ้นงาน เจาะทะลุทั้งสองแผ่นพร้อมกัน แล้วใช้คีมย้ำดึงหมุดจนก้านหลุด"]}]}], "items": []}, {"title": "4.4 งานตรวจสอบและส่งมอบกล่องควบคุม", "subs": [{"title": "4.4.1 ขนาดและฉาก", "items": [{"kind": "text", "frags": ["ความกว้าง ความสูง ความลึก มุมพับได้ฉาก และฝาปิดสนิท"]}]}, {"title": "4.4.2 ขอบคมและความเรียบร้อย", "items": [{"kind": "text", "frags": ["ขอบทุกด้านต้องลบคม ไม่มีครีบที่อาจบาดสายไฟ หมุดย้ำแน่น และตะเข็บไม่เผยอ"]}]}, {"title": "4.4.4 ราคาวัสดุ", "items": [{"kind": "text", "frags": ["ค่าวัสดุ = พื้นที่แผ่นที่ใช้ (รวมเศษ) x ราคาต่อตารางเมตร + ราคาหมุดย้ำและอุปกรณ์ (ตัวอย่างอ้างอิง: เหล็กฉาก 40×40×3 ≈ 260 บ./เส้น, สลัก M8+แหวน ≈ 45 บ., สีรองพื้น+ทับหน้า ≈ 120 บ.)"]}]}, {"title": "4.4.5 ค่าแรง", "items": [{"kind": "text", "frags": ["ค่าแรง = ชั่วโมงทำงาน x อัตราค่าแรงต่อชั่วโมง"]}, {"kind": "text", "frags": ["ค่าบริการ = ค่าวัสดุ + ค่าแรง + ค่าใช้จ่ายอื่น (ค่าไฟ ค่าสึกหรอเครื่องมือ)"]}]}], "items": []}], "sheets": [{"objs": ["4.1.5 เขียนแบบคลี่ตัวกล่องควบคุมได้", "4.1.6 เขียนแบบคลี่ฝากล่องควบคุมได้"], "tools": ["กระดาษเขียนแบบ ไม้บรรทัด ฉาก ดินสอ ยางลบ", "อุปกรณ์ควบคุมจริง (เบรกเกอร์ สวิตช์) สำหรับวัดขนาด", "กระดาษเขียนแบบขนาด A3"], "caution": ["ตรวจขนาดอุปกรณ์กับแผนกช่างไฟฟ้าก่อนเขียนแบบ"], "steps": ["วัดขนาดอุปกรณ์ควบคุมและบันทึก", "คำนวณขนาดกล่องและระยะเผื่อ", "เขียนแบบคลี่ตัวกล่องพร้อมเส้นพับและขนาด", "เขียนแบบคลี่ฝากล่อง", "ตรวจแบบกับเพื่อนในกลุ่มและส่งครูตรวจ"], "id": "4.1", "week": 10, "name": "งานเขียนแบบคลี่กล่องควบคุม"}, {"objs": ["4.2.3 ร่างแบบคลี่ลงบนแผ่นโลหะได้", "4.2.7 ตัดโลหะแผ่นได้ถูกต้อง", "4.2.8 ลบคมขอบโลหะแผ่นได้"], "tools": ["บรรทัดเหล็ก ฉากเหล็ก เหล็กขีด เหล็กนำศูนย์", "กรรไกรตัดโลหะแผ่น เครื่องตัดโลหะแผ่น ตะไบ", "แผ่นเหล็กอาบสังกะสีหรือแผ่นเหล็กบาง แผ่นเหล็กกล้าคาร์บอน SS400 หนา 4.5 มม. (ฐาน 120×160 มม., ตั้ง 80×120 มม.) + เหล็กเส้น Ø8 มม."], "caution": ["สวมถุงมือขณะจับแผ่นที่ตัดแล้ว", "ห้ามสอดมือใต้แผ่นกดของเครื่องตัด"], "steps": ["ตรวจขอบอ้างอิงของแผ่นให้ได้ฉาก", "ถ่ายแบบคลี่ลงแผ่นโลหะ", "ตัดแนวยาวด้วยเครื่องตัด และตัดมุมบากด้วยกรรไกร", "ลบคมขอบทุกด้านด้วยตะไบ", "วัดตรวจขนาดและบันทึกผล"], "id": "4.2", "week": 11, "name": "งานร่างแบบและตัดโลหะแผ่น"}, {"objs": ["4.3.3 พับขึ้นรูปตัวกล่องและฝากล่องได้", "4.3.7 ประกอบกล่องด้วยตะเข็บและหมุดย้ำได้"], "tools": ["เครื่องพับโลหะแผ่น ค้อนยาง ทั่ง", "สว่านไฟฟ้า ดอกสว่าน 3.3 มม. คีมย้ำหมุด เหล็กนำศูนย์", "ชิ้นส่วนโลหะแผ่นที่ตัดแล้ว", "หมุดย้ำแบบดึงขนาด 3.2 มม."], "caution": ["ระวังนิ้วมือขณะยกใบพับ", "จับยึดชิ้นงานขณะเจาะ ห้ามจับด้วยมือ"], "steps": ["ทดลองพับเศษแผ่นตรวจมุม", "พับขอบพับซ้อนและขอบเล็ก", "พับด้านยาวและด้านสั้นตามลำดับ", "พับและตอกตะเข็บ", "เจาะรูและย้ำหมุดตามตำแหน่งในแบบ", "ประกอบฝาและตรวจการปิดเปิด"], "id": "4.3", "week": 12, "name": "งานพับขึ้นรูปและประกอบกล่องควบคุม"}, {"objs": ["4.4.3 ตรวจสอบกล่องควบคุมได้", "4.4.6 จัดทำใบเสนอราคากล่องควบคุมได้", "4.4.7 ส่งมอบกล่องควบคุมพร้อมใบตรวจสอบและใบเสนอราคาตรงเวลาได้"], "tools": ["ตลับเมตร ฉาก เวอร์เนียคาลิปเปอร์", "แบบฟอร์มใบตรวจสอบและใบเสนอราคา", "กล่องควบคุมที่ประกอบแล้ว"], "caution": ["ตรวจขอบคมด้วยการมองและใช้ผ้าลูบ ห้ามใช้มือเปล่าลูบ"], "steps": ["วัดตรวจขนาดและฉาก บันทึกในใบตรวจสอบ", "ตรวจขอบคม ตะเข็บ และหมุดย้ำ แก้ไขจุดบกพร่อง", "คำนวณค่าวัสดุและค่าแรง", "จัดทำใบเสนอราคา", "ส่งมอบกล่องพร้อมเอกสารให้แผนกช่างไฟฟ้าหรือเกษตรกร"], "id": "4.4", "week": 13, "name": "งานตรวจสอบและส่งมอบกล่องควบคุม"}], "rubric": [{"item": "1. แบบคลี่กล่อง (4.1.5, 4.1.6)", "lv": {"4": "ขนาดและระยะเผื่อถูกต้องครบ", "3": "ผิด 1 จุด", "2": "ผิด 2-3 จุด", "1": "ผิดมากกว่า 3 จุด"}}, {"item": "2. การตัดโลหะแผ่น (4.2.7)", "lv": {"4": "คลาดเคลื่อนไม่เกิน ±1 มม. ขอบเรียบ", "3": "เกินเกณฑ์ 1 ด้าน", "2": "เกินเกณฑ์ 2-3 ด้าน", "1": "เกินเกณฑ์มากกว่า 3 ด้าน"}}, {"item": "3. การพับขึ้นรูป (4.3.3)", "lv": {"4": "มุมพับได้ฉากทุกมุม", "3": "ไม่ได้ฉาก 1 มุม", "2": "ไม่ได้ฉาก 2 มุม", "1": "ไม่ได้ฉากมากกว่า 2 มุม"}}, {"item": "4. การประกอบกล่อง (4.3.7)", "lv": {"4": "ตะเข็บแน่น หมุดย้ำครบ ฝาปิดสนิท", "3": "บกพร่อง 1 จุด", "2": "บกพร่อง 2-3 จุด", "1": "บกพร่องมากกว่า 3 จุด"}}, {"item": "5. ใบเสนอราคาและการส่งมอบ (4.4.6, 4.4.7)", "lv": {"4": "ครบถ้วน ถูกต้อง ส่งตรงเวลา", "3": "ขาด 1 ข้อ", "2": "ขาด 2 ข้อ", "1": "ขาดมากกว่า 2 ข้อ"}}], "qs": [{"q": "ขนาดของเบรกเกอร์ที่ใช้ออกแบบกล่องควบคุม ได้จากแหล่งใด", "c": ["กะด้วยสายตา", "ดูจากสีของเบรกเกอร์", "ถามเพื่อน", "ใช้ขนาดกล่องเดิมทุกครั้ง", "วัดจากอุปกรณ์จริงหรือเอกสารผู้ผลิต"], "a": 4, "obj": "4.1.1"}, {"q": "การคำนวณขนาดกล่องควบคุม ใช้หลักการใด", "c": ["ขนาดอุปกรณ์รวมเท่านั้น", "ขนาดแผ่นโลหะทั้งแผ่น", "ขนาดอุปกรณ์รวม บวกระยะเว้นสำหรับเดินสายทุกด้าน", "ครึ่งหนึ่งของขนาดอุปกรณ์", "ขนาดตามใจผู้ทำ"], "a": 2, "obj": "4.1.2"}, {"q": "อุปกรณ์รวมกว้าง 150 มม. ต้องเว้นระยะเดินสายด้านละ 40 มม. กล่องต้องกว้างอย่างน้อยเท่าใด", "c": ["150 มม.", "190 มม.", "230 มม.", "270 มม.", "300 มม."], "a": 2, "obj": "4.1.2"}, {"q": "แบบคลี่แบบเส้นขนานเหมาะกับรูปทรงใด", "c": ["กรวย", "พีระมิด", "ทรงกลม", "กล่องสี่เหลี่ยมและทรงกระบอก", "ข้องอทรงโค้ง"], "a": 3, "obj": "4.1.3"}, {"q": "หลักการสำคัญของการเขียนแบบคลี่แบบเส้นขนานคือข้อใด", "c": ["ลากเส้นจากจุดยอดกรวย", "คลี่ทุกด้านต่อกันบนแนวเส้นฐานเดียว", "แบ่งรูปเป็นสามเหลี่ยม", "ใช้เส้นรัศมี", "ไม่ต้องใช้เส้นฐาน"], "a": 1, "obj": "4.1.3"}, {"q": "ขอบพับซ้อนของกล่องควรเผื่อประมาณเท่าใด", "c": ["1-2 มม.", "6-10 มม.", "30-40 มม.", "50 มม.", "ไม่ต้องเผื่อ"], "a": 1, "obj": "4.1.4"}, {"q": "ตะเข็บพับล็อกกว้าง 5 มม. ต้องเผื่อรวมประมาณเท่าใด (ประมาณ 3 เท่าของความกว้างตะเข็บ)", "c": ["5 มม.", "10 มม.", "15 มม.", "20 มม.", "25 มม."], "a": 2, "obj": "4.1.4"}, {"q": "เครื่องมือใดใช้ขีดเส้นตัดบนแผ่นโลหะ", "c": ["เหล็กขีด", "ปากกาเมจิก", "ชอล์ก", "ค้อนยาง", "คีมย้ำ"], "a": 0, "obj": "4.2.1"}, {"q": "การถ่ายแบบคลี่ลงบนแผ่นโลหะ ควรวัดขนาดทั้งหมดจากที่ใด", "c": ["จากจุดใดก็ได้", "จากขอบที่บิดเบี้ยว", "จากกึ่งกลางแผ่น", "จากขอบอ้างอิงที่ตรวจว่าได้ฉากแล้ว", "จากเส้นที่ร่างไว้ล่าสุด"], "a": 3, "obj": "4.2.2"}, {"q": "การใช้กรรไกรตัดโลหะแผ่นที่ถูกต้องคือข้อใด", "c": ["ตัดเข้าในเส้นร่างแบบ", "ตัดด้านนอกเส้นร่างแบบ และไม่ตัดเกินมุมบาก", "ตัดเกินมุมบากเพื่อให้พับง่าย", "ใช้กรรไกรตัดตรงตัดโค้งแคบ", "ตัดแผ่นหนาเกินพิกัด"], "a": 1, "obj": "4.2.4"}, {"q": "การตัดแนวโค้งแคบบนโลหะแผ่น ควรเลือกกรรไกรชนิดใด", "c": ["กรรไกรตัดตรง", "เลื่อยไม้", "กรรไกรตัดผ้า", "คีมตัดลวด", "กรรไกรตัดโค้งหรือกรรไกรตัดซ้ายขวา"], "a": 4, "obj": "4.2.4"}, {"q": "ข้อใดเป็นการใช้เครื่องตัดโลหะแผ่นอย่างปลอดภัย", "c": ["สอดมือใต้แผ่นกดเพื่อจัดชิ้นงาน", "ตัดแผ่นหนาเกินที่ระบุบนเครื่อง", "ให้ผู้ใช้เครื่องครั้งละ 1 คน", "ให้เพื่อนช่วยเหยียบพร้อมกัน", "ตัดหลายแผ่นซ้อนกันเกินพิกัด"], "a": 2, "obj": "4.2.5"}, {"q": "ความหนาสูงสุดที่เครื่องตัดโลหะแผ่นตัดได้ ดูได้จากที่ใด", "c": ["ป้ายพิกัดที่ระบุบนเครื่อง", "ความรู้สึกของผู้ใช้", "สีของเครื่อง", "น้ำหนักของแผ่นโลหะ", "ความยาวใบมีด"], "a": 0, "obj": "4.2.5"}, {"q": "ตัดแนวยาวตรงบนแผ่นโลหะที่หนาเกินกำลังกรรไกรมือ ควรเลือกเครื่องมือใด", "c": ["กรรไกรตัดโค้ง", "เหล็กขีด", "คัตเตอร์", "เครื่องตัดโลหะแผ่น", "สว่านมือ"], "a": 3, "obj": "4.2.6"}, {"q": "ส่วนใดของเครื่องพับที่ถอดได้ เพื่อใช้พับกล่อง", "c": ["โต๊ะฐาน", "ชุดนิ้วกด", "คันโยก", "ใบพับ", "ขาตั้งเครื่อง"], "a": 1, "obj": "4.3.1"}, {"q": "ลำดับการพับกล่องที่ถูกต้องคือข้อใด", "c": ["พับด้านสั้นก่อน แล้วขอบเล็ก", "พับตะเข็บเป็นลำดับแรกเสมอ", "พับด้านยาวก่อนทั้งหมด", "พับตามสะดวก", "พับขอบเล็กและขอบพับซ้อนก่อน แล้วด้านยาว และด้านสั้นเป็นลำดับสุดท้าย"], "a": 4, "obj": "4.3.2"}, {"q": "ทำไมควรทดลองพับเศษแผ่นก่อนพับชิ้นงานจริง", "c": ["เพื่อประหยัดเวลา", "เพื่อให้เครื่องร้อน", "เพื่อตรวจมุมพับและการตั้งเครื่อง", "เพื่อลบคม", "เพื่อทาสี"], "a": 2, "obj": "4.3.2"}, {"q": "การพับตะเข็บต่อโลหะแผ่น ทำอย่างไร", "c": ["พับขอบทั้งสองเป็นตะขอ เกี่ยวเข้าหากัน แล้วตอกอัด", "เชื่อมขอบทั้งสองติดกัน", "ทากาวที่ขอบ", "ย้ำหมุดเพียงอย่างเดียว", "บัดกรีด้วยหัวแร้ง"], "a": 0, "obj": "4.3.4"}, {"q": "หมุดย้ำแบบดึงขนาด 3.2 มม. ควรใช้ดอกสว่านขนาดเท่าใด", "c": ["2.5 มม.", "3.0 มม.", "3.3 มม.", "4.0 มม.", "5.0 มม."], "a": 2, "obj": "4.3.5"}, {"q": "แผ่นโลหะสองแผ่นหนาแผ่นละ 1 มม. ควรเลือกหมุดย้ำที่มีความยาวอย่างไร", "c": ["สั้นกว่า 2 มม.", "มากกว่าความหนารวม 2 มม.", "เท่ากับ 1 มม.", "ยาวเท่าใดก็ได้", "ไม่ต้องคำนึงถึงความยาว"], "a": 1, "obj": "4.3.5"}, {"q": "ก่อนเจาะรูย้ำหมุด ควรทำสิ่งใด", "c": ["ทาสีตำแหน่งเจาะ", "สวมถุงมือผ้าจับดอกสว่าน", "พับขอบให้เสร็จทุกด้าน", "เจาะทีละแผ่นแยกกัน", "ตอกเหล็กนำศูนย์และจับยึดชิ้นงาน"], "a": 4, "obj": "4.3.6"}, {"q": "ข้อใดอยู่ในรายการตรวจสอบขนาดและฉากของกล่องควบคุม", "c": ["ยี่ห้อหมุดย้ำ", "สีของสายไฟ", "ความกว้าง ความสูง ความลึก มุมพับได้ฉาก และฝาปิดสนิท", "จำนวนเบรกเกอร์ในตลาด", "ชื่อผู้ซื้อ"], "a": 2, "obj": "4.4.1"}, {"q": "ทำไมกล่องควบคุมต้องลบคมขอบทุกด้าน", "c": ["เพื่อไม่ให้ครีบบาดสายไฟและผู้ใช้", "เพื่อให้น้ำหนักเบา", "เพื่อให้ทาสีง่าย", "เพื่อให้พับง่าย", "เพื่อเพิ่มความแข็งแรง"], "a": 0, "obj": "4.4.2"}, {"q": "ใช้แผ่นเหล็กรวมเศษ 0.5 ตารางเมตร ราคาตารางเมตรละ 300 บาท หมุดย้ำ 20 บาท ค่าวัสดุเท่ากับเท่าใด", "c": ["150 บาท", "170 บาท", "300 บาท", "320 บาท", "620 บาท"], "a": 1, "obj": "4.4.4"}, {"q": "การคำนวณพื้นที่แผ่นในค่าวัสดุ ควรคิดอย่างไร", "c": ["คิดเฉพาะพื้นที่กล่องสำเร็จ", "คิดพื้นที่แผ่นที่ใช้รวมเศษ", "ไม่ต้องคิดพื้นที่", "คิดครึ่งหนึ่งของแผ่น", "คิดเฉพาะฝากล่อง"], "a": 1, "obj": "4.4.4"}, {"q": "ทำงาน 3 ชั่วโมง อัตราค่าแรงชั่วโมงละ 50 บาท ค่าแรงเท่ากับเท่าใด", "c": ["50 บาท", "100 บาท", "150 บาท", "200 บาท", "300 บาท"], "a": 2, "obj": "4.4.5"}, {"q": "ค่าวัสดุ 170 บาท ค่าแรง 150 บาท ค่าใช้จ่ายอื่น 30 บาท ค่าบริการรวมเท่ากับเท่าใด", "c": ["200 บาท", "300 บาท", "320 บาท", "350 บาท", "400 บาท"], "a": 3, "obj": "4.4.5"}], "kpoints": 6, "spoints": 7}];
+const FORMS_NOTE = "ทำแบบทดสอบท้ายหน่วยใน Google Forms ตามลิงก์ที่ครูโพสต์ใน Classroom";
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// เน้นตัวเลขพร้อมหน่วย และรหัสมาตรฐาน
+const UNIT = '(?:องศาเซลเซียส|องศา|มม\\.|ซม\\.|ลิตร/นาที|ลิตร|เมตร|แอมแปร์|วินาที|นาที|ชั่วโมง|โวลต์|เท่า|เบอร์|ร้อยละ|%|A\\b|V\\b|kg|กก\\.)';
+const RE_NUM = new RegExp('(\\d+(?:[.,]\\d+)?(?:\\s?[–\\-]\\s?\\d+(?:[.,]\\d+)?)?\\s?' + UNIT + ')', 'g');
+const RE_CODE = /\b([A-Z]{2,}[A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)+|[1-6]F\([A-Z]{2}\)|DCEN|DCEP|GTAW|AWS|ISO)\b/g;
+function hl(s){ let t = esc(s); t = t.replace(RE_NUM,'<mark>$1</mark>'); t = t.replace(RE_CODE,(m)=>'<code>'+m+'</code>'); return t; }
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+const slides = [];   // {node, frags:[], shown, title, unit}
+let score = {}, tools = {};
+function add(unit, title, build, opts = {}) {
+  const node = el('section', 'slide' + (opts.build ? ' build' : ''));
+  const wrap = el('div', 'wrap'); node.appendChild(wrap);
+  build(wrap, node);
+  document.getElementById('slides').appendChild(node);
+  slides.push({ node, unit, title, frags: [...node.querySelectorAll('.f')], shown: 0 });
+}
+function listFrag(items, cls) {
+  const ul = el('ul', 'list ' + (cls || ''));
+  items.forEach(t => ul.appendChild(el('li', 'f', hl(t))));
+  return ul;
+}
+function chunkFrags(frags, budget) {
+  const out = []; let cur = [], tot = 0;
+  frags.forEach(f => { if (cur.length && tot + f.length > budget) { out.push(cur); cur = []; tot = 0; } cur.push(f); tot += f.length; });
+  if (cur.length) out.push(cur); return out;
+}
+
+U.forEach(u => {
+  const ul = `หน่วยที่ ${u.no}`;
+  // 1 ปก
+  add(ul, 'ปก', w => {
+    w.appendChild(el('div', 'tag', `20100-1004 งานเชื่อมและโลหะแผ่นเบื้องต้น · ${ul} · สัปดาห์ที่ ${u.weeks[0]}${u.weeks[1] != u.weeks[0] ? '–' + u.weeks[1] : ''}`));
+    w.appendChild(el('h1', '', esc(u.name)));
+    w.appendChild(el('p', 'dim', 'สไลด์โต้ตอบ: กด → หรือปุ่ม "ถัดไป" ทีละจังหวะ ตอบคำถามระหว่างทาง และประเมินตนเองท้ายหน่วย<br>วิทยาลัยการอาชีพบุรีรัมย์ · นายธานี ชมสุข'));
+  });
+  // 2 เป้าหมาย
+  add(ul, 'เรียนแล้วทำอะไรได้', w => {
+    w.appendChild(el('div', 'tag', 'เป้าหมายของหน่วย'));
+    w.appendChild(el('h2', '', 'เรียนหน่วยนี้แล้วทำอะไรได้'));
+    const ls = el('ul', 'list');
+    [['ผลลัพธ์', u.lo], ['มาตรฐานและงานจริง', u.link], ['ชิ้นงานของหน่วย', u.product]].filter(x => x[1]).forEach(([k, v]) => ls.appendChild(el('li', 'f', `<span class="pill">${k}</span>${esc(v)}`)));
+    w.appendChild(ls);
+  });
+  // 3 จุดประสงค์ความรู้ (ติ๊กเมื่อทำได้)
+  const chkSlide = (title, tag, items, key) => chunkFrags(items, 260).forEach((part, pi, arr) => add(ul, title, w => {
+    w.appendChild(el('div', 'tag', tag + (arr.length > 1 ? ` (${pi + 1}/${arr.length})` : '')));
+    w.appendChild(el('h2', '', title));
+    const ls = el('ul', 'list chk'); const cnt = el('p', 'counter', '');
+    const upd = () => { const n = ls.querySelectorAll('.on').length; cnt.innerHTML = `ติ๊กข้อที่ตอบหรือทำได้แล้ว: <b>${n}</b> / ${part.length}`; };
+    part.forEach(t => { const li = el('li', '', `<span class="box"></span><span>${hl(t)}</span>`); li.onclick = () => { li.classList.toggle('on'); upd(); }; ls.appendChild(li); });
+    w.appendChild(ls); w.appendChild(cnt); upd();
+  }));
+  chkSlide('จุดประสงค์ด้านความรู้ของหน่วย', 'ตรวจตัวเองก่อนเรียน', u.kobjs.map(s => s.replace(/^[\d.]+ /, '')), 'k');
+
+  // 4 เนื้อหา + ข้อสอบย่อย
+  u.topics.forEach(tp => {
+    const tno = tp.title.split(' ')[0];
+    add(ul, tp.title, w => {
+      w.appendChild(el('div', 'tag', `${ul} · หัวข้อ`));
+      w.appendChild(el('h1', '', esc(tp.title.replace(/^[\d.]+ /, ''))));
+    });
+    const pushItems = (title, sub, items) => {
+      const texts = []; items.forEach(it => { if (it.kind === 'text') texts.push(...it.frags); });
+      chunkFrags(texts, 330).forEach((part, pi) => add(ul, title, w => {
+        w.appendChild(el('div', 'tag', esc(sub) + (pi ? ' (ต่อ)' : '')));
+        w.appendChild(el('h2', '', esc(title)));
+        w.appendChild(listFrag(part));
+      }));
+      items.filter(it => it.kind === 'table').forEach(it => add(ul, it.caption || title, w => {
+        w.appendChild(el('div', 'tag', esc(sub)));
+        w.appendChild(el('h2', '', esc(it.caption || title)));
+        const tw = el('div', 'tw'); const t = el('table', 't');
+        t.innerHTML = '<thead><tr>' + it.rows[0].map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' + it.rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+        t.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => { t.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); });
+        tw.appendChild(t); w.appendChild(tw);
+        w.appendChild(el('p', 'dim', 'แตะแถวเพื่อเน้นค่าที่ต้องใช้ ค่าในตารางเป็นค่าเริ่มต้น ปรับตามเครื่องจริง'));
+      }));
+    };
+    pushItems(tp.title.replace(/^[\d.]+ /, ''), tp.title, tp.items);
+    tp.subs.forEach(s => {
+      const st = s.title.replace(/^[\d.]+ /, '');
+      if (!s.implicit) pushItems(st, s.title.split(' ')[0] + ' ' + st, s.items);
+      (s.l3 || []).forEach(l => pushItems(l.title.replace(/^\d+\) /, ''), s.implicit ? tp.title : st, l.items));
+    });
+    // ลองตอบ (ข้อสอบของหัวข้อนี้)
+    u.qs.forEach((q, qi) => { if (!q.obj.startsWith(tno + '.')) return;
+      const key = u.no + '-' + qi;
+      add(ul, 'ลองตอบ', w => {
+        w.appendChild(el('div', 'tag', `ลองตอบ · ข้อสอบท้ายหน่วย ข้อ ${qi + 1} (จุดประสงค์ ${q.obj})`));
+        w.appendChild(el('h2', '', esc(q.q)));
+        const os = el('div', 'opts'); const fb = el('div', 'fb', '');
+        q.c.forEach((c, ci) => { const b = el('button', 'opt', `<span class="k">${'กขคงจ'[ci]}.</span>${esc(c)}`); b.type = 'button';
+          b.onclick = () => { const ok = ci === q.a; if (!(key in score)) score[key] = ok;
+            b.classList.add(ok ? 'right' : 'wrong'); if (ok) os.querySelectorAll('button').forEach(x => x.disabled = true);
+            fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.textContent = ok ? 'ถูกต้อง' : 'ยังไม่ใช่ ลองเลือกใหม่ หรือกลับไปอ่านหน้าก่อนหน้า'; };
+          os.appendChild(b); });
+        w.appendChild(os); w.appendChild(fb);
+      });
+    });
+  });
+
+  // 5 ใบปฏิบัติงาน
+  u.sheets.forEach(sh => {
+    add(ul, 'ใบปฏิบัติงาน ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `${ul} · สัปดาห์ที่ ${sh.week} · ใบปฏิบัติงานที่ ${sh.id}`));
+      w.appendChild(el('h1', '', esc(sh.name)));
+      const ls = el('ul', 'list');
+      sh.objs.forEach(o => { const m = o.match(/^([\d.]+) (.*?)(?: \(([A-Za-z]+\d*)\))?$/); ls.appendChild(el('li', 'f', `<span class="sbadge">${m && m[3] ? m[3] : ''}</span>${hl(m ? m[2] : o)}`)); });
+      w.appendChild(el('h3', '', 'จุดประสงค์ด้านทักษะและเจตคติของครั้งนี้'));
+      w.appendChild(ls);
+    });
+    add(ul, 'เตรียมเครื่องมือ ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · ก่อนเริ่มงาน`));
+      w.appendChild(el('h2', '', 'เตรียมเครื่องมือและวัสดุให้ครบ'));
+      const ls = el('ul', 'list chk'); const cnt = el('p', 'counter', '');
+      const upd = () => { const n = ls.querySelectorAll('.on').length; cnt.innerHTML = `เตรียมแล้ว <b>${n}</b> / ${sh.tools.length}` + (n === sh.tools.length ? ' · พร้อมเริ่ม' : ''); };
+      sh.tools.forEach(t => { const li = el('li', '', `<span class="box"></span><span>${hl(t)}</span>`); li.onclick = () => { li.classList.toggle('on'); upd(); }; ls.appendChild(li); });
+      w.appendChild(ls); w.appendChild(cnt); upd();
+    });
+    add(ul, 'ความปลอดภัย ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · อ่านก่อนลงมือ`));
+      w.appendChild(el('h2', '', 'ข้อควรระวังด้านความปลอดภัย'));
+      w.appendChild(listFrag(sh.caution, 'warn'));
+    });
+    chunkFrags(sh.steps, 430).forEach((part, pi, arr) => add(ul, 'ขั้นตอน ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · ขั้นตอน` + (arr.length > 1 ? ` (${pi + 1}/${arr.length})` : '')));
+      w.appendChild(el('h2', '', 'ทำตามลำดับทีละขั้น'));
+      const base = arr.slice(0, pi).reduce((a, p) => a + p.length, 0);
+      const ls = el('ul', 'list');
+      part.forEach((t, i) => ls.appendChild(el('li', 'f', `<span class="sbadge">${base + i + 1}</span>${hl(t)}`)));
+      w.appendChild(ls);
+      w.appendChild(el('p', 'dim', 'กด "ถัดไป" ทีละขั้น ขั้นที่กำลังทำจะสว่างขึ้น'));
+    }, { build: true }));
+  });
+
+  // 6 ประเมินตนเอง
+  if (u.rubric.length) add(ul, 'ประเมินตนเอง', w => {
+    w.appendChild(el('div', 'tag', `${ul} · ก่อนส่งชิ้นงาน`));
+    w.appendChild(el('h2', '', 'ประเมินตนเองตามเกณฑ์ชิ้นงาน'));
+    w.appendChild(el('p', 'dim', 'แตะระดับที่ตรงกับงานของคุณในแต่ละรายการ ผ่านเมื่อรวมตั้งแต่ 16 จาก 20 คะแนน (ร้อยละ 80) ถ้ายังไม่ผ่านให้ปรับปรุงแล้วทำซ้ำ'));
+    const box = el('div', 'rub'); const sel = {}; const tot = el('div', 'total', '');
+    const upd = () => { const vals = Object.values(sel); const s = vals.reduce((a, b) => a + b, 0);
+      const full = u.rubric.length * 4;
+      tot.innerHTML = `คะแนน ${s} / ${full} ` + (vals.length < u.rubric.length ? `<span class="dim">(เลือกแล้ว ${vals.length}/${u.rubric.length} รายการ)</span>`
+        : (s * 20 / full >= 16 ? '<span style="color:var(--ok)">ผ่านเกณฑ์</span>' : '<span style="color:var(--bad)">ยังไม่ผ่าน ปรับปรุงแล้วทำซ้ำ</span>') + (u.spoints ? ` · เทียบเป็นคะแนนหน่วย ${(s * u.spoints / full).toFixed(1)} / ${u.spoints}` : '')); };
+    u.rubric.forEach((r, ri) => { const row = el('div', 'rrow', `<h3>${esc(r.item)}</h3>`); const lv = el('div', 'lv');
+      ['4', '3', '2', '1'].forEach(k => { const b = el('button', '', `<b>${k}</b>${esc(r.lv[k])}`); b.type = 'button';
+        b.onclick = () => { lv.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel[ri] = +k; upd(); }; lv.appendChild(b); });
+      row.appendChild(lv); box.appendChild(row); });
+    w.appendChild(box); w.appendChild(tot); upd();
+  });
+});
+
+// สรุปท้ายเล่ม
+add('', 'สรุป', (w, node) => {
+  w.appendChild(el('div', 'tag', 'ครบแล้ว'));
+  w.appendChild(el('h2', '', 'สรุปผลการลองตอบระหว่างเรียน'));
+  const out = el('div', 'big-num', ''); const msg = el('p', '', '');
+  node.refresh = () => { const v = Object.values(score); const ok = v.filter(Boolean).length;
+    out.textContent = v.length ? `${ok} / ${v.length}` : '–';
+    msg.innerHTML = v.length ? 'นับเฉพาะครั้งแรกที่ตอบแต่ละข้อ ข้อที่พลาดให้กลับไปอ่านหัวข้อนั้นอีกครั้ง' : 'ยังไม่ได้ลองตอบข้อใด ใช้ปุ่ม "สารบัญ" ย้อนกลับไปลองได้';
+  };
+  w.appendChild(out); w.appendChild(msg);
+  w.appendChild(el('p', '', `<span class="pill">ขั้นต่อไป</span>${FORMS_NOTE} และส่งชิ้นงานตามกำหนด`));
+  w.appendChild(el('p', 'dim', 'ถ้ามาเรียนไม่ได้ ดูโพสต์ "ชุดเรียนที่บ้าน" ในหน่วยนี้ใน Classroom'));
+});
+
+// ---- ควบคุมการเลื่อน
+let cur = 0;
+const $ = id => document.getElementById(id);
+function render() {
+  slides.forEach((s, i) => s.node.classList.toggle('on', i === cur));
+  const s = slides[cur];
+  s.frags.forEach((f, i) => { f.classList.toggle('show', i < s.shown); f.classList.toggle('cur', s.node.classList.contains('build') && i === s.shown - 1); });
+  if (s.node.refresh) s.node.refresh();
+  $('unitlab').textContent = s.unit ? `${s.unit}` : '20100-1004';
+  $('count').textContent = `${cur + 1} / ${slides.length}`;
+  $('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+  $('prev').disabled = cur === 0 && s.shown === 0;
+  $('next').disabled = cur === slides.length - 1 && s.shown >= s.frags.length;
+  $('hint').textContent = s.shown < s.frags.length ? `เหลือ ${s.frags.length - s.shown} จังหวะ` : '';
+  s.node.scrollTop = 0;
+}
+function next() { const s = slides[cur]; if (s.shown < s.frags.length) { s.shown++; render(); return; } if (cur < slides.length - 1) { cur++; render(); } }
+function prev() { const s = slides[cur]; if (s.shown > 0) { s.shown--; render(); return; } if (cur > 0) { cur--; const p = slides[cur]; p.shown = p.frags.length; render(); } }
+function go(i) { cur = i; const s = slides[cur]; s.shown = s.frags.length; render(); }
+$('next').onclick = next; $('prev').onclick = prev;
+addEventListener('keydown', e => {
+  if ($('menu').classList.contains('on')) { if (e.key === 'Escape' || e.key === 'm') $('menu').classList.remove('on'); return; }
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && !(e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'm' || e.key === 'M') openMenu();
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+let tx = null;
+$('slides').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+$('slides').addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 70) (dx < 0 ? next : prev)(); }, { passive: true });
+function openMenu() {
+  const L = $('menulist'); L.innerHTML = '';
+  slides.forEach((s, i) => { if (s.title === 'ลองตอบ') return; const b = el('button', 'i', `<span class="n">${i + 1}</span><span>${esc((s.unit ? s.unit + ' · ' : '') + s.title)}</span>`); b.onclick = () => { $('menu').classList.remove('on'); go(i); }; L.appendChild(b); });
+  $('menu').classList.add('on');
+}
+$('bmenu').onclick = openMenu;
+$('menu').onclick = e => { if (e.target.id === 'menu') $('menu').classList.remove('on'); };
+function toggleFs() { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+$('bfs').onclick = toggleFs;
+render();
+</script>
+
+<div id="diagModal" style="position:fixed;inset:0;background:rgba(5,10,16,.88);display:none;z-index:20;padding:18px;overflow:auto">
+  <div style="max-width:960px;margin:0 auto;background:#142235;border:1.5px solid #2c4560;border-radius:16px;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+      <div>
+        <div style="color:#5cc8ff;font-size:13px;font-weight:700">ISO 2768-m · ISO 15977 · Parallel-Line Development · Bend Allowance</div>
+        <h3 style="margin:2px 0 0;color:#ffb84a">📐 แบบงานเทคนิคและผังมาตรฐาน ISO — หน่วยที่ 4</h3>
+      </div>
+      <button onclick="document.getElementById('diagModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700">✕ ปิด</button>
+    </div>
+    <div style="background:#132238;border:1px solid #2c4560;border-radius:12px;padding:12px;margin-bottom:14px"><div style="color:#ffb84a;font-weight:700;margin-bottom:8px;font-size:17px">📐 แบบคลี่เส้นขนานกล่องควบคุมปั๊มน้ำ 230×300×120 มม. · ขอบพับ · ตะเข็บ · หมุดย้ำ ISO 15977</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#132238"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">แบบงานหน่วยที่ 4: แบบคลี่กล่องควบคุมปั๊มน้ำ (ISO 2768-m · ISO 15977 · สังกะสี t0.6 มม.)</text>
+    <!-- Left: Parallel-Line Flat Pattern -->
+    <rect x="14" y="34" width="356" height="248" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="192" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8">แบบคลี่ตัวกล่อง (ภายใน 230×300×120 มม.)</text>
+    <g transform="translate(46,66)">
+      <!-- Center bottom -->
+      <rect x="64" y="48" width="144" height="104" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <!-- Top & bottom walls (depth 120 scaled) -->
+      <rect x="64" y="10" width="144" height="38" fill="#64748b" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.8"/>
+      <rect x="64" y="152" width="144" height="38" fill="#64748b" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.8"/>
+      <!-- Left & right walls -->
+      <rect x="26" y="48" width="38" height="104" fill="#64748b" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.8"/>
+      <rect x="208" y="48" width="38" height="104" fill="#64748b" fill-opacity="0.2" stroke="#e2e8f0" stroke-width="1.8"/>
+      <!-- 4 Corner Rivet Flanges (15mm with 45 deg notch) -->
+      <polygon points="48,14 64,10 64,48 48,44" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <polygon points="224,14 208,10 208,48 224,44" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <polygon points="48,156 64,152 64,190 48,186" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <polygon points="224,156 208,152 208,190 224,186" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <!-- Single Hem strips (6mm) -->
+      <rect x="64" y="2" width="144" height="8" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <rect x="64" y="190" width="144" height="8" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <rect x="18" y="48" width="8" height="104" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <rect x="246" y="48" width="8" height="104" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <!-- Labels -->
+      <text x="136" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#f1f5f9">ก้นกล่อง 230 × 300</text>
+      <text x="136" y="114" text-anchor="middle" font-size="10.5" fill="#94a3b8">ลึก 120 · สีเขียว = ขอบพับ 6 มม.</text>
+      <text x="136" y="129" text-anchor="middle" font-size="10.5" fill="#f59e0b">สีส้ม = ปีกย้ำหมุด 15 มม. (บาก 45°)</text>
+      <text x="136" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#22c55e">ลำดับพับ: ① ขอบพับ 180° → ② ปีกมุม → ③ ด้านยาว → ④ ด้านสั้น</text>
+    </g>
+    <!-- Right Top: Hem & Grooved Seam -->
+    <rect x="382" y="34" width="244" height="122" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="504" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">ขอบพับปลอดภัย &amp; ตะเข็บพับล็อก</text>
+    <g transform="translate(394,64)">
+      <!-- Single Hem -->
+      <path d="M4,24 L62,24 C68,24 68,14 62,14 L34,14" fill="none" stroke="#22c55e" stroke-width="3.5"/>
+      <text x="78" y="18" font-size="11" font-weight="700" fill="#f1f5f9">Single Hem (6–10 มม.)</text>
+      <text x="78" y="32" font-size="10" fill="#94a3b8">ลบคมบาดมือ เพิ่มความแข็ง</text>
+      <!-- Grooved Seam -->
+      <path d="M4,62 L38,62 L38,52 L54,52 M66,54 L30,54 L30,66 L46,66" fill="none" stroke="#f59e0b" stroke-width="3"/>
+      <text x="78" y="58" font-size="11" font-weight="700" fill="#f1f5f9">ตะเข็บพับล็อก (เผื่อ 3W)</text>
+      <text x="78" y="72" font-size="10" fill="#94a3b8">เกี่ยวตะขอแล้วตอกอัดแน่น</text>
+    </g>
+    <!-- Right Bottom: Blind Rivet ISO 15977 & Bend Allowance -->
+    <rect x="382" y="164" width="244" height="118" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="504" y="183" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8">หมุดย้ำ ISO 15977 &amp; สูตรดัดแผ่น</text>
+    <g transform="translate(394,196)" font-size="11" fill="#f1f5f9">
+      <text x="0" y="0">• หมุดย้ำดึง Ø3.2 มม. → <tspan font-weight="700" fill="#f59e0b">ดอกสว่าน 3.3 มม.</tspan></text>
+      <text x="0" y="18">• จับ 2 แผ่นแน่น เจาะทะลุพร้อมกัน ย้ำจนก้านหลุด</text>
+      <text x="0" y="38" font-weight="700" fill="#22c55e">สูตรระยะเผื่อดัด (Bend Allowance):</text>
+      <text x="0" y="56" font-weight="800" fill="#38bdf8">BA = (π / 180) × θ × (R + K·t)</text>
+      <text x="0" y="73" font-size="10" fill="#94a3b8">K ≈ 0.33–0.44 · เกณฑ์ ISO 2768-m (±0.5 มม.)</text>
+    </g>
+    </svg></div>
+    <div style="text-align:right;margin-top:8px">
+      <a href="../wsm4.pdf" target="_blank" style="display:inline-block;background:#f59e0b;color:#0d1520;padding:9px 16px;border-radius:10px;font-weight:700;text-decoration:none">📄 ดาวน์โหลดใบงานหน่วยที่ 4 (PDF)</a>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('bdiag').onclick = function(){ document.getElementById('diagModal').style.display='block'; };
+document.getElementById('diagModal').onclick = function(e){ if(e.target===this) this.style.display='none'; };
+</script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สไลด์โต้ตอบ หน่วยที่ 1 งานเชื่อมไฟฟ้าแท่นวางหัวแร้งบัดกรี</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#0d1520; --bg2:#142235; --card:#1a2d44; --line:#2c4560;
+  --ink:#eef4fb; --dim:#9db3c9; --arc:#5cc8ff; --amber:#ffb84a; --ok:#6fe0a0; --bad:#ff7f73; --warn:#ff6a5c;
+  --f:"Sarabun","Leelawadee UI","Tahoma",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);overflow:hidden;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(92,200,255,.14),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(255,184,74,.10),transparent 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+#deck{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left)) 6px;color:var(--dim);font-size:clamp(13px,1.5vw,16px)}
+.top b{color:var(--amber);font-weight:700}
+.top .sp{flex:1}
+.top button{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--dim)}
+.top button:hover{border-color:var(--arc);color:var(--ink)}
+.prog{height:4px;background:var(--bg2)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--arc),var(--amber));transition:width .3s}
+#slides{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:clamp(14px,3vw,40px) max(18px,5vw);display:none}
+.slide.on{display:block;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}.f{transition:none!important}}
+.wrap{max-width:1100px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,22px)}
+.tag{font-size:clamp(13px,1.6vw,17px);letter-spacing:.04em;color:var(--arc);font-weight:700}
+h1{font-size:clamp(28px,5.4vw,60px);line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(21px,3.2vw,36px);line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:clamp(17px,2.2vw,24px);margin:0;color:var(--amber);font-weight:700}
+p,li{font-size:clamp(16px,2.2vw,24px);line-height:1.55;margin:0}
+.dim{color:var(--dim)}
+mark{background:rgba(255,184,74,.18);color:var(--amber);padding:0 .25em;border-radius:5px;font-weight:700}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:rgba(92,200,255,.14);color:var(--arc);padding:.05em .35em;border-radius:5px}
+.list{display:grid;gap:clamp(6px,1.1vh,12px);padding:0;margin:0;list-style:none}
+.list li{background:var(--card);border-left:5px solid var(--arc);border-radius:10px;padding:clamp(8px,1.3vh,14px) clamp(12px,2vw,20px)}
+.f{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
+.f.show{opacity:1;transform:none}
+.build .f{opacity:.28;transform:none}
+.build .f.show{opacity:.5}
+.build .f.cur{opacity:1;border-left-color:var(--amber);background:#22405f;transform:scale(1.015)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,22px)}
+.warn li{border-left-color:var(--warn);background:#2c1f26}
+.warn li::before{content:"⚠ ";color:var(--warn)}
+.chk li{display:flex;gap:12px;align-items:flex-start;cursor:pointer;user-select:none;border-left-color:var(--line)}
+.chk li .box{flex:none;width:1.2em;height:1.2em;border:2px solid var(--dim);border-radius:6px;margin-top:.2em;display:grid;place-items:center;font-size:.8em;line-height:1}
+.chk li.on{border-left-color:var(--ok)}
+.chk li.on .box{background:var(--ok);border-color:var(--ok);color:#06210f}
+.chk li.on .box::after{content:"✓"}
+.counter{font-size:clamp(15px,2vw,20px);color:var(--dim)}
+.counter b{color:var(--ok)}
+table.t{border-collapse:collapse;width:100%;font-size:clamp(14px,2vw,22px)}
+.t th{background:#22405f;color:var(--amber);text-align:left;padding:10px 12px;position:sticky;top:0}
+.t td{padding:10px 12px;border-top:1px solid var(--line)}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover{background:rgba(92,200,255,.08)}
+.t tbody tr.sel{background:rgba(255,184,74,.16);outline:2px solid var(--amber)}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:clamp(10px,1.6vh,16px) clamp(12px,2vw,20px);font-size:clamp(15px,2vw,23px);line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--arc)}
+.opt .k{display:inline-block;width:1.7em;color:var(--dim);font-weight:700}
+.opt.right{border-color:var(--ok);background:rgba(111,224,160,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,127,115,.14)}
+.fb{min-height:1.6em;font-size:clamp(16px,2.2vw,24px);font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.rub{display:grid;gap:12px}
+.rrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rrow h3{margin-bottom:8px;color:var(--ink);font-size:clamp(16px,2.1vw,22px)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lv button{text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:clamp(12px,1.5vw,16px);line-height:1.4}
+.lv button b{display:block;color:var(--amber);font-size:1.3em}
+.lv button.sel{border-color:var(--amber);background:#2a3f58}
+@media (max-width:760px){.lv{grid-template-columns:1fr 1fr}}
+.total{font-size:clamp(20px,3vw,32px);font-weight:700}
+.nav{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
+.nav .big{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:clamp(16px,2.2vw,22px);font-weight:700}
+.nav .big:hover:not(:disabled){border-color:var(--arc)}
+.nav .big.go{background:linear-gradient(90deg,#1f6f9f,#2a8fc4);border-color:#3aa7de}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .hint{font-size:13px;color:var(--dim);min-width:7em;text-align:center}
+#menu{position:fixed;inset:0;background:rgba(5,10,16,.8);display:none;z-index:9;padding:20px;overflow:auto}
+#menu.on{display:block}
+#menu .box{max-width:760px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+#menu button.i{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 6px;font-size:16px}
+#menu button.i:hover{background:rgba(92,200,255,.08)}
+#menu .n{color:var(--dim);min-width:2.5em}
+.big-num{font-size:clamp(40px,8vw,90px);font-weight:700;color:var(--amber);line-height:1}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;background:rgba(92,200,255,.15);color:var(--arc);font-size:.8em;font-weight:700;margin-right:6px}
+.sbadge{display:inline-block;min-width:2.6em;text-align:center;border-radius:6px;background:#22405f;color:var(--amber);font-weight:700;font-size:.8em;margin-right:8px;padding:0 6px}
+</style>
+</head>
+<body>
+<div id="deck">
+  <div><div class="top"><b id="unitlab"></b><span class="sp"></span><span id="count"></span><button id="bdiag" title="เปิดแบบงานเทคนิค ISO" style="border-color:#ffb84a;color:#ffb84a;font-weight:700">📐 แบบงาน ISO</button><a href="../../../welding-sheetmetal-20100-1004.html" style="border:1px solid #2c4560;border-radius:8px;padding:4px 10px;color:#9db3c9;text-decoration:none;font-size:14px">← กลับหน้าวิชา</a><button id="bmenu" title="สารบัญ (M)">☰ สารบัญ</button><button id="bfs" title="เต็มจอ (F)">⛶</button></div><div class="prog"><i id="bar"></i></div></div>
+  <div id="slides"></div>
+  <div class="nav"><button class="big" id="prev">◀ ย้อน</button><span class="hint" id="hint">← →</span><button class="big go" id="next">ถัดไป ▶</button></div>
+</div>
+<div id="menu"><div class="box"><h3 style="margin-bottom:8px">สารบัญ แตะเพื่อกระโดดไปหน้านั้น</h3><div id="menulist"></div><p class="dim" style="font-size:14px;margin-top:10px">ปุ่มลัด: ← → เลื่อน, M สารบัญ, F เต็มจอ, Esc ปิด</p></div></div>
+<script>
+const U = [{"no": 1, "name": "งานเชื่อมไฟฟ้าแท่นวางหัวแร้งบัดกรี", "lo": "เชื่อมไฟฟ้าต่อตัวทีท่าราบประกอบแท่นวางหัวแร้งบัดกรีตามแบบด้วยความปลอดภัย และส่งมอบให้ผู้ใช้นำไปใช้งานได้จริง", "link": "", "product": "แท่นวางหัวแร้งบัดกรีจากแผ่นเหล็ก เชื่อมต่อตัวทีท่าราบ ส่งมอบให้ห้องปฏิบัติการช่างอิเล็กทรอนิกส์ใช้งานจริง", "weeks": [1, 3], "kobjs": ["1.1.1 บอกชนิดของอุปกรณ์ป้องกันอันตรายส่วนบุคคลในงานเชื่อมได้", "1.1.2 อธิบายวิธีตรวจสภาพและสวมใส่อุปกรณ์ป้องกันอันตรายส่วนบุคคลได้", "1.1.4 อธิบายอันตรายจากไฟฟ้าในงานเชื่อมได้", "1.1.5 อธิบายอันตรายจากแสงอาร์กและความร้อนได้", "1.1.6 อธิบายอันตรายจากควันและแก๊สเชื่อมได้", "1.1.7 เลือกถังดับเพลิงให้เหมาะกับชนิดของเพลิงได้", "1.2.1 บอกส่วนประกอบของเครื่องเชื่อมไฟฟ้าได้", "1.2.2 อธิบายวิธีต่อสายเชื่อมและสายดินได้", "1.2.3 อธิบายความหมายของรหัสลวดเชื่อมได้", "1.2.4 เลือกกระแสเชื่อมจากตารางกระแสเชื่อมได้", "1.2.6 อธิบายวิธีจุดอาร์กและการรักษาระยะอาร์กได้", "1.3.1 บอกขนาดแบบแท่นวางหัวแร้งบัดกรีได้", "1.3.2 อธิบายรายละเอียดชิ้นส่วนแบบแท่นวางหัวแร้งบัดกรีได้", "1.3.3 อธิบายวิธีร่างแบบและตัดแผ่นเหล็กได้ถูกต้อง", "1.3.6 อธิบายลำดับการเชื่อมยึดรอยต่อตัวทีได้", "1.3.7 อธิบายมุมลวดเชื่อมในการเชื่อมต่อตัวทีท่าราบได้", "1.3.10 อธิบายลักษณะแนวเชื่อมที่ผ่านเกณฑ์ได้", "1.3.11 บอกข้อบกพร่องของแนวเชื่อมที่ตรวจด้วยสายตาได้"], "topics": [{"title": "1.1 ความปลอดภัยและอาชีวอนามัยในงานเชื่อม", "subs": [{"title": "1.1.1 ชนิดของอุปกรณ์ป้องกันอันตรายส่วนบุคคล", "items": [{"kind": "text", "frags": ["หน้ากากเชื่อมหรือหมวกเชื่อม ใช้เลนส์กรองแสงเบอร์ 10-12 สำหรับงานเชื่อมไฟฟ้า"]}, {"kind": "text", "frags": ["ถุงมือหนัง เสื้อหนังหรือเสื้อผ้าฝ้ายแขนยาว ผ้ากันเปลวไฟ และรองเท้านิรภัย"]}, {"kind": "text", "frags": ["แว่นตานิรภัยสำหรับงานเคาะสแลกและงานเจียระไน ที่ครอบหูหรือปลั๊กอุดหูเมื่อเสียงดัง"]}]}, {"title": "1.1.2 วิธีตรวจสภาพและสวมใส่", "items": [{"kind": "text", "frags": ["ตรวจเลนส์ไม่แตกร้าว หน้ากากไม่มีรูรั่วแสง ถุงมือไม่ขาดหรือเปียก"]}, {"kind": "text", "frags": ["ติดกระดุมคอและแขนเสื้อ ไม่พับขากางเกง ไม่พกไฟแช็กหรือวัตถุไวไฟในกระเป๋า"]}]}, {"title": "1.1.4 อันตรายจากไฟฟ้า", "items": [{"kind": "text", "frags": ["ไฟฟ้าดูดเกิดจากสายเชื่อมชำรุด มือหรือพื้นเปียก และการต่อสายดินไม่ถูกต้อง"]}, {"kind": "text", "frags": ["ป้องกันโดยตรวจสายก่อนใช้ ยืนบนพื้นแห้ง ปิดสวิตช์เครื่องเมื่อพักงานหรือเปลี่ยนงาน"]}]}, {"title": "1.1.5 อันตรายจากแสงอาร์กและความร้อน", "items": [{"kind": "text", "frags": ["แสงอาร์กมีรังสีอัลตราไวโอเลตและอินฟราเรด ทำให้ตาอักเสบและผิวไหม้"]}, {"kind": "text", "frags": ["สะเก็ดไฟและชิ้นงานร้อนทำให้เกิดแผลไหม้ ใช้คีมจับชิ้นงานและเขียนคำว่า ร้อน กำกับ"]}]}, {"title": "1.1.6 อันตรายจากควันและแก๊สเชื่อม", "items": [{"kind": "text", "frags": ["ควันเชื่อมมีอนุภาคโลหะและแก๊สที่ระคายเคืองทางเดินหายใจ"]}, {"kind": "text", "frags": ["เชื่อมในที่อากาศถ่ายเทหรือใช้พัดลมดูดควัน ไม่ก้มหน้าเข้าหากลุ่มควัน และไม่เชื่อมเหล็กชุบสังกะสีในที่อับ"]}]}, {"title": "1.1.7 ชนิดของถังดับเพลิง", "items": [{"kind": "text", "frags": ["เพลิงประเภท A ของแข็ง ประเภท B ของเหลวไวไฟ ประเภท C อุปกรณ์ไฟฟ้า"]}, {"kind": "text", "frags": ["ถังผงเคมีแห้ง ABC ใช้ได้กับเพลิง A B C ถังคาร์บอนไดออกไซด์ใช้กับเพลิง B และ C"]}]}], "items": []}, {"title": "1.2 งานเตรียมเครื่องเชื่อมไฟฟ้าและเชื่อมเดินแนว", "subs": [{"title": "1.2.1 ส่วนประกอบของเครื่องเชื่อมไฟฟ้า", "items": [{"kind": "text", "frags": ["ตัวเครื่อง สวิตช์เปิดปิด ปุ่มปรับกระแส ขั้วต่อสาย สายเชื่อม หัวจับลวดเชื่อม สายดินและคีมจับสายดิน"]}, {"kind": "text", "frags": ["เครื่องเชื่อมแบบหม้อแปลงให้กระแสสลับ (AC) เครื่องเชื่อมแบบอินเวอร์เตอร์ให้กระแสตรง (DC)"]}]}, {"title": "1.2.2 สายเชื่อมและสายดิน", "items": [{"kind": "text", "frags": ["ต่อหัวจับลวดเชื่อมและคีมจับสายดินเข้ากับขั้วของเครื่องให้แน่น"]}, {"kind": "text", "frags": ["หนีบคีมจับสายดินที่โต๊ะเชื่อมหรือชิ้นงานบริเวณที่สะอาดและใกล้แนวเชื่อม"]}]}, {"title": "1.2.3 รหัสลวดเชื่อม", "items": [{"kind": "text", "frags": ["E6013: E คือลวดเชื่อมไฟฟ้า 60 คือความต้านแรงดึงต่ำสุด 60,000 ปอนด์ต่อตารางนิ้ว"]}, {"kind": "text", "frags": ["เลข 1 คือเชื่อมได้ทุกท่า เลข 3 คือชนิดของฟลักซ์และกระแสที่ใช้ได้ทั้ง AC และ DC"]}]}, {"title": "1.2.4 กระแสเชื่อม", "items": [{"kind": "text", "frags": ["เลือกขนาดลวดเชื่อมตามความหนาของแผ่นเหล็ก แล้วเปิดตารางของผู้ผลิตลวดเชื่อม"]}, {"kind": "text", "frags": ["ตัวอย่างลวด E6013: 2.6 มม. ประมาณ 60-90 แอมแปร์ 3.2 มม. ประมาณ 90-130 แอมแปร์ (ตารางมาตรฐาน E6013: Ø2.0 = 40–65 A · Ø2.6 = 60–90 A · Ø3.2 = 90–130 A · Ø4.0 = 130–180 A)"]}]}, {"title": "1.2.6 การจุดอาร์ก", "items": [{"kind": "text", "frags": ["จุดอาร์กได้ 2 วิธี คือ แบบขีดและแบบเคาะ"]}, {"kind": "text", "frags": ["รักษาระยะอาร์กประมาณเท่ากับขนาดลวดเชื่อม เอียงลวดเชื่อม 70-80 องศาไปทางทิศทางเดินลวด และเดินลวดด้วยความเร็วสม่ำเสมอ"]}]}], "items": []}, {"title": "1.3 งานเชื่อมประกอบแท่นวางหัวแร้งบัดกรี", "subs": [{"title": "1.3.1 ขนาด", "items": [{"kind": "text", "frags": ["อ่านขนาดความกว้าง ความยาว ความสูง และความหนาของแผ่นเหล็กจากแบบ"]}, {"kind": "text", "frags": ["ขนาดมาตรฐาน: แผ่นฐาน 120×160×4.5 มม. · แผ่นตั้ง 80×120×4.5 มม. · ขาแขวน Ø8 มม. · ฟิลเล็ตสองด้าน a3 (ISO 2553)"]}]}, {"title": "1.3.2 รายละเอียดชิ้นส่วน", "items": [{"kind": "text", "frags": ["แท่นประกอบด้วยแผ่นฐาน แผ่นตั้ง และขาแขวนหัวแร้ง"]}, {"kind": "text", "frags": ["ตารางรายการชิ้นส่วนบอกจำนวน วัสดุ และขนาดของแต่ละชิ้น"]}]}, {"title": "1.3.3 งานร่างแบบ", "items": [{"kind": "text", "frags": ["ใช้ฉาก บรรทัดเหล็ก และเหล็กขีด ร่างแบบจากขอบอ้างอิงเดียวกัน แล้วตอกเหล็กนำศูนย์ที่มุม"]}, {"kind": "text", "frags": ["ตัดด้วยเครื่องตัดไฟเบอร์โดยจับยึดชิ้นงานให้แน่น ตัดด้านนอกเส้นร่างแบบ และไม่ยืนแนวเดียวกับใบตัด"]}]}, {"title": "1.3.6 การเชื่อมยึด", "items": [{"kind": "text", "frags": ["เชื่อมยึดที่ปลายทั้งสองด้านก่อน แล้วจึงเชื่อมยึดตรงกลาง จุดเชื่อมยึดยาวประมาณ 10-15 มม."]}, {"kind": "text", "frags": ["ตรวจฉากหลังเชื่อมยึดทุกครั้งก่อนเชื่อมจริง"]}]}, {"title": "1.3.7 มุมลวดเชื่อม", "items": [{"kind": "text", "frags": ["ลวดเชื่อมทำมุม 45 องศากับแผ่นเหล็กทั้งสองแผ่น"]}, {"kind": "text", "frags": ["เอียงลวดเชื่อม 70-80 องศาไปทางทิศทางเดินลวด เพื่อให้ขาเชื่อมทั้งสองด้านเท่ากัน"]}]}, {"title": "1.3.10 ลักษณะแนวเชื่อมที่ดี", "items": [{"kind": "text", "frags": ["แนวเชื่อมกว้างสม่ำเสมอ เกล็ดแนวเชื่อมละเอียด ขาเชื่อมเท่ากัน และหลอมละลายติดขอบดี"]}]}, {"title": "1.3.11 ข้อบกพร่องของแนวเชื่อม", "items": [{"kind": "text", "frags": ["รอยกัดแหว่ง รูพรุน แนวเชื่อมล้น สะเก็ดเชื่อม รอยแตก และแนวเชื่อมไม่เต็ม"]}]}], "items": []}], "sheets": [{"objs": ["1.1.3 สวมใส่อุปกรณ์ป้องกันอันตรายส่วนบุคคลได้ถูกต้อง", "1.1.8 ใช้ถังดับเพลิงดับไฟจำลองได้ถูกต้อง"], "tools": ["หน้ากากเชื่อม ถุงมือหนัง เสื้อหนัง รองเท้านิรภัย แว่นตานิรภัย", "ถังดับเพลิงชนิดผงเคมีแห้งสำหรับฝึก", "ถาดไฟจำลอง"], "caution": ["ฝึกดับไฟในพื้นที่โล่งภายใต้การควบคุมของครู", "ยืนเหนือลมห่างจากไฟ 2-3 เมตร"], "steps": ["ตรวจสภาพอุปกรณ์ป้องกันอันตรายส่วนบุคคลทีละชิ้นตามแบบตรวจ", "สวมใส่อุปกรณ์ครบชุด แล้วให้เพื่อนตรวจตามแบบตรวจ", "ตรวจเข็มแรงดันถังดับเพลิงให้อยู่ในแถบสีเขียว", "ดึงสลัก เล็งหัวฉีดที่ฐานของไฟ บีบคันบังคับ และส่ายหัวฉีดซ้ายขวาจนไฟดับ", "รายงานผลและเก็บอุปกรณ์เข้าที่"], "id": "1.1", "week": 1, "name": "ความปลอดภัยและอาชีวอนามัยในงานเชื่อม"}, {"objs": ["1.2.5 ต่อสายและปรับกระแสเครื่องเชื่อมไฟฟ้าได้", "1.2.7 จุดอาร์กได้", "1.2.8 เชื่อมเดินแนวท่าราบได้"], "tools": ["เครื่องเชื่อมไฟฟ้า หัวจับลวดเชื่อม คีมจับสายดิน", "ค้อนเคาะสแลก แปรงลวด คีมจับชิ้นงาน", "อุปกรณ์ป้องกันอันตรายส่วนบุคคลครบชุด", "แผ่นเหล็กกล้าคาร์บอนหนา 6 มม. ขนาด 100 x 150 มม.", "ลวดเชื่อม E6013 ขนาด 3.2 มม."], "caution": ["ปิดสวิตช์เครื่องก่อนต่อหรือถอดสาย", "ห้ามมองแสงอาร์กด้วยตาเปล่า และเตือนเพื่อนก่อนจุดอาร์ก"], "steps": ["ตรวจสายเชื่อมและสายดินว่าไม่ชำรุด แล้วต่อเข้ากับเครื่อง", "หนีบคีมจับสายดินที่โต๊ะเชื่อม ปรับกระแสตามตารางกระแสเชื่อม", "ทำความสะอาดแผ่นเหล็ก ขีดเส้นแนวเชื่อมห่างกัน 15 มม.", "ฝึกจุดอาร์กแบบขีดและแบบเคาะจนจุดติดทุกครั้ง", "เชื่อมเดินแนวตามเส้นที่ขีดไว้ เคาะสแลกและแปรงทุกแนว", "ตรวจแนวเชื่อมกับแบบประเมิน แล้วฝึกซ้ำจนผ่านเกณฑ์"], "id": "1.2", "week": 2, "name": "งานเตรียมเครื่องเชื่อมไฟฟ้าและเชื่อมเดินแนว"}, {"objs": ["1.3.4 ร่างแบบแผ่นเหล็กได้", "1.3.5 ตัดแผ่นเหล็กได้ถูกต้อง", "1.3.8 เชื่อมยึดชิ้นส่วนแท่นวางหัวแร้งได้", "1.3.9 เชื่อมต่อตัวทีท่าราบได้", "1.3.12 ตรวจสอบแนวเชื่อมด้วยสายตาได้", "1.3.13 เจียระไนตกแต่งแท่นวางหัวแร้งได้ถูกต้อง", "1.3.14 ส่งมอบแท่นวางหัวแร้งพร้อมจัดเก็บพื้นที่ตามหลัก 5ส ได้"], "tools": ["เครื่องเชื่อมไฟฟ้า เครื่องตัดไฟเบอร์ เครื่องเจียระไนมือ", "ฉาก บรรทัดเหล็ก เหล็กขีด เหล็กนำศูนย์ ค้อน", "ปากกาจับงาน แคลมป์ ค้อนเคาะสแลก แปรงลวด", "แผ่นเหล็กกล้าคาร์บอนตามแบบงาน แผ่นเหล็กกล้าคาร์บอน SS400 หนา 4.5 มม. (ฐาน 120×160 มม., ตั้ง 80×120 มม.) + เหล็กเส้น Ø8 มม.", "ลวดเชื่อม E6013 ขนาด 2.6 หรือ 3.2 มม."], "caution": ["สวมแว่นตานิรภัยทุกครั้งที่ตัดและเจียระไน", "ใช้คีมจับชิ้นงานที่เพิ่งเชื่อม ห้ามจับด้วยมือ"], "steps": ["อ่านแบบและตรวจรายการชิ้นส่วน", "ร่างแบบลงบนแผ่นเหล็ก แล้วตัดชิ้นส่วนตามแบบ ลบคมทุกชิ้น", "ประกอบชิ้นส่วนด้วยแคลมป์ ตรวจฉาก แล้วเชื่อมยึดตามลำดับ", "เชื่อมต่อตัวทีท่าราบทุกแนวตามแบบ เคาะสแลกทุกแนว", "ตรวจแนวเชื่อมด้วยสายตาและบันทึกข้อบกพร่อง", "เจียระไนตกแต่งขอบคมและสะเก็ด แล้วส่งมอบพร้อมแบบประเมิน"], "id": "1.3", "week": 3, "name": "งานเชื่อมประกอบแท่นวางหัวแร้งบัดกรี"}], "rubric": [{"item": "1. การตัดชิ้นส่วน (1.3.5)", "lv": {"4": "ทุกชิ้นคลาดเคลื่อนไม่เกิน ±1 มม.", "3": "เกินเกณฑ์ 1 ชิ้น", "2": "เกินเกณฑ์ 2 ชิ้น", "1": "เกินเกณฑ์มากกว่า 2 ชิ้น"}}, {"item": "2. การเชื่อมยึดและความได้ฉาก (1.3.8)", "lv": {"4": "ได้ฉากทุกมุม จุดเชื่อมยึดครบตามแบบ", "3": "ไม่ได้ฉาก 1 มุม", "2": "ไม่ได้ฉาก 2 มุม", "1": "ไม่ได้ฉากมากกว่า 2 มุม"}}, {"item": "3. แนวเชื่อมต่อตัวที (1.3.9)", "lv": {"4": "ขาเชื่อมเท่ากัน ไม่มีรอยกัดแหว่งและรูพรุน", "3": "มีข้อบกพร่อง 1 จุด", "2": "มีข้อบกพร่อง 2-3 จุด", "1": "มีข้อบกพร่องมากกว่า 3 จุด"}}, {"item": "4. การตกแต่งชิ้นงาน (1.3.13)", "lv": {"4": "ไม่มีขอบคม สะเก็ด และสแลก", "3": "เหลือ 1 จุด", "2": "เหลือ 2-3 จุด", "1": "เหลือมากกว่า 3 จุด"}}, {"item": "5. การส่งมอบและ 5ส (1.3.14)", "lv": {"4": "ส่งตรงเวลา พื้นที่สะอาด เครื่องมือครบ", "3": "ส่งตรงเวลา ขาด 1 ข้อ", "2": "ส่งช้าไม่เกิน 1 คาบ", "1": "ส่งช้ากว่า 1 คาบ"}}], "qs": [{"q": "อุปกรณ์ใดใช้ป้องกันดวงตาและใบหน้าจากแสงอาร์กขณะเชื่อมไฟฟ้า", "c": ["แว่นตานิรภัยเลนส์ใส", "หน้ากากเชื่อมเลนส์กรองแสงเบอร์ 10-12", "แว่นกันแดด", "หน้ากากอนามัย", "ที่ครอบหู"], "a": 1, "obj": "1.1.1"}, {"q": "ข้อใดเป็นการตรวจสภาพหน้ากากเชื่อมก่อนใช้งานที่ถูกต้อง", "c": ["ดูว่าสีหน้ากากสวยงาม", "ตรวจเฉพาะสายรัดศีรษะ", "ชั่งน้ำหนักหน้ากาก", "ล้างหน้ากากด้วยน้ำมัน", "ตรวจว่าเลนส์ไม่แตกร้าวและไม่มีรูรั่วแสง"], "a": 4, "obj": "1.1.2"}, {"q": "สาเหตุใดทำให้เกิดอันตรายจากไฟฟ้าดูดในงานเชื่อมมากที่สุด", "c": ["ใช้ลวดเชื่อมขนาดเล็ก", "เชื่อมในห้องที่มีพัดลม", "ยืนเชื่อมบนพื้นเปียกโดยสายเชื่อมชำรุด", "สวมถุงมือหนังแห้ง", "ปิดสวิตช์เครื่องเมื่อพักงาน"], "a": 2, "obj": "1.1.4"}, {"q": "แสงอาร์กทำให้เกิดอาการตาอักเสบเพราะมีรังสีชนิดใด", "c": ["รังสีอัลตราไวโอเลต", "รังสีเอกซ์", "รังสีแกมมา", "คลื่นวิทยุ", "แสงสีเขียว"], "a": 0, "obj": "1.1.5"}, {"q": "ข้อใดเป็นวิธีลดอันตรายจากควันเชื่อมที่ถูกต้อง", "c": ["ก้มหน้าใกล้แนวเชื่อมเพื่อมองให้ชัด", "เชื่อมในห้องปิดทึบ", "เชื่อมเหล็กชุบสังกะสีในที่อับ", "เชื่อมในที่อากาศถ่ายเทหรือใช้พัดลมดูดควัน", "กลั้นหายใจขณะเชื่อม"], "a": 3, "obj": "1.1.6"}, {"q": "ถ้าเกิดไฟไหม้ที่สายไฟของเครื่องเชื่อม ควรเลือกถังดับเพลิงชนิดใด", "c": ["ถังน้ำสะสมแรงดัน", "ถังผงเคมีแห้ง ABC หรือถังคาร์บอนไดออกไซด์", "ถังโฟมสำหรับเพลิงประเภท A", "ทรายเปียก", "ถังน้ำธรรมดา"], "a": 1, "obj": "1.1.7"}, {"q": "ส่วนใดของเครื่องเชื่อมไฟฟ้าทำหน้าที่จับลวดเชื่อม", "c": ["คีมจับสายดิน", "ขั้วต่อสายดิน", "ปุ่มปรับกระแส", "สวิตช์เปิดปิด", "หัวจับลวดเชื่อม"], "a": 4, "obj": "1.2.1"}, {"q": "ข้อใดเป็นการต่อสายดินที่ถูกต้อง", "c": ["หนีบคีมจับสายดินที่ด้ามค้อน", "พันสายดินรอบตัวผู้เชื่อม", "หนีบที่โต๊ะเชื่อมหรือชิ้นงานบริเวณที่สะอาดและใกล้แนวเชื่อม", "ไม่ต้องต่อสายดิน", "หนีบที่บริเวณที่มีสีหรือสนิมหนา"], "a": 2, "obj": "1.2.2"}, {"q": "ลวดเชื่อมรหัส E6013 ตัวเลข 60 หมายถึงอะไร", "c": ["ความต้านแรงดึงต่ำสุด 60,000 ปอนด์ต่อตารางนิ้ว", "ขนาดลวด 6.0 มม.", "ใช้กระแส 60 แอมแปร์", "ความยาวลวด 60 ซม.", "เชื่อมได้ 60 แนว"], "a": 0, "obj": "1.2.3"}, {"q": "จากตารางกระแสเชื่อม ลวด E6013 ขนาด 3.2 มม. ควรใช้กระแสประมาณเท่าใด", "c": ["20-40 แอมแปร์", "40-60 แอมแปร์", "90-130 แอมแปร์", "180-220 แอมแปร์", "250-300 แอมแปร์"], "a": 2, "obj": "1.2.4"}, {"q": "การจุดอาร์กมีกี่วิธี อะไรบ้าง", "c": ["1 วิธี คือแบบกด", "2 วิธี คือแบบขีดและแบบเคาะ", "2 วิธี คือแบบหมุนและแบบดึง", "3 วิธี คือแบบขีด แบบเคาะ และแบบจุ่ม", "ไม่ต้องจุดอาร์ก"], "a": 1, "obj": "1.2.6"}, {"q": "ระยะอาร์กที่เหมาะสมในการเชื่อมเดินแนวควรเป็นเท่าใด", "c": ["ยิ่งห่างยิ่งดี", "ประมาณ 3 เท่าของขนาดลวดเชื่อม", "แตะชิ้นงานตลอดเวลา", "ห่าง 20 มม.", "ประมาณเท่ากับขนาดลวดเชื่อม"], "a": 4, "obj": "1.2.6"}, {"q": "ตัวเลขบอกขนาดในแบบงานที่ไม่ได้ระบุหน่วย หมายถึงหน่วยใด", "c": ["เซนติเมตร", "เมตร", "มิลลิเมตร", "นิ้ว", "ฟุต"], "a": 2, "obj": "1.3.1"}, {"q": "ข้อมูลจำนวน วัสดุ และขนาดของแต่ละชิ้นส่วนแท่นวางหัวแร้ง อ่านได้จากส่วนใดของแบบ", "c": ["ตารางรายการชิ้นส่วน", "เส้นกรอบ", "เส้นศูนย์กลาง", "มาตราส่วน", "ชื่อผู้เขียนแบบ"], "a": 0, "obj": "1.3.2"}, {"q": "ข้อใดเป็นวิธีตัดแผ่นเหล็กด้วยเครื่องตัดไฟเบอร์ที่ถูกต้อง", "c": ["ใช้มือจับชิ้นงานขณะตัด", "ยืนแนวเดียวกับใบตัด", "ตัดทับเส้นร่างแบบด้านใน", "จับยึดชิ้นงานให้แน่น ตัดด้านนอกเส้นร่างแบบ และไม่ยืนแนวเดียวกับใบตัด", "ไม่ต้องสวมแว่นตา"], "a": 3, "obj": "1.3.3"}, {"q": "ลำดับการเชื่อมยึดรอยต่อตัวทีที่ถูกต้องคือข้อใด", "c": ["เชื่อมยึดตรงกลางก่อนแล้วจึงปลาย", "เชื่อมยึดปลายทั้งสองด้านก่อน แล้วจึงตรงกลาง", "เชื่อมเต็มแนวโดยไม่เชื่อมยึด", "เชื่อมยึดด้านเดียว", "เชื่อมยึดหลังเชื่อมจริง"], "a": 1, "obj": "1.3.6"}, {"q": "การเชื่อมต่อตัวทีท่าราบ ลวดเชื่อมควรทำมุมกับแผ่นเหล็กทั้งสองแผ่นเท่าใด", "c": ["15 องศา", "30 องศา", "45 องศา", "60 องศา", "90 องศา"], "a": 2, "obj": "1.3.7"}, {"q": "ข้อใดเป็นลักษณะแนวเชื่อมที่ผ่านเกณฑ์", "c": ["แนวเชื่อมกว้างไม่เท่ากัน", "มีรูพรุนเล็กน้อย", "แนวเชื่อมกว้างสม่ำเสมอ ขาเชื่อมเท่ากัน หลอมติดขอบดี", "มีรอยกัดแหว่งที่ขอบ", "มีสแลกติดค้าง"], "a": 2, "obj": "1.3.10"}, {"q": "ข้อใดเป็นข้อบกพร่องของแนวเชื่อมที่ตรวจได้ด้วยสายตา", "c": ["รอยกัดแหว่ง", "ความแข็งของเนื้อโลหะ", "ส่วนผสมทางเคมี", "ความต้านแรงดึง", "โครงสร้างผลึก"], "a": 0, "obj": "1.3.11"}], "kpoints": 6, "spoints": 5}];
+const FORMS_NOTE = "ทำแบบทดสอบท้ายหน่วยใน Google Forms ตามลิงก์ที่ครูโพสต์ใน Classroom";
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// เน้นตัวเลขพร้อมหน่วย และรหัสมาตรฐาน
+const UNIT = '(?:องศาเซลเซียส|องศา|มม\\.|ซม\\.|ลิตร/นาที|ลิตร|เมตร|แอมแปร์|วินาที|นาที|ชั่วโมง|โวลต์|เท่า|เบอร์|ร้อยละ|%|A\\b|V\\b|kg|กก\\.)';
+const RE_NUM = new RegExp('(\\d+(?:[.,]\\d+)?(?:\\s?[–\\-]\\s?\\d+(?:[.,]\\d+)?)?\\s?' + UNIT + ')', 'g');
+const RE_CODE = /\b([A-Z]{2,}[A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)+|[1-6]F\([A-Z]{2}\)|DCEN|DCEP|GTAW|AWS|ISO)\b/g;
+function hl(s){ let t = esc(s); t = t.replace(RE_NUM,'<mark>$1</mark>'); t = t.replace(RE_CODE,(m)=>'<code>'+m+'</code>'); return t; }
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+const slides = [];   // {node, frags:[], shown, title, unit}
+let score = {}, tools = {};
+function add(unit, title, build, opts = {}) {
+  const node = el('section', 'slide' + (opts.build ? ' build' : ''));
+  const wrap = el('div', 'wrap'); node.appendChild(wrap);
+  build(wrap, node);
+  document.getElementById('slides').appendChild(node);
+  slides.push({ node, unit, title, frags: [...node.querySelectorAll('.f')], shown: 0 });
+}
+function listFrag(items, cls) {
+  const ul = el('ul', 'list ' + (cls || ''));
+  items.forEach(t => ul.appendChild(el('li', 'f', hl(t))));
+  return ul;
+}
+function chunkFrags(frags, budget) {
+  const out = []; let cur = [], tot = 0;
+  frags.forEach(f => { if (cur.length && tot + f.length > budget) { out.push(cur); cur = []; tot = 0; } cur.push(f); tot += f.length; });
+  if (cur.length) out.push(cur); return out;
+}
+
+U.forEach(u => {
+  const ul = `หน่วยที่ ${u.no}`;
+  // 1 ปก
+  add(ul, 'ปก', w => {
+    w.appendChild(el('div', 'tag', `20100-1004 งานเชื่อมและโลหะแผ่นเบื้องต้น · ${ul} · สัปดาห์ที่ ${u.weeks[0]}${u.weeks[1] != u.weeks[0] ? '–' + u.weeks[1] : ''}`));
+    w.appendChild(el('h1', '', esc(u.name)));
+    w.appendChild(el('p', 'dim', 'สไลด์โต้ตอบ: กด → หรือปุ่ม "ถัดไป" ทีละจังหวะ ตอบคำถามระหว่างทาง และประเมินตนเองท้ายหน่วย<br>วิทยาลัยการอาชีพบุรีรัมย์ · นายธานี ชมสุข'));
+  });
+  // 2 เป้าหมาย
+  add(ul, 'เรียนแล้วทำอะไรได้', w => {
+    w.appendChild(el('div', 'tag', 'เป้าหมายของหน่วย'));
+    w.appendChild(el('h2', '', 'เรียนหน่วยนี้แล้วทำอะไรได้'));
+    const ls = el('ul', 'list');
+    [['ผลลัพธ์', u.lo], ['มาตรฐานและงานจริง', u.link], ['ชิ้นงานของหน่วย', u.product]].filter(x => x[1]).forEach(([k, v]) => ls.appendChild(el('li', 'f', `<span class="pill">${k}</span>${esc(v)}`)));
+    w.appendChild(ls);
+  });
+  // 3 จุดประสงค์ความรู้ (ติ๊กเมื่อทำได้)
+  const chkSlide = (title, tag, items, key) => chunkFrags(items, 260).forEach((part, pi, arr) => add(ul, title, w => {
+    w.appendChild(el('div', 'tag', tag + (arr.length > 1 ? ` (${pi + 1}/${arr.length})` : '')));
+    w.appendChild(el('h2', '', title));
+    const ls = el('ul', 'list chk'); const cnt = el('p', 'counter', '');
+    const upd = () => { const n = ls.querySelectorAll('.on').length; cnt.innerHTML = `ติ๊กข้อที่ตอบหรือทำได้แล้ว: <b>${n}</b> / ${part.length}`; };
+    part.forEach(t => { const li = el('li', '', `<span class="box"></span><span>${hl(t)}</span>`); li.onclick = () => { li.classList.toggle('on'); upd(); }; ls.appendChild(li); });
+    w.appendChild(ls); w.appendChild(cnt); upd();
+  }));
+  chkSlide('จุดประสงค์ด้านความรู้ของหน่วย', 'ตรวจตัวเองก่อนเรียน', u.kobjs.map(s => s.replace(/^[\d.]+ /, '')), 'k');
+
+  // 4 เนื้อหา + ข้อสอบย่อย
+  u.topics.forEach(tp => {
+    const tno = tp.title.split(' ')[0];
+    add(ul, tp.title, w => {
+      w.appendChild(el('div', 'tag', `${ul} · หัวข้อ`));
+      w.appendChild(el('h1', '', esc(tp.title.replace(/^[\d.]+ /, ''))));
+    });
+    const pushItems = (title, sub, items) => {
+      const texts = []; items.forEach(it => { if (it.kind === 'text') texts.push(...it.frags); });
+      chunkFrags(texts, 330).forEach((part, pi) => add(ul, title, w => {
+        w.appendChild(el('div', 'tag', esc(sub) + (pi ? ' (ต่อ)' : '')));
+        w.appendChild(el('h2', '', esc(title)));
+        w.appendChild(listFrag(part));
+      }));
+      items.filter(it => it.kind === 'table').forEach(it => add(ul, it.caption || title, w => {
+        w.appendChild(el('div', 'tag', esc(sub)));
+        w.appendChild(el('h2', '', esc(it.caption || title)));
+        const tw = el('div', 'tw'); const t = el('table', 't');
+        t.innerHTML = '<thead><tr>' + it.rows[0].map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' + it.rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+        t.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => { t.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); });
+        tw.appendChild(t); w.appendChild(tw);
+        w.appendChild(el('p', 'dim', 'แตะแถวเพื่อเน้นค่าที่ต้องใช้ ค่าในตารางเป็นค่าเริ่มต้น ปรับตามเครื่องจริง'));
+      }));
+    };
+    pushItems(tp.title.replace(/^[\d.]+ /, ''), tp.title, tp.items);
+    tp.subs.forEach(s => {
+      const st = s.title.replace(/^[\d.]+ /, '');
+      if (!s.implicit) pushItems(st, s.title.split(' ')[0] + ' ' + st, s.items);
+      (s.l3 || []).forEach(l => pushItems(l.title.replace(/^\d+\) /, ''), s.implicit ? tp.title : st, l.items));
+    });
+    // ลองตอบ (ข้อสอบของหัวข้อนี้)
+    u.qs.forEach((q, qi) => { if (!q.obj.startsWith(tno + '.')) return;
+      const key = u.no + '-' + qi;
+      add(ul, 'ลองตอบ', w => {
+        w.appendChild(el('div', 'tag', `ลองตอบ · ข้อสอบท้ายหน่วย ข้อ ${qi + 1} (จุดประสงค์ ${q.obj})`));
+        w.appendChild(el('h2', '', esc(q.q)));
+        const os = el('div', 'opts'); const fb = el('div', 'fb', '');
+        q.c.forEach((c, ci) => { const b = el('button', 'opt', `<span class="k">${'กขคงจ'[ci]}.</span>${esc(c)}`); b.type = 'button';
+          b.onclick = () => { const ok = ci === q.a; if (!(key in score)) score[key] = ok;
+            b.classList.add(ok ? 'right' : 'wrong'); if (ok) os.querySelectorAll('button').forEach(x => x.disabled = true);
+            fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.textContent = ok ? 'ถูกต้อง' : 'ยังไม่ใช่ ลองเลือกใหม่ หรือกลับไปอ่านหน้าก่อนหน้า'; };
+          os.appendChild(b); });
+        w.appendChild(os); w.appendChild(fb);
+      });
+    });
+  });
+
+  // 5 ใบปฏิบัติงาน
+  u.sheets.forEach(sh => {
+    add(ul, 'ใบปฏิบัติงาน ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `${ul} · สัปดาห์ที่ ${sh.week} · ใบปฏิบัติงานที่ ${sh.id}`));
+      w.appendChild(el('h1', '', esc(sh.name)));
+      const ls = el('ul', 'list');
+      sh.objs.forEach(o => { const m = o.match(/^([\d.]+) (.*?)(?: \(([A-Za-z]+\d*)\))?$/); ls.appendChild(el('li', 'f', `<span class="sbadge">${m && m[3] ? m[3] : ''}</span>${hl(m ? m[2] : o)}`)); });
+      w.appendChild(el('h3', '', 'จุดประสงค์ด้านทักษะและเจตคติของครั้งนี้'));
+      w.appendChild(ls);
+    });
+    add(ul, 'เตรียมเครื่องมือ ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · ก่อนเริ่มงาน`));
+      w.appendChild(el('h2', '', 'เตรียมเครื่องมือและวัสดุให้ครบ'));
+      const ls = el('ul', 'list chk'); const cnt = el('p', 'counter', '');
+      const upd = () => { const n = ls.querySelectorAll('.on').length; cnt.innerHTML = `เตรียมแล้ว <b>${n}</b> / ${sh.tools.length}` + (n === sh.tools.length ? ' · พร้อมเริ่ม' : ''); };
+      sh.tools.forEach(t => { const li = el('li', '', `<span class="box"></span><span>${hl(t)}</span>`); li.onclick = () => { li.classList.toggle('on'); upd(); }; ls.appendChild(li); });
+      w.appendChild(ls); w.appendChild(cnt); upd();
+    });
+    add(ul, 'ความปลอดภัย ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · อ่านก่อนลงมือ`));
+      w.appendChild(el('h2', '', 'ข้อควรระวังด้านความปลอดภัย'));
+      w.appendChild(listFrag(sh.caution, 'warn'));
+    });
+    chunkFrags(sh.steps, 430).forEach((part, pi, arr) => add(ul, 'ขั้นตอน ' + sh.id, w => {
+      w.appendChild(el('div', 'tag', `ใบปฏิบัติงาน ${sh.id} · ขั้นตอน` + (arr.length > 1 ? ` (${pi + 1}/${arr.length})` : '')));
+      w.appendChild(el('h2', '', 'ทำตามลำดับทีละขั้น'));
+      const base = arr.slice(0, pi).reduce((a, p) => a + p.length, 0);
+      const ls = el('ul', 'list');
+      part.forEach((t, i) => ls.appendChild(el('li', 'f', `<span class="sbadge">${base + i + 1}</span>${hl(t)}`)));
+      w.appendChild(ls);
+      w.appendChild(el('p', 'dim', 'กด "ถัดไป" ทีละขั้น ขั้นที่กำลังทำจะสว่างขึ้น'));
+    }, { build: true }));
+  });
+
+  // 6 ประเมินตนเอง
+  if (u.rubric.length) add(ul, 'ประเมินตนเอง', w => {
+    w.appendChild(el('div', 'tag', `${ul} · ก่อนส่งชิ้นงาน`));
+    w.appendChild(el('h2', '', 'ประเมินตนเองตามเกณฑ์ชิ้นงาน'));
+    w.appendChild(el('p', 'dim', 'แตะระดับที่ตรงกับงานของคุณในแต่ละรายการ ผ่านเมื่อรวมตั้งแต่ 16 จาก 20 คะแนน (ร้อยละ 80) ถ้ายังไม่ผ่านให้ปรับปรุงแล้วทำซ้ำ'));
+    const box = el('div', 'rub'); const sel = {}; const tot = el('div', 'total', '');
+    const upd = () => { const vals = Object.values(sel); const s = vals.reduce((a, b) => a + b, 0);
+      const full = u.rubric.length * 4;
+      tot.innerHTML = `คะแนน ${s} / ${full} ` + (vals.length < u.rubric.length ? `<span class="dim">(เลือกแล้ว ${vals.length}/${u.rubric.length} รายการ)</span>`
+        : (s * 20 / full >= 16 ? '<span style="color:var(--ok)">ผ่านเกณฑ์</span>' : '<span style="color:var(--bad)">ยังไม่ผ่าน ปรับปรุงแล้วทำซ้ำ</span>') + (u.spoints ? ` · เทียบเป็นคะแนนหน่วย ${(s * u.spoints / full).toFixed(1)} / ${u.spoints}` : '')); };
+    u.rubric.forEach((r, ri) => { const row = el('div', 'rrow', `<h3>${esc(r.item)}</h3>`); const lv = el('div', 'lv');
+      ['4', '3', '2', '1'].forEach(k => { const b = el('button', '', `<b>${k}</b>${esc(r.lv[k])}`); b.type = 'button';
+        b.onclick = () => { lv.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel[ri] = +k; upd(); }; lv.appendChild(b); });
+      row.appendChild(lv); box.appendChild(row); });
+    w.appendChild(box); w.appendChild(tot); upd();
+  });
+});
+
+// สรุปท้ายเล่ม
+add('', 'สรุป', (w, node) => {
+  w.appendChild(el('div', 'tag', 'ครบแล้ว'));
+  w.appendChild(el('h2', '', 'สรุปผลการลองตอบระหว่างเรียน'));
+  const out = el('div', 'big-num', ''); const msg = el('p', '', '');
+  node.refresh = () => { const v = Object.values(score); const ok = v.filter(Boolean).length;
+    out.textContent = v.length ? `${ok} / ${v.length}` : '–';
+    msg.innerHTML = v.length ? 'นับเฉพาะครั้งแรกที่ตอบแต่ละข้อ ข้อที่พลาดให้กลับไปอ่านหัวข้อนั้นอีกครั้ง' : 'ยังไม่ได้ลองตอบข้อใด ใช้ปุ่ม "สารบัญ" ย้อนกลับไปลองได้';
+  };
+  w.appendChild(out); w.appendChild(msg);
+  w.appendChild(el('p', '', `<span class="pill">ขั้นต่อไป</span>${FORMS_NOTE} และส่งชิ้นงานตามกำหนด`));
+  w.appendChild(el('p', 'dim', 'ถ้ามาเรียนไม่ได้ ดูโพสต์ "ชุดเรียนที่บ้าน" ในหน่วยนี้ใน Classroom'));
+});
+
+// ---- ควบคุมการเลื่อน
+let cur = 0;
+const $ = id => document.getElementById(id);
+function render() {
+  slides.forEach((s, i) => s.node.classList.toggle('on', i === cur));
+  const s = slides[cur];
+  s.frags.forEach((f, i) => { f.classList.toggle('show', i < s.shown); f.classList.toggle('cur', s.node.classList.contains('build') && i === s.shown - 1); });
+  if (s.node.refresh) s.node.refresh();
+  $('unitlab').textContent = s.unit ? `${s.unit}` : '20100-1004';
+  $('count').textContent = `${cur + 1} / ${slides.length}`;
+  $('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+  $('prev').disabled = cur === 0 && s.shown === 0;
+  $('next').disabled = cur === slides.length - 1 && s.shown >= s.frags.length;
+  $('hint').textContent = s.shown < s.frags.length ? `เหลือ ${s.frags.length - s.shown} จังหวะ` : '';
+  s.node.scrollTop = 0;
+}
+function next() { const s = slides[cur]; if (s.shown < s.frags.length) { s.shown++; render(); return; } if (cur < slides.length - 1) { cur++; render(); } }
+function prev() { const s = slides[cur]; if (s.shown > 0) { s.shown--; render(); return; } if (cur > 0) { cur--; const p = slides[cur]; p.shown = p.frags.length; render(); } }
+function go(i) { cur = i; const s = slides[cur]; s.shown = s.frags.length; render(); }
+$('next').onclick = next; $('prev').onclick = prev;
+addEventListener('keydown', e => {
+  if ($('menu').classList.contains('on')) { if (e.key === 'Escape' || e.key === 'm') $('menu').classList.remove('on'); return; }
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && !(e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'm' || e.key === 'M') openMenu();
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+let tx = null;
+$('slides').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+$('slides').addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 70) (dx < 0 ? next : prev)(); }, { passive: true });
+function openMenu() {
+  const L = $('menulist'); L.innerHTML = '';
+  slides.forEach((s, i) => { if (s.title === 'ลองตอบ') return; const b = el('button', 'i', `<span class="n">${i + 1}</span><span>${esc((s.unit ? s.unit + ' · ' : '') + s.title)}</span>`); b.onclick = () => { $('menu').classList.remove('on'); go(i); }; L.appendChild(b); });
+  $('menu').classList.add('on');
+}
+$('bmenu').onclick = openMenu;
+$('menu').onclick = e => { if (e.target.id === 'menu') $('menu').classList.remove('on'); };
+function toggleFs() { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+$('bfs').onclick = toggleFs;
+render();
+</script>
+
+<div id="diagModal" style="position:fixed;inset:0;background:rgba(5,10,16,.88);display:none;z-index:20;padding:18px;overflow:auto">
+  <div style="max-width:960px;margin:0 auto;background:#142235;border:1.5px solid #2c4560;border-radius:16px;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+      <div>
+        <div style="color:#5cc8ff;font-size:13px;font-weight:700">ISO 16321-2 · ISO 11611 · NFPA 10 · ISO 4063 (111) · ISO 2560-B · ISO 6947 (PB/2F) · ISO 2553 · ISO 5817</div>
+        <h3 style="margin:2px 0 0;color:#ffb84a">📐 แบบงานเทคนิคและผังมาตรฐาน ISO — หน่วยที่ 1</h3>
+      </div>
+      <button onclick="document.getElementById('diagModal').style.display='none'" style="background:#ef4444;border:none;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700">✕ ปิด</button>
+    </div>
+    <div style="background:#132238;border:1px solid #2c4560;border-radius:12px;padding:12px;margin-bottom:14px"><div style="color:#ffb84a;font-weight:700;margin-bottom:8px;font-size:17px">📐 ผัง PPE (ISO 16321/11611) และถังดับเพลิง (NFPA 10)</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#132238"/>
+    <text x="320" y="28" text-anchor="middle" font-size="18" font-weight="700" fill="#f59e0b">อุปกรณ์ PPE งานเชื่อม (ISO 16321 / ISO 11611) &amp; ถังดับเพลิง (NFPA 10)</text>
+    <!-- Left: PPE Checklist Diagram -->
+    <rect x="18" y="42" width="305" height="240" rx="10" fill="#1e3350" stroke="#334e70" stroke-width="1.5"/>
+    <text x="170" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#38bdf8">ชุดป้องกันอันตรายส่วนบุคคล (PPE)</text>
+    <!-- Welder silhouette -->
+    <g transform="translate(48,76)">
+      <!-- Helmet -->
+      <rect x="24" y="4" width="44" height="42" rx="10" fill="#334155" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="30" y="16" width="32" height="16" rx="3" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+      <text x="46" y="28" text-anchor="middle" font-size="9" font-weight="700" fill="#facc15">10-12</text>
+      <!-- Jacket -->
+      <path d="M16,52 L76,52 L84,126 L8,126 Z" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="46" y1="52" x2="46" y2="126" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <!-- Gloves -->
+      <rect x="0" y="102" width="16" height="30" rx="5" fill="#b45309" stroke="#fbbf24" stroke-width="1.5"/>
+      <rect x="76" y="102" width="16" height="30" rx="5" fill="#b45309" stroke="#fbbf24" stroke-width="1.5"/>
+      <!-- Legs & Safety Boots -->
+      <rect x="18" y="126" width="22" height="44" fill="#334155"/>
+      <rect x="52" y="126" width="22" height="44" fill="#334155"/>
+      <rect x="14" y="166" width="28" height="16" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect x="50" y="166" width="28" height="16" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+    </g>
+    <!-- Callouts -->
+    <g font-size="12" fill="#f1f5f9">
+      <line x1="116" y1="98" x2="152" y2="98" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="158" y="96" font-weight="700">หน้ากากเชื่อม (Shade 10–12)</text>
+      <text x="158" y="111" font-size="10.5" fill="#94a3b8">กันรังสี UV/IR ISO 16321-2</text>
+      <line x1="130" y1="145" x2="152" y2="145" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="158" y="143" font-weight="700">เสื้อหนัง/ผ้าฝ้ายแขนยาว</text>
+      <text x="158" y="158" font-size="10.5" fill="#94a3b8">ติดกระดุมคอ-แขน ISO 11611</text>
+      <line x1="140" y1="192" x2="152" y2="192" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="158" y="190" font-weight="700">ถุงมือหนังแห้งไม่ขาด</text>
+      <text x="158" y="205" font-size="10.5" fill="#94a3b8">กันไฟฟ้าดูดและสะเก็ดไฟ</text>
+      <line x1="126" y1="248" x2="152" y2="248" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="158" y="246" font-weight="700">รองเท้านิรภัยหัวเหล็ก</text>
+      <text x="158" y="261" font-size="10.5" fill="#94a3b8">ห้ามพับขากางเกง (สะเก็ดเข้า)</text>
+    </g>
+    <!-- Right: Fire Classes -->
+    <rect x="338" y="42" width="284" height="240" rx="10" fill="#1e3350" stroke="#334e70" stroke-width="1.5"/>
+    <text x="480" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#f87171">ประเภทเพลิง &amp; ถังดับเพลิง (PASS)</text>
+    <g transform="translate(352,78)">
+      <rect width="256" height="44" rx="8" fill="#166534" opacity="0.22" stroke="#22c55e"/>
+      <circle cx="22" cy="22" r="14" fill="#22c55e"/><text x="22" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">A</text>
+      <text x="46" y="19" font-size="13" font-weight="700" fill="#f1f5f9">ของแข็ง (ไม้ กระดาษ ผ้า)</text>
+      <text x="46" y="35" font-size="11" fill="#94a3b8">ใช้: ถังผงเคมีแห้ง ABC / น้ำ</text>
+    </g>
+    <g transform="translate(352,130)">
+      <rect width="256" height="44" rx="8" fill="#991b1b" opacity="0.22" stroke="#ef4444"/>
+      <circle cx="22" cy="22" r="14" fill="#ef4444"/><text x="22" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">B</text>
+      <text x="46" y="19" font-size="13" font-weight="700" fill="#f1f5f9">ของเหลว/แก๊สไวไฟ (น้ำมัน ทินเนอร์)</text>
+      <text x="46" y="35" font-size="11" fill="#94a3b8">ใช้: ถังผงเคมีแห้ง ABC / CO₂</text>
+    </g>
+    <g transform="translate(352,182)">
+      <rect width="256" height="44" rx="8" fill="#1e40af" opacity="0.22" stroke="#3b82f6"/>
+      <circle cx="22" cy="22" r="14" fill="#3b82f6"/><text x="22" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">C</text>
+      <text x="46" y="19" font-size="13" font-weight="700" fill="#f1f5f9">อุปกรณ์ไฟฟ้ามีกระแส (ตู้เชื่อม/สายไฟ)</text>
+      <text x="46" y="35" font-size="11" fill="#94a3b8">ใช้: ถัง ABC / CO₂ (ห้ามใช้น้ำ!)</text>
+    </g>
+    <rect x="352" y="236" width="256" height="34" rx="8" fill="#f59e0b" opacity="0.18" stroke="#f59e0b"/>
+    <text x="480" y="257" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f59e0b">PASS: ดึงสลัก → เล็งฐานไฟ → บีบ → ส่าย (ห่าง 2–3 ม.)</text>
+    </svg></div><div style="background:#132238;border:1px solid #2c4560;border-radius:12px;padding:12px;margin-bottom:14px"><div style="color:#ffb84a;font-weight:700;margin-bottom:8px;font-size:17px">📐 วงจรเชื่อม SMAW (ISO 4063: 111) และถอดรหัสลวด E6013</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#132238"/>
+    <text x="320" y="28" text-anchor="middle" font-size="18" font-weight="700" fill="#f59e0b">วงจรเชื่อมไฟฟ้า SMAW (ISO 4063: 111) &amp; รหัสลวดเชื่อม E6013</text>
+    <!-- Top: SMAW Circuit -->
+    <rect x="18" y="42" width="604" height="122" rx="10" fill="#1e3350" stroke="#334e70" stroke-width="1.5"/>
+    <!-- Machine -->
+    <rect x="34" y="58" width="120" height="86" rx="8" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2"/>
+    <text x="94" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">เครื่องเชื่อม SMAW</text>
+    <text x="94" y="102" text-anchor="middle" font-size="11" fill="#dbeafe">Inverter DC / AC</text>
+    <circle cx="64" cy="126" r="10" fill="#ef4444"/><text x="64" y="130" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">+</text>
+    <circle cx="124" cy="126" r="10" fill="#0f172a" stroke="#94a3b8"/><text x="124" y="130" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">−</text>
+    <!-- Cables -->
+    <path d="M64,136 C64,158 230,158 290,114" fill="none" stroke="#ef4444" stroke-width="3.5"/>
+    <path d="M124,136 C124,152 380,154 440,132" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+    <text x="200" y="154" font-size="11" fill="#ef4444" font-weight="700">สายเชื่อม → หัวจับลวด</text>
+    <text x="340" y="156" font-size="11" fill="#94a3b8" font-weight="700">สายดิน → คีมสายดิน</text>
+    <!-- Electrode holder & arc -->
+    <line x1="290" y1="114" x2="345" y2="78" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+    <line x1="345" y1="78" x2="386" y2="112" stroke="#cbd5e1" stroke-width="4"/>
+    <!-- Arc spark -->
+    <polygon points="388,116 380,108 392,107 396,97 401,108 411,109 402,116 406,126 396,120 385,126" fill="#facc15" stroke="#f97316"/>
+    <!-- Workpiece -->
+    <rect x="355" y="122" width="160" height="16" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="432" y="114" width="24" height="10" rx="2" fill="#475569" stroke="#facc15" stroke-width="1.5"/>
+    <text x="488" y="96" font-size="11.5" font-weight="700" fill="#38bdf8">ระยะอาร์ก ≈ Ø ลวด</text>
+    <text x="488" y="112" font-size="11" fill="#94a3b8">มุมเดินลวด 70°–80°</text>
+    <!-- Bottom: E6013 decoding -->
+    <rect x="18" y="176" width="604" height="108" rx="10" fill="#1e3350" stroke="#334e70" stroke-width="1.5"/>
+    <text x="320" y="198" text-anchor="middle" font-size="14" font-weight="700" fill="#38bdf8">การอ่านรหัสลวดเชื่อมหุ้มฟลักซ์ E6013 (AWS A5.1 / เทียบเท่า ISO 2560-B E4313)</text>
+    <g transform="translate(46,208)">
+      <rect x="0" y="0" width="90" height="62" rx="8" fill="#1e40af" opacity="0.25" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="45" y="28" text-anchor="middle" font-size="24" font-weight="800" fill="#38bdf8">E</text>
+      <text x="45" y="46" text-anchor="middle" font-size="11" fill="#f1f5f9">Electrode</text>
+      <text x="45" y="58" text-anchor="middle" font-size="10" fill="#94a3b8">ลวดเชื่อมไฟฟ้า</text>
+
+      <rect x="106" y="0" width="140" height="62" rx="8" fill="#b45309" opacity="0.25" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="176" y="28" text-anchor="middle" font-size="24" font-weight="800" fill="#f59e0b">60</text>
+      <text x="176" y="46" text-anchor="middle" font-size="11" fill="#f1f5f9">60,000 psi (≈420 MPa)</text>
+      <text x="176" y="58" text-anchor="middle" font-size="10" fill="#94a3b8">ความต้านแรงดึงต่ำสุด</text>
+
+      <rect x="262" y="0" width="120" height="62" rx="8" fill="#166534" opacity="0.25" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="322" y="28" text-anchor="middle" font-size="24" font-weight="800" fill="#22c55e">1</text>
+      <text x="322" y="46" text-anchor="middle" font-size="11" fill="#f1f5f9">เชื่อมได้ทุกท่า</text>
+      <text x="322" y="58" text-anchor="middle" font-size="10" fill="#94a3b8">PA PB PC PF PE</text>
+
+      <rect x="398" y="0" width="150" height="62" rx="8" fill="#6b21a8" opacity="0.25" stroke="#a855f7" stroke-width="1.5"/>
+      <text x="473" y="28" text-anchor="middle" font-size="24" font-weight="800" fill="#c084fc">3</text>
+      <text x="473" y="46" text-anchor="middle" font-size="11" fill="#f1f5f9">Rutile · AC / DC±</text>
+      <text x="473" y="58" text-anchor="middle" font-size="10" fill="#94a3b8">Ø2.6: 60–90A | Ø3.2: 90–130A</text>
+    </g>
+    </svg></div><div style="background:#132238;border:1px solid #2c4560;border-radius:12px;padding:12px;margin-bottom:14px"><div style="color:#ffb84a;font-weight:700;margin-bottom:8px;font-size:17px">📐 แบบงานแท่นวางหัวแร้งบัดกรี (มม.) · มุมลวด 45°/70–80° · ISO 2553 &amp; ISO 5817</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#132238"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">แบบงานหน่วยที่ 1: แท่นวางหัวแร้งบัดกรี (หน่วย: มม. · ISO 2553 · ท่าเชื่อม PB/2F)</text>
+    <!-- Left: Front & Side Orthographic View -->
+    <rect x="14" y="34" width="320" height="248" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="174" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8">ภาพด้านหน้า &amp; ภาพด้านข้าง (มุมที่ 1 ISO)</text>
+    <!-- Front View -->
+    <g transform="translate(36,80)">
+      <!-- Base plate 120x6 -->
+      <rect x="0" y="130" width="120" height="10" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/>
+      <!-- Vertical plate 80x110 centered -->
+      <rect x="20" y="20" width="80" height="110" fill="#94a3b8" fill-opacity="0.35" stroke="#e2e8f0" stroke-width="2"/>
+      <!-- V-notch rest at top -->
+      <path d="M44,20 L60,42 L76,20" fill="#1e3350" stroke="#e2e8f0" stroke-width="2"/>
+      <!-- Fillet weld bead front -->
+      <rect x="20" y="124" width="80" height="6" fill="#f59e0b" stroke="#b45309"/>
+      <!-- Dimensions -->
+      <line x1="0" y1="154" x2="120" y2="154" stroke="#38bdf8" stroke-width="1.2"/>
+      <text x="60" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#38bdf8">120</text>
+      <line x1="20" y1="8" x2="100" y2="8" stroke="#38bdf8" stroke-width="1.2"/>
+      <text x="60" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">80 (แผ่นตั้ง t4.5)</text>
+      <!-- ISO 2553 Weld Symbol -->
+      <polyline points="85,127 115,96 205,96" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="115" y1="101" x2="205" y2="101" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polygon points="148,96 148,82 162,96" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <polygon points="148,101 148,115 162,101" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="122" y="92" font-size="11" font-weight="700" fill="#f59e0b">a3</text>
+      <text x="166" y="92" font-size="11" font-weight="700" fill="#f59e0b">80</text>
+      <polyline points="205,96 215,87 M205,96 215,105" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="218" y="100" font-size="11" font-weight="800" fill="#f59e0b">111</text>
+    </g>
+    <!-- Side View (T-joint + Holder) -->
+    <g transform="translate(204,80)">
+      <rect x="0" y="130" width="110" height="10" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/>
+      <rect x="34" y="20" width="8" height="110" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
+      <!-- Fillet triangles -->
+      <polygon points="42,130 52,130 42,120" fill="#f59e0b"/>
+      <polygon points="34,130 24,130 34,120" fill="#f59e0b"/>
+      <!-- Iron holder loop -->
+      <path d="M42,40 L86,58 C98,63 96,82 82,82 L42,74" fill="none" stroke="#38bdf8" stroke-width="4"/>
+      <line x1="0" y1="154" x2="110" y2="154" stroke="#38bdf8" stroke-width="1.2"/>
+      <text x="55" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#38bdf8">160 (ฐาน t4.5)</text>
+      <line x1="118" y1="20" x2="118" y2="140" stroke="#38bdf8" stroke-width="1.2"/>
+      <text x="115" y="16" text-anchor="end" font-size="11" font-weight="700" fill="#38bdf8">สูง 120</text>
+    </g>
+    <!-- Right Top: T-joint Angle 45 deg -->
+    <rect x="346" y="34" width="280" height="118" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="486" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">มุมลวดเชื่อมต่อตัวที (ISO 6947: PB / 2F)</text>
+    <g transform="translate(364,62)">
+      <rect x="10" y="64" width="110" height="12" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+      <rect x="44" y="6" width="12" height="58" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
+      <polygon points="56,64 70,64 56,50" fill="#f59e0b"/>
+      <!-- Electrode at 45 deg -->
+      <line x1="60" y1="60" x2="108" y2="12" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M88,64 A28,28 0 0,0 80,40" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="92" y="54" font-size="12" font-weight="800" fill="#f59e0b">45°</text>
+      <text x="132" y="24" font-size="11.5" font-weight="700" fill="#f1f5f9">• มุมงาน: 45° เท่ากัน</text>
+      <text x="132" y="42" font-size="11.5" font-weight="700" fill="#f1f5f9">• มุมเดินลวด: 70°–80°</text>
+      <text x="132" y="60" font-size="11" fill="#94a3b8">• เชื่อมยึดปลาย 2 ด้านก่อน</text>
+      <text x="132" y="75" font-size="11" fill="#94a3b8">• ยาวจุดยึด 10–15 มม.</text>
+    </g>
+    <!-- Right Bottom: ISO 5817 Defects -->
+    <rect x="346" y="160" width="280" height="122" rx="8" fill="#1e3350" stroke="#334e70"/>
+    <text x="486" y="179" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f87171">เกณฑ์ตรวจพินิจรอยเชื่อม (ISO 5817 ระดับ D)</text>
+    <g transform="translate(358,190)" font-size="10.5" fill="#f1f5f9">
+      <!-- Good -->
+      <rect x="0" y="0" width="80" height="78" rx="6" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e"/>
+      <path d="M16,54 L16,18 M16,54 L64,54" stroke="#e2e8f0" stroke-width="3"/>
+      <path d="M16,32 Q32,42 40,54 L16,54 Z" fill="#22c55e"/>
+      <text x="40" y="71" text-anchor="middle" font-weight="700" fill="#22c55e">ผ่าน (ขาเท่า)</text>
+      <!-- Undercut -->
+      <rect x="88" y="0" width="80" height="78" rx="6" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444"/>
+      <path d="M104,54 L104,18 M104,54 L152,54" stroke="#e2e8f0" stroke-width="3"/>
+      <path d="M104,34 Q118,44 128,54 L104,54 Z" fill="#f59e0b"/>
+      <circle cx="104" cy="32" r="4" fill="#ef4444"/>
+      <text x="128" y="71" text-anchor="middle" font-weight="700" fill="#ef4444">กัดขอบ (ไฟแรง)</text>
+      <!-- Porosity / Overlap -->
+      <rect x="176" y="0" width="80" height="78" rx="6" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444"/>
+      <path d="M192,54 L192,18 M192,54 L240,54" stroke="#e2e8f0" stroke-width="3"/>
+      <path d="M192,28 Q224,34 228,54 L192,54 Z" fill="#f59e0b"/>
+      <circle cx="204" cy="42" r="2.5" fill="#0f172a"/><circle cx="212" cy="46" r="2" fill="#0f172a"/>
+      <text x="216" y="71" text-anchor="middle" font-weight="700" fill="#ef4444">รูพรุน/ล้น</text>
+    </g>
+    </svg></div>
+    <div style="text-align:right;margin-top:8px">
+      <a href="../wsm1.pdf" target="_blank" style="display:inline-block;background:#f59e0b;color:#0d1520;padding:9px 16px;border-radius:10px;font-weight:700;text-decoration:none">📄 ดาวน์โหลดใบงานหน่วยที่ 1 (PDF)</a>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('bdiag').onclick = function(){ document.getElementById('diagModal').style.display='block'; };
+document.getElementById('diagModal').onclick = function(e){ if(e.target===this) this.style.display='none'; };
+</script>
+</body>
+</html>

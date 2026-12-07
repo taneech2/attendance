@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>วิชางานเชื่อมและโลหะแผ่นเบื้องต้น (20100-1004) — เว็บไซต์การสอนมาตรฐาน ISO | วอศ.บุรีรัมย์</title>
+<meta name="description" content="เว็บไซต์การสอนมาตรฐานสากล ISO ตามหลักสูตร ปวช. 2567 รายวิชา 20100-1004 งานเชื่อมและโลหะแผ่นเบื้องต้น ครบ 5 หน่วย 17 สัปดาห์ วิดีโอ สไลด์โต้ตอบ ใบงาน PDF 6 ชุด คลังข้อสอบ 115 ข้อ แบบทดสอบรับเกียรติบัตร 35 ข้อ">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ec; --card:#ffffff; --card2:#f9f7f2; --tx:#172230; --mut:#5c6876; --line:#e3ddd1;
+  --navy:#0e2038; --navy2:#1a365d; --or:#ea7a16; --or2:#fff3e6; --cy:#0284c7; --gr:#16a34a; --rd:#dc2626;
+  --blur:0px;
+}
+[data-theme="dark"]{
+  --bg:#0b1220; --card:#131f33; --card2:#192842; --tx:#edf2f7; --mut:#94a3b8; --line:#263954;
+  --navy:#070f1c; --navy2:#122645; --or:#f59e0b; --or2:rgba(245,158,11,.15); --cy:#38bdf8;
+}
+[data-theme="glass"]{
+  --bg:linear-gradient(135deg,#1d3557,#4a2c7a 50%,#9b2c5c); --card:rgba(255,255,255,.13); --card2:rgba(255,255,255,.08);
+  --tx:#ffffff; --mut:rgba(255,255,255,.8); --line:rgba(255,255,255,.28); --navy:rgba(10,22,42,.55); --navy2:rgba(20,40,70,.55);
+  --or:#fbbf24; --or2:rgba(251,191,36,.2); --cy:#7dd3fc; --blur:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun','Leelawadee UI',sans-serif;background:var(--bg);background-attachment:fixed;color:var(--tx);line-height:1.6}
+a{color:inherit}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:28px 16px 26px;backdrop-filter:blur(var(--blur));border-bottom:4px solid var(--or)}
+.wrap{max-width:1120px;margin:0 auto}
+.hero-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tag{display:inline-block;background:var(--or);color:#0b1220;font-weight:800;font-size:13px;padding:3px 12px;border-radius:99px}
+.iso-top{display:inline-block;border:1px solid rgba(125,211,252,.6);color:#7dd3fc;font-size:12.5px;padding:3px 11px;border-radius:99px;font-weight:700}
+.hero h1{font-size:clamp(24px,4vw,36px);line-height:1.25;margin:6px 0}
+.hero h1 span{color:#fbbf24}
+.hero p{color:#cbd5e1;font-size:15px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.st{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px;text-align:center}
+.st b{display:block;font-size:22px;color:#fbbf24;line-height:1.15}
+.st span{font-size:12px;color:#e2e8f0}
+
+.nav-tabs{position:sticky;top:0;z-index:40;background:var(--card);backdrop-filter:blur(var(--blur));border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.tabs-in{max-width:1120px;margin:0 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 14px}
+.tab{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:8px 13px;font-family:inherit;font-size:13.8px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
+.tab:hover{border-color:var(--or)}
+.tab.on{background:var(--or);color:#0b1220;border-color:var(--or)}
+
+main{padding:20px 14px 56px}
+.pane{display:none}
+.pane.on{display:block}
+.box{background:var(--card);backdrop-filter:blur(var(--blur));border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:20px;margin-bottom:10px;display:flex;align-items:center;gap:8px;border-left:5px solid var(--or);padding-left:10px}
+h3{font-size:17.5px;margin-bottom:6px}
+.sub-t{font-size:13px;color:var(--mut);margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:none;transition:.15s}
+.btn-or{background:var(--or);color:#0b1220}
+.btn-navy{background:var(--navy2);color:#fff}
+.btn-ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn-sm{padding:7px 12px;font-size:13px}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{background:var(--navy2);color:#fff;text-align:left;padding:9px 10px}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.c,th.c{text-align:center;white-space:nowrap}
+.iso-pill{display:inline-block;background:var(--or2);color:var(--or);border:1px solid var(--or);border-radius:8px;padding:2px 8px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.iso-mini{display:inline-block;background:rgba(2,132,199,.12);color:var(--cy);border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:700}
+ol.clean,ul.clean{padding-left:22px}
+ol.clean li,ul.clean li{margin:4px 0}
+
+/* Weeks Grid */
+.u-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-left:5px solid var(--cy);border-radius:12px;margin:16px 0 10px}
+.u-sub{font-size:12.5px;color:var(--mut)}
+.u-btns{display:flex;gap:8px;flex-wrap:wrap}
+.w-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:14px}
+.w-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.w-thumb{position:relative;aspect-ratio:16/9;background:#0c1726;cursor:pointer;overflow:hidden}
+.w-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:.2s}
+.w-thumb:hover img{transform:scale(1.03)}
+.w-badge{position:absolute;top:8px;left:8px;background:var(--or);color:#0b1220;font-weight:800;font-size:12px;padding:2px 9px;border-radius:8px}
+.w-play{position:absolute;bottom:8px;right:8px;background:rgba(11,18,32,.82);color:#fff;font-size:12px;padding:3px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.25)}
+.w-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.w-iso{font-size:11.5px;font-weight:700;color:var(--cy)}
+.w-title{font-size:15px;font-weight:800;line-height:1.35}
+.w-meta{font-size:12.5px;color:var(--mut)}
+.w-actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.w-actions>*{flex:1}
+
+/* Worksheets Grid */
+.ws-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.ws-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ws-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ws-code{background:var(--or);color:#0b1220;font-weight:800;font-size:12px;padding:2px 9px;border-radius:7px}
+.ws-diag{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.ws-list{padding-left:18px;font-size:13.5px;color:var(--mut)}
+.ws-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.ws-btns a{flex:1;font-size:13px;padding:8px 10px}
+
+details.acc{background:var(--card2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.acc summary{padding:12px 14px;font-weight:700;cursor:pointer;list-style:none}
+details.acc[open] summary{border-bottom:1px solid var(--line);background:var(--or2)}
+.acc-in{padding:14px}
+.job-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.job-t{font-weight:800;color:var(--cy);margin-bottom:4px}
+.job-m,.job-w{font-size:13.5px;margin:2px 0}
+.job-w{color:var(--rd)}
+.job-s{padding-left:20px;font-size:13.5px;margin-top:4px}
+
+/* Quiz Practice */
+.q-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.q-item{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.q-opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);color:var(--tx);border-radius:9px;padding:8px 12px;margin:5px 0;font-family:inherit;font-size:14px;cursor:pointer}
+.q-opt:hover:not(:disabled){border-color:var(--cy)}
+.q-opt.ok{border-color:var(--gr);background:rgba(22,163,74,.14);font-weight:700}
+.q-opt.bad{border-color:var(--rd);background:rgba(220,38,38,.14)}
+.q-fb{font-size:13.5px;font-weight:700;margin-top:6px}
+
+/* Calculators */
+.calc-card{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.calc-card label{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
+.calc-card input,.calc-card select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font-family:inherit;font-size:15px}
+.calc-res{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--or2);border-left:4px solid var(--or);font-size:14.5px;font-weight:700}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(5,10,18,.86);display:none;z-index:80;padding:16px;overflow:auto}
+.modal.on{display:block}
+.modal-box{max-width:960px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.m-imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media(max-width:700px){.m-imgs{grid-template-columns:1fr}}
+.m-imgs img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.m-note{background:var(--card2);border-left:4px solid var(--cy);padding:10px 12px;border-radius:8px;font-size:13.5px;margin-top:8px}
+
+/* Theme Switcher (same as teaching-hub.html) */
+.theme-switcher{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:60;background:var(--card);backdrop-filter:blur(var(--blur));border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.theme-btn{width:34px;height:34px;border-radius:8px;border:2px solid transparent;background:rgba(128,128,128,.12);cursor:pointer;font-size:15px}
+.theme-btn.on{border-color:var(--or);background:var(--or2)}
+footer{text-align:center;font-size:13px;color:var(--mut);padding:20px 14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div><span class="tag">รหัสวิชา 20100-1004 · หลักสูตร ปวช. 2567</span> <span class="iso-top">มาตรฐานสากล ISO 4063 · 6947 · 2553 · 2560 · 5817 · 3821 · 2768-m · 15977</span></div>
+      <a class="btn btn-sm btn-ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)" href="teaching-hub.html">← กลับศูนย์รวมสื่อการสอน</a>
+    </div>
+    <h1>งานเชื่อมและโลหะแผ่นเบื้องต้น <span>(มาตรฐาน ISO)</span></h1>
+    <p>Basic Welding and Sheet Metal Work · ท-ป-น (1-3-2) · 4 ชม./สัปดาห์ · 18 สัปดาห์ · รวม 72 ชม. · สอนโดย นายธานี ชมสุข · ครูชำนาญการพิเศษ หัวหน้าแผนกวิชาช่างเชื่อมโลหะ</p>
+    <div class="hero-cta">
+      <a class="btn btn-or" href="learn.html#wsm-20100-1004">🏫 เข้าห้องเรียนออนไลน์ (เก็บความคืบหน้า + ส่งใบงาน)</a>
+      <a class="btn btn-navy" style="border:1px solid rgba(255,255,255,.3)" href="welding-sheetmetal-quiz.html">🏆 สอบรับเกียรติบัตร (35 ข้อ · 40 นาที)</a>
+      <button class="btn btn-ghost" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.28)" onclick="switchTab('bank')">🧪 ฝึกคลังข้อสอบ 115 ข้อ</button>
+    </div>
+    <div class="stats">
+      <div class="st"><b>5 หน่วย</b><span>18 สัปดาห์ · 72 ชม.</span></div>
+      <div class="st"><b>17 สัปดาห์</b><span>34 ช่วงคลิป/สไลด์ HD</span></div>
+      <div class="st"><b>12 ISO</b><span>มาตรฐานสากลอ้างอิง</span></div>
+      <div class="st"><b>6 PDF + 17 ใบ</b><span>ใบงานและใบปฏิบัติงาน</span></div>
+      <div class="st"><b>115 + 35 ข้อ</b><span>คลังฝึก + สอบเกียรติบัตร</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="tabs-in">
+    <button class="tab on" data-t="iso" onclick="switchTab('iso')">📜 หลักสูตร &amp; มาตรฐาน ISO (รากสูตร)</button>
+    <button class="tab" data-t="videos" onclick="switchTab('videos')">🎬 วิดีโอ &amp; สไลด์ 17 สัปดาห์</button>
+    <button class="tab" data-t="ws" onclick="switchTab('ws')">📝 ใบงาน PDF 6 ชุด &amp; 17 ใบปฏิบัติ</button>
+    <button class="tab" data-t="bank" onclick="switchTab('bank')">🧪 คลังข้อสอบ 115 ข้อ &amp; สอบเกียรติบัตร</button>
+    <button class="tab" data-t="calc" onclick="switchTab('calc')">🧮 เครื่องมือคำนวณ ISO</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- TAB 1: CURRICULUM & ISO FOUNDATION -->
+  <section class="pane on" id="pane-iso">
+    <div class="box">
+      <h2>📌 ข้อมูลรายวิชาตามหลักสูตร ปวช. 2567 (รากสูตร)</h2>
+      <p style="margin-bottom:10px"><b>ผลลัพธ์การเรียนรู้ระดับรายวิชา:</b> มีความรู้และทักษะในงานเชื่อมไฟฟ้า งานเชื่อมแก๊ส และงานโลหะแผ่น ด้วยความถูกต้องรอบคอบ และปลอดภัย</p>
+      <p style="margin-bottom:12px"><b>คำอธิบายรายวิชา:</b> ศึกษาและปฏิบัติเกี่ยวกับหลักการเชื่อมไฟฟ้าและงานเชื่อมแก๊สแผ่นเหล็กกล้าคาร์บอน เตรียมเครื่องมืออุปกรณ์ประกอบวัสดุในงานเชื่อมไฟฟ้าและงานเชื่อมแก๊สเบื้องต้น ออกแบบเขียนแบบ และตัด พับ ขึ้นรูปประกอบงานโลหะแผ่น ใช้เครื่องมือ เครื่องจักร ในการปฏิบัติงานด้วยความปลอดภัยตามหลักอาชีวอนามัย</p>
+      <div class="grid2">
+        <div style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px">
+          <h3>🎯 จุดประสงค์รายวิชา (4 ข้อ)</h3>
+          <ol class="clean"><li>เข้าใจเกี่ยวกับหลักการและกระบวนการเชื่อมไฟฟ้า งานเชื่อมแก๊ส และงานโลหะแผ่น และความปลอดภัย</li><li>มีทักษะการปฏิบัติงานเชื่อมไฟฟ้า งานเชื่อมแก๊ส และงานโลหะแผ่น และใช้งานอุปกรณ์ประกอบ</li><li>มีเจตคติที่ดีต่องานอาชีพ มีความคิดริเริ่มสร้างสรรค์ ซื่อสัตย์สุจริต มีระเบียบวินัย ปฏิบัติตนตามแบบแผนและมาตรฐาน มีความรับผิดชอบต่องานอาชีพ</li><li>สามารถประยุกต์ใช้ทักษะกระบวนการเชื่อมไฟฟ้า เชื่อมแก๊ส โลหะแผ่น เทคโนโลยีใหม่ การตัดสินใจและเลือกใช้วิธีการที่เหมาะสมและถูกต้อง</li></ol>
+        </div>
+        <div style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px">
+          <h3>⚙️ สมรรถนะรายวิชา (6 ข้อ)</h3>
+          <ol class="clean"><li>แสดงความรู้เกี่ยวกับหลักการและกระบวนการเชื่อมไฟฟ้าและเชื่อมแก๊ส</li><li>เตรียมเครื่องมืออุปกรณ์ประกอบวัสดุในงานเชื่อมไฟฟ้าและเชื่อมแก๊ส</li><li>เชื่อมไฟฟ้าแผ่นเหล็กกล้าคาร์บอนตามรอยต่อและตำแหน่งท่าเชื่อมพื้นฐานเบื้องต้น</li><li>เชื่อมแก๊สแผ่นเหล็กกล้าคาร์บอนตามรอยต่อและตำแหน่งท่าเชื่อมพื้นฐานเบื้องต้น</li><li>ออกแบบเขียนแบบและตัด พับ ขึ้นรูปประกอบงานโลหะแผ่น</li><li>ใช้เครื่องมือ เครื่องจักร ในการปฏิบัติงานด้วยความปลอดภัยตามหลักอาชีวอนามัย</li></ol>
+        </div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px">
+        <h3>🏅 อ้างอิงมาตรฐานชาติ (TPQI และมาตรฐานฝีมือแรงงานแห่งชาติ)</h3>
+        <ol class="clean"><li>มาตรฐานอาชีพ สถาบันคุณวุฒิวิชาชีพ (TPQI) รหัส 1001, 1002 อาชีพการเชื่อมอุตสาหกรรม สาขาการเชื่อมอุตสาหกรรมวัสดุเหล็กกล้า ระดับ 2</li><li>มาตรฐานฝีมือแรงงานแห่งชาติ กรมพัฒนาฝีมือแรงงาน อาชีพช่างอุตสาหการ สาขาช่างเชื่อมแก๊ส</li><li>มาตรฐานฝีมือแรงงานแห่งชาติ กรมพัฒนาฝีมือแรงงาน อาชีพช่างเทคนิคขึ้นรูปโลหะแผ่น</li></ol>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>🌐 ตารางมาตรฐานสากล ISO ที่บูรณาการในรายวิชา (12 กลุ่มมาตรฐาน)</h2>
+      <div style="margin-bottom:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#ffffff"/>
+    <text x="320" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#f59e0b">มาตรฐานสากล ISO ครบ 3 กระบวนการหลัก — วิชา 20100-1004 (72 ชม. · 5 หน่วย)</text>
+    <!-- Col 1: SMAW -->
+    <rect x="16" y="42" width="194" height="238" rx="10" fill="#f8fafc" stroke="#3b82f6" stroke-width="2"/>
+    <text x="113" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#38bdf8">1. เชื่อมไฟฟ้า SMAW</text>
+    <text x="113" y="86" text-anchor="middle" font-size="11" fill="#f59e0b">ISO 4063 (111) · หน่วย 1, 2, 5</text>
+    <g transform="translate(28,104)" font-size="11.5" fill="#0f172a">
+      <text x="0" y="0">• ISO 16321: เลนส์ Shade 10–12</text>
+      <text x="0" y="22">• ISO 2560-B: E4313 (=E6013)</text>
+      <text x="0" y="44">• ISO 6947: ท่า PA, PB, PF</text>
+      <text x="0" y="66">• ISO 2553: สัญลักษณ์ฟิลเล็ต</text>
+      <text x="0" y="88">• ISO 5817: ตรวจพินิจรอยเชื่อม</text>
+      <text x="0" y="110">• ISO 13920-B: ±2 / ±3 มม.</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ต่อตัวทีท่าราบ PB</text>
+    </g>
+    <!-- Col 2: OFW -->
+    <rect x="223" y="42" width="194" height="238" rx="10" fill="#f8fafc" stroke="#f59e0b" stroke-width="2"/>
+    <text x="320" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#f59e0b">2. เชื่อมแก๊ส OFW</text>
+    <text x="320" y="86" text-anchor="middle" font-size="11" fill="#38bdf8">ISO 4063 (311) · หน่วย 3</text>
+    <g transform="translate(235,104)" font-size="11.5" fill="#0f172a">
+      <text x="0" y="0">• ISO 3821: สายแดง/น้ำเงิน</text>
+      <text x="0" y="22">• ISO 5175: กันไฟย้อนกลับ</text>
+      <text x="0" y="44">• ISO 2503: เกจ (ใช้ C₂H₂ ≤ 1 bar)</text>
+      <text x="0" y="66">• เปลวกลาง 3,150°C (เหล็ก)</text>
+      <text x="0" y="88">• เอียงหัว 30°–45° ห่าง 2–3 มม.</text>
+      <text x="0" y="110">• ปิด C₂H₂ ก่อน O₂ ทุกครั้ง</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ต่อชนแผ่นบาง 1.2</text>
+    </g>
+    <!-- Col 3: Sheet Metal -->
+    <rect x="430" y="42" width="194" height="238" rx="10" fill="#f8fafc" stroke="#22c55e" stroke-width="2"/>
+    <text x="527" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#22c55e">3. งานโลหะแผ่น</text>
+    <text x="527" y="86" text-anchor="middle" font-size="11" fill="#f59e0b">ISO 2768-m · หน่วย 4, 5</text>
+    <g transform="translate(442,104)" font-size="11.5" fill="#0f172a">
+      <text x="0" y="0">• แบบคลี่เส้นขนาน (Parallel)</text>
+      <text x="0" y="22">• Single Hem 6–10 มม. (180°)</text>
+      <text x="0" y="44">• ตะเข็บพับล็อก (เผื่อ 3W)</text>
+      <text x="0" y="66">• บากมุม 45° กันซ้อนเกย</text>
+      <text x="0" y="88">• ISO 15977: รีเวท Ø3.2→รู 3.3</text>
+      <text x="0" y="110">• ISO 4017: สลัก M8→รู Ø9</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ตัด-พับถาดโลหะ</text>
+    </g>
+    </svg></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th style="width:200px">รหัสมาตรฐาน ISO</th><th>ขอบเขตการประยุกต์ใช้ในรายวิชา 20100-1004</th></tr></thead>
+          <tbody><tr><td><span class="iso-pill">ISO 4063</span></td><td>รหัสกระบวนการเชื่อมและตัดโลหะ (111 = SMAW, 311 = OFW เชื่อมแก๊ส, 81 = ตัดแก๊ส, 912 = บัดกรีแข็ง)</td></tr><tr><td><span class="iso-pill">ISO 6947</span></td><td>ตำแหน่งท่าเชื่อมมาตรฐานสากล (PA/1F-1G ท่าราบ, PB/2F ขนานนอนตัวที, PC/2G ระดับ, PF/3F-3G ตั้งขึ้น, PE/4G เหนือศีรษะ)</td></tr><tr><td><span class="iso-pill">ISO 2553</span></td><td>สัญลักษณ์งานเชื่อมบนแบบงาน ระบบ A (เส้นอ้างอิงคู่, สัญลักษณ์ฟิลเล็ต/ร่องบาก, ขนาดคอ a/ขา z, หางระบุรหัส 111/311)</td></tr><tr><td><span class="iso-pill">ISO 2560-B</span></td><td>ลวดเชื่อมหุ้มฟลักซ์สำหรับเหล็กกล้าคาร์บอน ระบบจำแนกตามแรงดึง (เทียบ AWS A5.1: E6013 = ISO 2560-B E4313)</td></tr><tr><td><span class="iso-pill">ISO 5817</span></td><td>เกณฑ์ประเมินคุณภาพและจุดบกพร่องแนวเชื่อมเหล็กกล้า (ระดับ B, C, D: กัดขอบ รูพรุน สแลกฝัง หลอมไม่สมบูรณ์ รอยแตก)</td></tr><tr><td><span class="iso-pill">ISO 9692-1</span></td><td>การเตรียมรอยต่อสำหรับงานเชื่อมเหล็ก (รอยต่อชน ต่อตัวที ต่อเกย ต่อมุม ต่อขอบ)</td></tr><tr><td><span class="iso-pill">ISO 13920</span></td><td>เกณฑ์ความคลาดเคลื่อนทั่วไปของงานเชื่อมโครงสร้าง (คลาส B: ความยาว 30–400 มม. ±2 มม., 400–1,000 มม. ±3 มม. และความได้ฉาก)</td></tr><tr><td><span class="iso-pill">ISO 3821 / 5175 / 2503</span></td><td>อุปกรณ์งานเชื่อมแก๊ส: สายแก๊สสีแดง/น้ำเงิน (ISO 3821), วาล์วกันไฟย้อนกลับ (ISO 5175), เกจปรับความดัน (ISO 2503)</td></tr><tr><td><span class="iso-pill">ISO 16321-2 / 11611</span></td><td>อุปกรณ์ PPE งานเชื่อม: เลนส์กรองแสง Shade 10–12 (SMAW) / Shade 4–5 (OFW) และชุดป้องกันสะเก็ดไฟ</td></tr><tr><td><span class="iso-pill">NFPA 10</span></td><td>การจำแนกประเภทเพลิงระบบที่ประเทศไทยใช้ (A ของแข็ง, B ของเหลว/แก๊สไวไฟ, C อุปกรณ์ไฟฟ้า, D โลหะ, K น้ำมันประกอบอาหาร) และการเลือกถังดับเพลิง · หมายเหตุ ISO 3941 ระบบยุโรป C = แก๊ส ไม่มีประเภทไฟฟ้า</td></tr><tr><td><span class="iso-pill">ISO 2768-m / 15977</span></td><td>เกณฑ์ความคลาดเคลื่อนงานโลหะแผ่น (±0.5 มม.) และหมุดย้ำแบบดึง Blind Rivets (Ø3.2 มม. → รู 3.3 มม.)</td></tr><tr><td><span class="iso-pill">ISO 4017 / 12944</span></td><td>สลักเกลียวหกเหลี่ยมยึดโครงสร้าง (M8 → รู Ø9 มม.) และการเตรียมผิวทาสีรองพื้นกันสนิมงานกลางแจ้ง</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>🗂️ โครงสร้างรายวิชา 5 หน่วยการเรียนรู้ 18 สัปดาห์ (72 ชั่วโมง · ท 18 / ป 54)</h2>
+      <div class="tw">
+        <table>
+          <thead><tr><th>หน่วย</th><th>ชื่อหน่วยและชิ้นงานสร้างรายได้ (WBL)</th><th class="c">สัปดาห์</th><th class="c">เวลา</th><th>มาตรฐาน ISO ประจำหน่วย</th><th class="c">คลังข้อสอบ / คะแนน</th></tr></thead>
+          <tbody><tr><td><b>หน่วยที่ 1</b></td><td><b>งานเชื่อมไฟฟ้าแท่นวางหัวแร้งบัดกรี</b><div class="sub-t">แท่นวางหัวแร้งบัดกรีจากแผ่นเหล็ก เชื่อมต่อตัวทีท่าราบ ส่งมอบให้ห้องปฏิบัติการช่างอิเล็กทรอนิกส์ใช้งานจริง</div></td><td class="c">สัปดาห์ 1–3</td><td class="c">12 ชม.</td><td><span class="iso-mini">ISO 16321-2 · ISO 11611 · NFPA 10 · ISO 4063 (111) · ISO 2560-B · ISO 6947 (PB/2F) · ISO 2553 · ISO 5817</span></td><td class="c">19 ข้อ (6+5 คะแนน)</td></tr><tr><td><b>หน่วยที่ 2</b></td><td><b>งานเชื่อมไฟฟ้าขาตั้งยกล้อหลังรถจักรยานยนต์</b><div class="sub-t">ขาตั้งยกล้อหลังรถจักรยานยนต์จากเหล็กกล่อง สำหรับแผนกช่างยนต์และร้านซ่อมรถจักรยานยนต์ในชุมชน</div></td><td class="c">สัปดาห์ 4–6</td><td class="c">12 ชม.</td><td><span class="iso-mini">ISO 9692-1 · ISO 13920-B · ISO 4063 (111) · ISO 5817 · ISO 12944</span></td><td class="c">22 ข้อ (6+5 คะแนน)</td></tr><tr><td><b>หน่วยที่ 3</b></td><td><b>งานเชื่อมแก๊สที่ตักเศษโลหะ</b><div class="sub-t">ที่ตักเศษโลหะจากแผ่นเหล็กบาง เชื่อมแก๊สต่อมุม ใช้เก็บเศษเหล็กตามหลัก 5ส ในโรงฝึกงาน</div></td><td class="c">สัปดาห์ 7–9</td><td class="c">12 ชม.</td><td><span class="iso-mini">ISO 4063 (311) · ISO 3821 · ISO 5175 · ISO 2503 · ISO 16321 · ISO 5817</span></td><td class="c">20 ข้อ (6+5 คะแนน)</td></tr><tr><td><b>หน่วยที่ 4</b></td><td><b>งานโลหะแผ่นกล่องควบคุมปั๊มน้ำเพื่อการเกษตร</b><div class="sub-t">กล่องโลหะแผ่นสำหรับติดตั้งเบรกเกอร์และสวิตช์ควบคุมปั๊มน้ำในแปลงเกษตร ร่วมงานกับแผนกช่างไฟฟ้า</div></td><td class="c">สัปดาห์ 10–13</td><td class="c">16 ชม.</td><td><span class="iso-mini">ISO 2768-m · ISO 15977 · Parallel-Line Development · Bend Allowance</span></td><td class="c">27 ข้อ (6+7 คะแนน)</td></tr><tr><td><b>หน่วยที่ 5</b></td><td><b>งานเชื่อมและโลหะแผ่นขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร</b><div class="sub-t">ขาตั้งแผงโซลาร์เซลล์สำหรับระบบสูบน้ำเพื่อการเกษตร ส่งมอบให้แปลงเกษตรของวิทยาลัยหรือชุมชน</div></td><td class="c">สัปดาห์ 14–17</td><td class="c">16 ชม.</td><td><span class="iso-mini">ISO 6947 (PF/3F-3G) · ISO 2553 · ISO 4017 · ISO 898-1 · ISO 12944</span></td><td class="c">27 ข้อ (6+8 คะแนน)</td></tr><tr><td><b>สัปดาห์ 18</b></td><td><b>ประเมินผลลัพธ์ปลายภาค (Summative Assessment)</b><div class="sub-t">สอบข้อเขียน 20 ข้อ (5 คะแนน) + สอบปฏิบัติ 3 ชิ้น: SMAW ตัวที · OFW ต่อชน · พับถาดโลหะแผ่น (5 คะแนน, ผ่าน ≥80%)</div></td><td class="c">สัปดาห์ 18</td><td class="c">4 ชม.</td><td><span class="iso-mini">ISO 4063 · 6947 · 5817 · 2768-m</span></td><td class="c">10 คะแนน</td></tr></tbody>
+        </table>
+      </div>
+      <p class="sub-t" style="margin-top:10px"><b>สัดส่วนคะแนน 100 คะแนน:</b> แบบทดสอบท้ายหน่วย 30 คะแนน (หน่วยละ 6) · ชิ้นงานปฏิบัติ 30 คะแนน (5/5/5/7/8) · งานประยุกต์หน่วย 5 (10 คะแนน) · สอบปลายภาคสัปดาห์ 18 (10 คะแนน) · พฤติกรรม/ความปลอดภัย/5ส (20 คะแนน)</p>
+    </div>
+  </section>
+
+  <!-- TAB 2: 17 WEEKS VIDEOS & SLIDES -->
+  <section class="pane" id="pane-videos">
+    <div class="box">
+      <h2>🎬 บทเรียนวิดีโอพากย์เสียง &amp; สไลด์มาตรฐาน ISO ครบ 17 สัปดาห์ (34 ช่วง)</h2>
+      <p class="sub-t" style="margin-bottom:10px">ทุกสัปดาห์แบ่งเป็น <b>ช่วง A (สาระความรู้ + แบบงานเทคนิค ISO)</b> และ <b>ช่วง B (เตรียมเครื่องมือ + ความปลอดภัย + ขั้นตอนปฏิบัติ + Rubric)</b> — กดดูสไลด์ HD ได้ทันที หรือเข้า <b>ห้องเรียนออนไลน์</b> เพื่อเก็บความคืบหน้า ตอบคำถามท้ายคลิป 68 ข้อ และปลดล็อกใบงาน</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <a class="btn btn-or" href="learn.html#wsm-20100-1004">🏫 เข้าห้องเรียนออนไลน์ (34 ช่วง + 68 คำถามท้ายคลิป)</a>
+        <a class="btn btn-navy" href="learn-files/20100-1004/slides/unit1.html" target="_blank">📊 เปิดสไลด์โต้ตอบเริ่มหน่วยที่ 1</a>
+      </div>
+      <div class="u-head"><div><h3>หน่วยที่ 1: งานเชื่อมไฟฟ้าแท่นวางหัวแร้งบัดกรี</h3><div class="u-sub">สัปดาห์ 1–3 · ISO 16321-2 · ISO 11611 · NFPA 10 · ISO 4063 (111) · ISO 2560-B · ISO 6947 (PB/2F) · ISO 2553 · ISO 5817</div></div><div class="u-btns"><a class="btn btn-sm btn-or" href="learn-files/20100-1004/slides/unit1.html" target="_blank">📊 สไลด์โต้ตอบหน่วยที่ 1</a><a class="btn btn-sm btn-navy" href="learn-files/20100-1004/wsm1.pdf" target="_blank">📄 ใบงาน PDF</a></div></div><div class="w-grid"><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(1)">    <img src="learn-files/20100-1004/slides_jpg/w01-s02.jpg" alt="สัปดาห์ 1" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 1</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 16321-2 · ISO 11611 · NFPA 10</div>    <div class="w-title">1.1 ความปลอดภัยและอาชีวอนามัยในงานเชื่อม</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:03 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(1)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(2)">    <img src="learn-files/20100-1004/slides_jpg/w02-s02.jpg" alt="สัปดาห์ 2" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 2</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 4063 (111) · ISO 2560-B · AWS A5.1</div>    <div class="w-title">1.2 งานเตรียมเครื่องเชื่อมไฟฟ้าและเชื่อมเดินแนว</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:12 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(2)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(3)">    <img src="learn-files/20100-1004/slides_jpg/w03-s02.jpg" alt="สัปดาห์ 3" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 3</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 6947 (PB/2F) · ISO 2553 · ISO 5817</div>    <div class="w-title">1.3 งานเชื่อมประกอบแท่นวางหัวแร้งบัดกรี</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:12 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(3)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div></div><div class="u-head"><div><h3>หน่วยที่ 2: งานเชื่อมไฟฟ้าขาตั้งยกล้อหลังรถจักรยานยนต์</h3><div class="u-sub">สัปดาห์ 4–6 · ISO 9692-1 · ISO 13920-B · ISO 4063 (111) · ISO 5817 · ISO 12944</div></div><div class="u-btns"><a class="btn btn-sm btn-or" href="learn-files/20100-1004/slides/unit2.html" target="_blank">📊 สไลด์โต้ตอบหน่วยที่ 2</a><a class="btn btn-sm btn-navy" href="learn-files/20100-1004/wsm2.pdf" target="_blank">📄 ใบงาน PDF</a></div></div><div class="w-grid"><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(4)">    <img src="learn-files/20100-1004/slides_jpg/w04-s02.jpg" alt="สัปดาห์ 4" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 4</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 9692-1 · ISO 13920-B</div>    <div class="w-title">2.1 งานอ่านแบบ คำนวณ และตัดเหล็กกล่องขาตั้ง</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:04 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(4)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(5)">    <img src="learn-files/20100-1004/slides_jpg/w05-s02.jpg" alt="สัปดาห์ 5" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 5</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 4063 (111) · ISO 5817 · ISO 13920-B</div>    <div class="w-title">2.2 งานเชื่อมไฟฟ้าประกอบโครงขาตั้ง</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 0:54 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(5)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(6)">    <img src="learn-files/20100-1004/slides_jpg/w06-s02.jpg" alt="สัปดาห์ 6" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 6</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 5817 · ISO 13920-B · ISO 12944</div>    <div class="w-title">2.3 งานตรวจสอบ ทดสอบ และส่งมอบขาตั้ง</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 0:54 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(6)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div></div><div class="u-head"><div><h3>หน่วยที่ 3: งานเชื่อมแก๊สที่ตักเศษโลหะ</h3><div class="u-sub">สัปดาห์ 7–9 · ISO 4063 (311) · ISO 3821 · ISO 5175 · ISO 2503 · ISO 16321 · ISO 5817</div></div><div class="u-btns"><a class="btn btn-sm btn-or" href="learn-files/20100-1004/slides/unit3.html" target="_blank">📊 สไลด์โต้ตอบหน่วยที่ 3</a><a class="btn btn-sm btn-navy" href="learn-files/20100-1004/wsm3.pdf" target="_blank">📄 ใบงาน PDF</a></div></div><div class="w-grid"><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(7)">    <img src="learn-files/20100-1004/slides_jpg/w07-s02.jpg" alt="สัปดาห์ 7" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 7</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 4063 (311) · ISO 3821 · ISO 5175 · ISO 2503</div>    <div class="w-title">3.1 งานเตรียมชุดเชื่อมแก๊สและความปลอดภัย</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:12 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(7)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(8)">    <img src="learn-files/20100-1004/slides_jpg/w08-s02.jpg" alt="สัปดาห์ 8" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 8</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 4063 (311) · ISO 9692-1 · ISO 5817</div>    <div class="w-title">3.2 งานเชื่อมแก๊สเดินแนวและต่อชนท่าราบ</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:01 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(8)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(9)">    <img src="learn-files/20100-1004/slides_jpg/w09-s02.jpg" alt="สัปดาห์ 9" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 9</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 4063 (311) · ISO 2768-m · ISO 5817</div>    <div class="w-title">3.3 งานเชื่อมแก๊สประกอบที่ตักเศษโลหะ</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 0:57 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(9)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div></div><div class="u-head"><div><h3>หน่วยที่ 4: งานโลหะแผ่นกล่องควบคุมปั๊มน้ำเพื่อการเกษตร</h3><div class="u-sub">สัปดาห์ 10–13 · ISO 2768-m · ISO 15977 · Parallel-Line Development · Bend Allowance</div></div><div class="u-btns"><a class="btn btn-sm btn-or" href="learn-files/20100-1004/slides/unit4.html" target="_blank">📊 สไลด์โต้ตอบหน่วยที่ 4</a><a class="btn btn-sm btn-navy" href="learn-files/20100-1004/wsm4.pdf" target="_blank">📄 ใบงาน PDF</a></div></div><div class="w-grid"><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(10)">    <img src="learn-files/20100-1004/slides_jpg/w10-s02.jpg" alt="สัปดาห์ 10" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 10</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 2768-m · Parallel-Line Development</div>    <div class="w-title">4.1 งานเขียนแบบคลี่กล่องควบคุม</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:07 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(10)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(11)">    <img src="learn-files/20100-1004/slides_jpg/w11-s02.jpg" alt="สัปดาห์ 11" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 11</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 2768-m · Sheet Metal Shearing Safety</div>    <div class="w-title">4.2 งานร่างแบบและตัดโลหะแผ่น</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 0:58 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(11)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(12)">    <img src="learn-files/20100-1004/slides_jpg/w12-s02.jpg" alt="สัปดาห์ 12" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 12</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 15977 (Blind Rivets) · Box &amp; Pan Brake</div>    <div class="w-title">4.3 งานพับขึ้นรูปและประกอบกล่องควบคุม</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:05 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(12)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(13)">    <img src="learn-files/20100-1004/slides_jpg/w13-s02.jpg" alt="สัปดาห์ 13" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 13</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 2768-m · Cost Estimation &amp; QC</div>    <div class="w-title">4.4 งานตรวจสอบและส่งมอบกล่องควบคุม</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:03 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(13)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div></div><div class="u-head"><div><h3>หน่วยที่ 5: งานเชื่อมและโลหะแผ่นขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร</h3><div class="u-sub">สัปดาห์ 14–17 · ISO 6947 (PF/3F-3G) · ISO 2553 · ISO 4017 · ISO 898-1 · ISO 12944</div></div><div class="u-btns"><a class="btn btn-sm btn-or" href="learn-files/20100-1004/slides/unit5.html" target="_blank">📊 สไลด์โต้ตอบหน่วยที่ 5</a><a class="btn btn-sm btn-navy" href="learn-files/20100-1004/wsm5.pdf" target="_blank">📄 ใบงาน PDF</a></div></div><div class="w-grid"><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(14)">    <img src="learn-files/20100-1004/slides_jpg/w14-s02.jpg" alt="สัปดาห์ 14" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 14</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 2553 · ISO 7200 · Solar Tilt Trigonometry</div>    <div class="w-title">5.1 งานอ่านแบบและวางแผนงานขาตั้งแผงโซลาร์เซลล์</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:01 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(14)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(15)">    <img src="learn-files/20100-1004/slides_jpg/w15-s02.jpg" alt="สัปดาห์ 15" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 15</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 6947 (PF/3F-3G) · ISO 5817 · ISO 13920-B</div>    <div class="w-title">5.2 งานเชื่อมไฟฟ้าโครงขาตั้งแผงโซลาร์เซลล์</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 0:58 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(15)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(16)">    <img src="learn-files/20100-1004/slides_jpg/w16-s02.jpg" alt="สัปดาห์ 16" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 16</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 4017 · ISO 898-1 · Drill RPM Formula</div>    <div class="w-title">5.3 งานทำแผ่นยึดและประกอบขาตั้ง</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:09 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(16)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div><div class="w-card">  <div class="w-thumb" onclick="openSlideModal(17)">    <img src="learn-files/20100-1004/slides_jpg/w17-s02.jpg" alt="สัปดาห์ 17" loading="lazy">    <span class="w-badge">สัปดาห์ที่ 17</span>    <span class="w-play">🔍 ดูสไลด์ 4 แผ่น &amp; แบบงาน</span>  </div>  <div class="w-body">    <div class="w-iso">ISO 12944 · ISO 5817 · Project Handover</div>    <div class="w-title">5.4 งานตรวจสอบและส่งมอบขาตั้งแผงโซลาร์เซลล์</div>    <div class="w-meta">ช่วงความรู้ (A) + ขั้นตอนปฏิบัติ (B) · ⏱ 1:01 นาที · คำถามท้ายคลิป 4 ข้อ</div>    <div class="w-actions">      <button class="btn btn-sm btn-ghost" onclick="openSlideModal(17)">🖼️ ดูสไลด์ HD</button>      <a class="btn btn-sm btn-or" href="learn.html#wsm-20100-1004">🏫 เรียนเก็บคะแนน</a>    </div>  </div></div></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: WORKSHEETS & RUBRICS -->
+  <section class="pane" id="pane-ws">
+    <div class="box">
+      <h2>📝 ใบงานมาตรฐาน ISO ฉบับพิมพ์ A4 (6 ชุด PDF พร้อมแบบงานเทคนิค SVG)</h2>
+      <p class="sub-t" style="margin-bottom:12px">ดาวน์โหลดพิมพ์ลงกระดาษ A4 ทำโจทย์คำนวณ เขียนแบบคลี่ สเกตช์รอยต่อ และแผนควบคุมคุณภาพ แล้วถ่ายรูปส่งเข้า Google Drive ของครูผ่านห้องเรียนออนไลน์</p>
+      <div class="ws-grid"><div class="ws-card">  <div class="ws-top"><span class="ws-code">WSM1</span><span class="iso-mini">ISO 16321-2 · ISO 11611 · NFPA 10 · ISO 4063 (111) · ISO 2560-B · ISO 6947 (PB/2F) · ISO 2553 · ISO 5817</span></div>  <h4>ใบงานหน่วยที่ 1 ความปลอดภัย รหัสลวดเชื่อม และแบบงานแท่นวางหัวแร้งบัดกรี</h4>  <div class="ws-diag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#ffffff"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">แบบงานหน่วยที่ 1: แท่นวางหัวแร้งบัดกรี (หน่วย: มม. · ISO 2553 · ท่าเชื่อม PB/2F)</text>
+    <!-- Left: Front & Side Orthographic View -->
+    <rect x="14" y="34" width="320" height="248" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="174" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">ภาพด้านหน้า &amp; ภาพด้านข้าง (มุมที่ 1 ISO)</text>
+    <!-- Front View -->
+    <g transform="translate(36,80)">
+      <!-- Base plate 120x6 -->
+      <rect x="0" y="130" width="120" height="10" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+      <!-- Vertical plate 80x110 centered -->
+      <rect x="20" y="20" width="80" height="110" fill="#94a3b8" fill-opacity="0.35" stroke="#0f172a" stroke-width="2"/>
+      <!-- V-notch rest at top -->
+      <path d="M44,20 L60,42 L76,20" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+      <!-- Fillet weld bead front -->
+      <rect x="20" y="124" width="80" height="6" fill="#f59e0b" stroke="#b45309"/>
+      <!-- Dimensions -->
+      <line x1="0" y1="154" x2="120" y2="154" stroke="#0369a1" stroke-width="1.2"/>
+      <text x="60" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">120</text>
+      <line x1="20" y1="8" x2="100" y2="8" stroke="#0369a1" stroke-width="1.2"/>
+      <text x="60" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">80 (แผ่นตั้ง t4.5)</text>
+      <!-- ISO 2553 Weld Symbol -->
+      <polyline points="85,127 115,96 205,96" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="115" y1="101" x2="205" y2="101" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polygon points="148,96 148,82 162,96" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <polygon points="148,101 148,115 162,101" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="122" y="92" font-size="11" font-weight="700" fill="#f59e0b">a3</text>
+      <text x="166" y="92" font-size="11" font-weight="700" fill="#f59e0b">80</text>
+      <polyline points="205,96 215,87 M205,96 215,105" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="218" y="100" font-size="11" font-weight="800" fill="#f59e0b">111</text>
+    </g>
+    <!-- Side View (T-joint + Holder) -->
+    <g transform="translate(204,80)">
+      <rect x="0" y="130" width="110" height="10" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+      <rect x="34" y="20" width="8" height="110" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+      <!-- Fillet triangles -->
+      <polygon points="42,130 52,130 42,120" fill="#f59e0b"/>
+      <polygon points="34,130 24,130 34,120" fill="#f59e0b"/>
+      <!-- Iron holder loop -->
+      <path d="M42,40 L86,58 C98,63 96,82 82,82 L42,74" fill="none" stroke="#38bdf8" stroke-width="4"/>
+      <line x1="0" y1="154" x2="110" y2="154" stroke="#0369a1" stroke-width="1.2"/>
+      <text x="55" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">160 (ฐาน t4.5)</text>
+      <line x1="118" y1="20" x2="118" y2="140" stroke="#0369a1" stroke-width="1.2"/>
+      <text x="115" y="16" text-anchor="end" font-size="11" font-weight="700" fill="#0369a1">สูง 120</text>
+    </g>
+    <!-- Right Top: T-joint Angle 45 deg -->
+    <rect x="346" y="34" width="280" height="118" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="486" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">มุมลวดเชื่อมต่อตัวที (ISO 6947: PB / 2F)</text>
+    <g transform="translate(364,62)">
+      <rect x="10" y="64" width="110" height="12" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+      <rect x="44" y="6" width="12" height="58" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
+      <polygon points="56,64 70,64 56,50" fill="#f59e0b"/>
+      <!-- Electrode at 45 deg -->
+      <line x1="60" y1="60" x2="108" y2="12" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M88,64 A28,28 0 0,0 80,40" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="92" y="54" font-size="12" font-weight="800" fill="#f59e0b">45°</text>
+      <text x="132" y="24" font-size="11.5" font-weight="700" fill="#0f172a">• มุมงาน: 45° เท่ากัน</text>
+      <text x="132" y="42" font-size="11.5" font-weight="700" fill="#0f172a">• มุมเดินลวด: 70°–80°</text>
+      <text x="132" y="60" font-size="11" fill="#475569">• เชื่อมยึดปลาย 2 ด้านก่อน</text>
+      <text x="132" y="75" font-size="11" fill="#475569">• ยาวจุดยึด 10–15 มม.</text>
+    </g>
+    <!-- Right Bottom: ISO 5817 Defects -->
+    <rect x="346" y="160" width="280" height="122" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="486" y="179" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f87171">เกณฑ์ตรวจพินิจรอยเชื่อม (ISO 5817 ระดับ D)</text>
+    <g transform="translate(358,190)" font-size="10.5" fill="#0f172a">
+      <!-- Good -->
+      <rect x="0" y="0" width="80" height="78" rx="6" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e"/>
+      <path d="M16,54 L16,18 M16,54 L64,54" stroke="#0f172a" stroke-width="3"/>
+      <path d="M16,32 Q32,42 40,54 L16,54 Z" fill="#22c55e"/>
+      <text x="40" y="71" text-anchor="middle" font-weight="700" fill="#22c55e">ผ่าน (ขาเท่า)</text>
+      <!-- Undercut -->
+      <rect x="88" y="0" width="80" height="78" rx="6" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444"/>
+      <path d="M104,54 L104,18 M104,54 L152,54" stroke="#0f172a" stroke-width="3"/>
+      <path d="M104,34 Q118,44 128,54 L104,54 Z" fill="#f59e0b"/>
+      <circle cx="104" cy="32" r="4" fill="#ef4444"/>
+      <text x="128" y="71" text-anchor="middle" font-weight="700" fill="#ef4444">กัดขอบ (ไฟแรง)</text>
+      <!-- Porosity / Overlap -->
+      <rect x="176" y="0" width="80" height="78" rx="6" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444"/>
+      <path d="M192,54 L192,18 M192,54 L240,54" stroke="#0f172a" stroke-width="3"/>
+      <path d="M192,28 Q224,34 228,54 L192,54 Z" fill="#f59e0b"/>
+      <circle cx="204" cy="42" r="2.5" fill="#0f172a"/><circle cx="212" cy="46" r="2" fill="#0f172a"/>
+      <text x="216" y="71" text-anchor="middle" font-weight="700" fill="#ef4444">รูพรุน/ล้น</text>
+    </g>
+    </svg></div>  <ul class="ws-list"><li><b>1.1 ตารางตรวจสอบ PPE และถังดับเพลิง (ISO 16321 / NFPA 10)</b></li><li><b>1.2 ถอดรหัสลวดเชื่อมและเลือกกระแส (AWS A5.1 / ISO 2560-B)</b></li><li><b>1.3 สเกตช์แบบและถอดสัญลักษณ์ ISO 2553 แท่นวางหัวแร้งบัดกรี</b></li><li><b>1.4 งานดัดแปลง: วิเคราะห์ข้อบกพร่องตาม ISO 5817</b></li></ul>  <div class="ws-btns">    <a class="btn btn-navy" href="learn-files/20100-1004/wsm1.pdf" target="_blank">📄 ดาวน์โหลดใบงาน PDF (A4)</a>    <a class="btn btn-or" href="learn.html#wsm-20100-1004">📷 ถ่ายรูปส่งงานในห้องเรียน</a>  </div></div><div class="ws-card">  <div class="ws-top"><span class="ws-code">WSM2</span><span class="iso-mini">ISO 9692-1 · ISO 13920-B · ISO 4063 (111) · ISO 5817</span></div>  <h4>ใบงานหน่วยที่ 2 แผนตัดเหล็กกล่อง 6 ม. และลำดับเชื่อมขาตั้งยกล้อหลังรถจักรยานยนต์</h4>  <div class="ws-diag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#ffffff"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">แบบงานหน่วยที่ 2: ขาตั้งยกล้อหลังรถจักรยานยนต์ (เหล็กกล่อง 25×25×1.5 · ISO 13920-B)</text>
+    <!-- Left: Side & Front Blueprint -->
+    <rect x="14" y="34" width="336" height="248" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="182" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">แบบประกอบโครงเหล็กกล่อง (หน่วย: มม.)</text>
+    <!-- Side profile -->
+    <g transform="translate(30,72)">
+      <!-- Base rail 520 -->
+      <line x1="16" y1="150" x2="176" y2="150" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+      <!-- Upright 350 -->
+      <line x1="160" y1="150" x2="160" y2="26" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+      <!-- Diagonal brace -->
+      <line x1="76" y1="150" x2="160" y2="62" stroke="#38bdf8" stroke-width="5"/>
+      <!-- Handle extension -->
+      <line x1="16" y1="150" x2="0" y2="132" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+      <!-- Swingarm L-pad -->
+      <polyline points="150,26 170,26 170,12" fill="none" stroke="#22c55e" stroke-width="5"/>
+      <!-- Wheel -->
+      <circle cx="160" cy="162" r="14" fill="#334155" stroke="#f59e0b" stroke-width="3"/>
+      <circle cx="160" cy="162" r="4" fill="#facc15"/>
+      <!-- Tack weld numbers -->
+      <circle cx="160" cy="150" r="8" fill="#ef4444"/><text x="160" y="154" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1</text>
+      <circle cx="76" cy="150" r="8" fill="#ef4444"/><text x="76" y="154" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">2</text>
+      <circle cx="160" cy="62" r="8" fill="#ef4444"/><text x="160" y="66" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">3</text>
+      <!-- Dimensions -->
+      <text x="96" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">ฐานยาว 520 มม.</text>
+      <text x="182" y="92" font-size="11" font-weight="700" fill="#0369a1">สูง 350</text>
+      <text x="128" y="14" font-size="10.5" font-weight="700" fill="#22c55e">แขนรับสวิงอาร์ม</text>
+    </g>
+    <!-- Front view width 340 -->
+    <g transform="translate(238,88)">
+      <rect x="6" y="10" width="84" height="122" fill="none" stroke="#0f172a" stroke-width="6" rx="2"/>
+      <line x1="6" y1="132" x2="90" y2="10" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="90" y1="132" x2="6" y2="10" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="48" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f59e0b">d₁ = d₂</text>
+      <text x="48" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">กว้าง 340 มม.</text>
+      <text x="48" y="170" text-anchor="middle" font-size="10" fill="#475569">เช็กทแยงมุมเท่ากัน</text>
+    </g>
+    <!-- Right Top: Cutting Stock 6000 mm -->
+    <rect x="362" y="34" width="264" height="118" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="494" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8">แผนตัดเหล็กกล่อง 1 เส้น (6,000 มม.)</text>
+    <g transform="translate(374,64)">
+      <rect x="0" y="0" width="240" height="22" fill="#1e293b" stroke="#64748b"/>
+      <rect x="0" y="0" width="42" height="22" fill="#3b82f6" stroke="#fff"/><text x="21" y="15" text-anchor="middle" font-size="9" fill="#fff">520×2</text>
+      <rect x="43" y="0" width="38" height="22" fill="#22c55e" stroke="#fff"/><text x="62" y="15" text-anchor="middle" font-size="9" fill="#fff">350×2</text>
+      <rect x="82" y="0" width="34" height="22" fill="#f59e0b" stroke="#fff"/><text x="99" y="15" text-anchor="middle" font-size="9" fill="#fff">340×2</text>
+      <rect x="117" y="0" width="32" height="22" fill="#a855f7" stroke="#fff"/><text x="133" y="15" text-anchor="middle" font-size="9" fill="#fff">280×2</text>
+      <rect x="150" y="0" width="90" height="22" fill="#475569" stroke="#94a3b8"/><text x="195" y="15" text-anchor="middle" font-size="9" fill="#cbd5e1">เหลือใช้ต่อ</text>
+      <text x="0" y="42" font-size="11.5" font-weight="700" fill="#0f172a">สูตร: Lรวม = Σความยาวชิ้น + (จำนวนรอยตัด × 3 มม.)</text>
+      <text x="0" y="60" font-size="11" fill="#475569">• 8 ชิ้นหลัก = 1040+700+680+560 = 2,980 มม.</text>
+      <text x="0" y="76" font-size="11" fill="#22c55e" font-weight="700">• เผื่อใบตัด 8×3 = 24 มม. → รวม 3,004 มม. (ได้ 1 ตัว+เหลือ)</text>
+    </g>
+    <!-- Right Bottom: Distortion Control -->
+    <rect x="362" y="160" width="264" height="122" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="494" y="179" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">เทคนิคป้องกันการบิดตัว &amp; กระแสเหล็กบาง</text>
+    <g transform="translate(374,196)" font-size="11.5" fill="#0f172a">
+      <text x="0" y="0">1. <tspan font-weight="700" fill="#f59e0b">เชื่อมยึดมุมทแยง</tspan> ก่อน → ตรวจฉาก 90°</text>
+      <text x="0" y="20">2. เหล็กกล่อง 1.5 มม. ใช้ <tspan font-weight="700" fill="#38bdf8">E6013 Ø2.6 มม. (60–75A)</tspan></text>
+      <text x="0" y="40">3. เชื่อม <tspan font-weight="700" fill="#22c55e">สลับด้าน–สลับมุม</tspan> ช่วงสั้น ป้องกันทะลุ</text>
+      <text x="0" y="60">4. เจียรแต่งเอียง <tspan font-weight="700" fill="#f59e0b">15°–30°</tspan> · ทดสอบยกรถพื้นราบ</text>
+      <text x="0" y="78" font-size="10.5" fill="#475569">เกณฑ์ ISO 13920-B: ยาว ≤400 มม. ±2 · 400–1,000 มม. ±3</text>
+    </g>
+    </svg></div>  <ul class="ws-list"><li><b>2.1 จัดทำใบรายการตัด (Cutting List) และคำนวณความยาวรวม</b></li><li><b>2.2 การตรวจฉากและลำดับการเชื่อมลดการบิดตัว</b></li><li><b>2.3 เลือกกระแสเชื่อมเหล็กบางและข้อปลอดภัยงานเจียร-ทดสอบยก</b></li></ul>  <div class="ws-btns">    <a class="btn btn-navy" href="learn-files/20100-1004/wsm2.pdf" target="_blank">📄 ดาวน์โหลดใบงาน PDF (A4)</a>    <a class="btn btn-or" href="learn.html#wsm-20100-1004">📷 ถ่ายรูปส่งงานในห้องเรียน</a>  </div></div><div class="ws-card">  <div class="ws-top"><span class="ws-code">WSM3</span><span class="iso-mini">ISO 4063 (311) · ISO 3821 · ISO 5175 · ISO 2503 · ISO 5817</span></div>  <h4>ใบงานหน่วยที่ 3 ความปลอดภัยเชื่อมแก๊ส เปลวไฟ 3 ชนิด และแบบคลี่ที่ตักเศษโลหะ</h4>  <div class="ws-diag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#ffffff"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">เชื่อมแก๊สออกซีอะเซทิลีน (ISO 4063: 311 · ISO 3821/5175) &amp; แบบคลี่ที่ตักเศษโลหะ</text>
+    <!-- Top Left: 3 Flame Types -->
+    <rect x="14" y="34" width="320" height="156" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="174" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8">ลักษณะเปลวไฟเชื่อมแก๊ส 3 ชนิด (C₂H₂ ≤ 1 bar)</text>
+    <!-- Carburizing -->
+    <g transform="translate(26,64)">
+      <rect x="0" y="8" width="28" height="10" fill="#94a3b8"/>
+      <polygon points="28,10 150,13 28,16" fill="#fb923c" opacity="0.4"/>
+      <polygon points="28,11 98,13 28,15" fill="#fde047" opacity="0.85"/>
+      <polygon points="28,11.5 52,13 28,14.5" fill="#e0f2fe"/>
+      <text x="158" y="12" font-size="11" font-weight="700" fill="#f59e0b">1. คาร์บูไรซิ่ง (C₂H₂ มาก)</text>
+      <text x="158" y="25" font-size="10" fill="#475569">เปลวขนนก 3 ชั้น (~2,900°C)</text>
+    </g>
+    <!-- Neutral -->
+    <g transform="translate(26,104)">
+      <rect x="0" y="8" width="28" height="10" fill="#94a3b8"/>
+      <polygon points="28,9 142,13 28,17" fill="#38bdf8" opacity="0.38"/>
+      <path d="M28,10 Q66,13 28,16 Z" fill="#ffffff" stroke="#38bdf8"/>
+      <text x="158" y="12" font-size="11" font-weight="700" fill="#22c55e">2. เปลวกลาง (O₂ = C₂H₂) ✓</text>
+      <text x="158" y="25" font-size="10" fill="#475569">กรวยในขาวมน (~3,150°C) เชื่อมเหล็ก</text>
+    </g>
+    <!-- Oxidizing -->
+    <g transform="translate(26,144)">
+      <rect x="0" y="8" width="28" height="10" fill="#94a3b8"/>
+      <polygon points="28,10 120,13 28,16" fill="#c084fc" opacity="0.4"/>
+      <polygon points="28,11 46,13 28,15" fill="#e0f2fe"/>
+      <text x="158" y="12" font-size="11" font-weight="700" fill="#ef4444">3. ออกซิไดซิ่ง (O₂ มาก)</text>
+      <text x="158" y="25" font-size="10" fill="#475569">กรวยสั้นแหลม เสียงดัง (~3,300°C)</text>
+    </g>
+    <!-- Bottom Left: ISO 3821 Hoses & Flashback -->
+    <rect x="14" y="198" width="320" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="174" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#f87171">มาตรฐานสายแก๊ส ISO 3821 &amp; กันไฟย้อน ISO 5175</text>
+    <rect x="26" y="226" width="142" height="46" rx="6" fill="#dc2626" fill-opacity="0.2" stroke="#ef4444"/>
+    <text x="97" y="244" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ef4444">C₂H₂ สายสีแดง</text>
+    <text x="97" y="260" text-anchor="middle" font-size="10" fill="#0f172a">เกลียวซ้าย (มีร่อง) · ≤ 1 bar</text>
+    <rect x="178" y="226" width="144" height="46" rx="6" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8"/>
+    <text x="250" y="244" text-anchor="middle" font-size="11.5" font-weight="700" fill="#38bdf8">O₂ สายสีน้ำเงิน/เขียว</text>
+    <text x="250" y="260" text-anchor="middle" font-size="10" fill="#0f172a">เกลียวขวา · ห้ามโดนน้ำมัน!</text>
+
+    <!-- Right: Dustpan Flat Pattern -->
+    <rect x="346" y="34" width="280" height="248" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="486" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">แบบคลี่ที่ตักเศษโลหะ (เหล็กแผ่น t1.2 มม.)</text>
+    <g transform="translate(376,72)">
+      <!-- Main bottom 220x200 scaled 0.55 -> 121x110 -->
+      <rect x="44" y="36" width="128" height="114" fill="#64748b" fill-opacity="0.22" stroke="#0369a1" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <!-- Back wall -->
+      <rect x="44" y="2" width="128" height="34" fill="#38bdf8" fill-opacity="0.16" stroke="#0f172a" stroke-width="2"/>
+      <!-- Left & Right tapered walls -->
+      <polygon points="44,36 10,36 44,150" fill="#f59e0b" fill-opacity="0.18" stroke="#0f172a" stroke-width="2"/>
+      <polygon points="172,36 206,36 172,150" fill="#f59e0b" fill-opacity="0.18" stroke="#0f172a" stroke-width="2"/>
+      <!-- Bottom lip solid -->
+      <line x1="44" y1="150" x2="172" y2="150" stroke="#0f172a" stroke-width="2.5"/>
+      <!-- Weld corner arrows -->
+      <circle cx="44" cy="36" r="5" fill="#ef4444"/><circle cx="172" cy="36" r="5" fill="#ef4444"/>
+      <text x="108" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">ผนังหลังสูง 60</text>
+      <text x="108" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">พื้น 240 × 220 มม.</text>
+      <text x="108" y="114" text-anchor="middle" font-size="10" fill="#0369a1">เส้นประ = เส้นพับ (ดินสอ)</text>
+      <text x="108" y="128" text-anchor="middle" font-size="10" fill="#0f172a">เส้นทึบ = เส้นตัด (เหล็กขีด)</text>
+      <text x="108" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#ef4444">● จุดเชื่อมแก๊สต่อมุมนอก (2 มุมหลัง)</text>
+      <text x="108" y="186" text-anchor="middle" font-size="10.5" fill="#475569">หัวเชื่อม 30°–45° · ระยะกรวย 2–3 มม. · ยึดถี่ 20–30 มม.</text>
+    </g>
+    </svg></div>  <ul class="ws-list"><li><b>3.1 แผนผังความปลอดภัยชุดเชื่อมแก๊ส (ISO 3821 / 5175 / 2503)</b></li><li><b>3.2 วาดภาพเปลวไฟ 3 ชนิด &amp; เขียนลำดับจุด–ดับเปลวไฟ</b></li><li><b>3.3 เขียนแบบคลี่ที่ตักเศษโลหะ (มาตราส่วน 1:2) และคำนวณลวดเติม</b></li></ul>  <div class="ws-btns">    <a class="btn btn-navy" href="learn-files/20100-1004/wsm3.pdf" target="_blank">📄 ดาวน์โหลดใบงาน PDF (A4)</a>    <a class="btn btn-or" href="learn.html#wsm-20100-1004">📷 ถ่ายรูปส่งงานในห้องเรียน</a>  </div></div><div class="ws-card">  <div class="ws-top"><span class="ws-code">WSM4</span><span class="iso-mini">ISO 2768-m · ISO 15977 (Blind Rivets) · Parallel-Line Development</span></div>  <h4>ใบงานหน่วยที่ 4 ออกแบบแบบคลี่ คำนวณระยะเผื่อ และประมาณราคากล่องควบคุมปั๊มน้ำ</h4>  <div class="ws-diag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#ffffff"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">แบบงานหน่วยที่ 4: แบบคลี่กล่องควบคุมปั๊มน้ำ (ISO 2768-m · ISO 15977 · สังกะสี t0.6 มม.)</text>
+    <!-- Left: Parallel-Line Flat Pattern -->
+    <rect x="14" y="34" width="356" height="248" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="192" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">แบบคลี่ตัวกล่อง (ภายใน 230×300×120 มม.)</text>
+    <g transform="translate(46,66)">
+      <!-- Center bottom -->
+      <rect x="64" y="48" width="144" height="104" fill="#38bdf8" fill-opacity="0.16" stroke="#0369a1" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <!-- Top & bottom walls (depth 120 scaled) -->
+      <rect x="64" y="10" width="144" height="38" fill="#64748b" fill-opacity="0.2" stroke="#0f172a" stroke-width="1.8"/>
+      <rect x="64" y="152" width="144" height="38" fill="#64748b" fill-opacity="0.2" stroke="#0f172a" stroke-width="1.8"/>
+      <!-- Left & right walls -->
+      <rect x="26" y="48" width="38" height="104" fill="#64748b" fill-opacity="0.2" stroke="#0f172a" stroke-width="1.8"/>
+      <rect x="208" y="48" width="38" height="104" fill="#64748b" fill-opacity="0.2" stroke="#0f172a" stroke-width="1.8"/>
+      <!-- 4 Corner Rivet Flanges (15mm with 45 deg notch) -->
+      <polygon points="48,14 64,10 64,48 48,44" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <polygon points="224,14 208,10 208,48 224,44" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <polygon points="48,156 64,152 64,190 48,186" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <polygon points="224,156 208,152 208,190 224,186" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5"/>
+      <!-- Single Hem strips (6mm) -->
+      <rect x="64" y="2" width="144" height="8" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <rect x="64" y="190" width="144" height="8" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <rect x="18" y="48" width="8" height="104" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <rect x="246" y="48" width="8" height="104" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e"/>
+      <!-- Labels -->
+      <text x="136" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">ก้นกล่อง 230 × 300</text>
+      <text x="136" y="114" text-anchor="middle" font-size="10.5" fill="#475569">ลึก 120 · สีเขียว = ขอบพับ 6 มม.</text>
+      <text x="136" y="129" text-anchor="middle" font-size="10.5" fill="#f59e0b">สีส้ม = ปีกย้ำหมุด 15 มม. (บาก 45°)</text>
+      <text x="136" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#22c55e">ลำดับพับ: ① ขอบพับ 180° → ② ปีกมุม → ③ ด้านยาว → ④ ด้านสั้น</text>
+    </g>
+    <!-- Right Top: Hem & Grooved Seam -->
+    <rect x="382" y="34" width="244" height="122" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="504" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">ขอบพับปลอดภัย &amp; ตะเข็บพับล็อก</text>
+    <g transform="translate(394,64)">
+      <!-- Single Hem -->
+      <path d="M4,24 L62,24 C68,24 68,14 62,14 L34,14" fill="none" stroke="#22c55e" stroke-width="3.5"/>
+      <text x="78" y="18" font-size="11" font-weight="700" fill="#0f172a">Single Hem (6–10 มม.)</text>
+      <text x="78" y="32" font-size="10" fill="#475569">ลบคมบาดมือ เพิ่มความแข็ง</text>
+      <!-- Grooved Seam -->
+      <path d="M4,62 L38,62 L38,52 L54,52 M66,54 L30,54 L30,66 L46,66" fill="none" stroke="#f59e0b" stroke-width="3"/>
+      <text x="78" y="58" font-size="11" font-weight="700" fill="#0f172a">ตะเข็บพับล็อก (เผื่อ 3W)</text>
+      <text x="78" y="72" font-size="10" fill="#475569">เกี่ยวตะขอแล้วตอกอัดแน่น</text>
+    </g>
+    <!-- Right Bottom: Blind Rivet ISO 15977 & Bend Allowance -->
+    <rect x="382" y="164" width="244" height="118" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="504" y="183" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8">หมุดย้ำ ISO 15977 &amp; สูตรดัดแผ่น</text>
+    <g transform="translate(394,196)" font-size="11" fill="#0f172a">
+      <text x="0" y="0">• หมุดย้ำดึง Ø3.2 มม. → <tspan font-weight="700" fill="#f59e0b">ดอกสว่าน 3.3 มม.</tspan></text>
+      <text x="0" y="18">• จับ 2 แผ่นแน่น เจาะทะลุพร้อมกัน ย้ำจนก้านหลุด</text>
+      <text x="0" y="38" font-weight="700" fill="#22c55e">สูตรระยะเผื่อดัด (Bend Allowance):</text>
+      <text x="0" y="56" font-weight="800" fill="#38bdf8">BA = (π / 180) × θ × (R + K·t)</text>
+      <text x="0" y="73" font-size="10" fill="#475569">K ≈ 0.33–0.44 · เกณฑ์ ISO 2768-m (±0.5 มม.)</text>
+    </g>
+    </svg></div>  <ul class="ws-list"><li><b>4.1 คำนวณขนาดกล่องและขนาดแผ่นสังกะสีที่ใช้ทำแบบคลี่</b></li><li><b>4.2 เขียนแบบคลี่ตัวกล่องควบคุม (มาตราส่วน 1:4) ตามหลักเส้นขนาน</b></li><li><b>4.3 คำนวณ Bend Allowance · หมุดย้ำ ISO 15977 · ประมาณค่าบริการ</b></li></ul>  <div class="ws-btns">    <a class="btn btn-navy" href="learn-files/20100-1004/wsm4.pdf" target="_blank">📄 ดาวน์โหลดใบงาน PDF (A4)</a>    <a class="btn btn-or" href="learn.html#wsm-20100-1004">📷 ถ่ายรูปส่งงานในห้องเรียน</a>  </div></div><div class="ws-card">  <div class="ws-top"><span class="ws-code">WSM5</span><span class="iso-mini">ISO 6947 (PF) · ISO 2553 · ISO 4017 · ISO 12944</span></div>  <h4>ใบงานหน่วยที่ 5 คำนวณมุมเอียง 15° ใบรายการวัสดุ (BOM) และความเร็วรอบเจาะขาตั้งโซลาร์เซลล์</h4>  <div class="ws-diag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#ffffff"/>
+    <text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#f59e0b">แบบงานหน่วยที่ 5: ขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร (เหล็กฉาก 40×40×3 · ท่าตั้ง PF)</text>
+    <!-- Left: Side View with 15 deg tilt -->
+    <rect x="14" y="34" width="346" height="248" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="187" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">ภาพด้านข้าง — มุมเอียง 15° หันทิศใต้ (จ.บุรีรัมย์)</text>
+    <g transform="translate(36,72)">
+      <!-- Ground -->
+      <line x1="0" y1="168" x2="296" y2="168" stroke="#94a3b8" stroke-width="2"/>
+      <!-- Front Leg (H1 = 800) -->
+      <line x1="46" y1="168" x2="46" y2="96" stroke="#0f172a" stroke-width="6"/>
+      <!-- Rear Leg (H2 = 1059) -->
+      <line x1="238" y1="168" x2="238" y2="44" stroke="#0f172a" stroke-width="6"/>
+      <!-- Diagonal Brace -->
+      <line x1="46" y1="150" x2="238" y2="62" stroke="#38bdf8" stroke-width="4.5"/>
+      <!-- Tilted Rail & Solar Panel (15 deg) -->
+      <line x1="24" y1="102" x2="262" y2="38" stroke="#f59e0b" stroke-width="6"/>
+      <line x1="16" y1="94" x2="256" y2="28" stroke="#22c55e" stroke-width="8" opacity="0.8"/>
+      <!-- Horizontal reference for 15 deg -->
+      <line x1="46" y1="96" x2="238" y2="96" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <path d="M108,96 A62,62 0 0,0 105,80" fill="none" stroke="#f59e0b" stroke-width="2"/>
+      <text x="116" y="88" font-size="12" font-weight="800" fill="#f59e0b">15°</text>
+      <!-- Labels -->
+      <text x="20" y="138" font-size="10.5" font-weight="700" fill="#0f172a">ขาหน้า</text>
+      <text x="20" y="151" font-size="10" fill="#0369a1">800 มม.</text>
+      <text x="246" y="112" font-size="10.5" font-weight="700" fill="#0f172a">ขาหลัง</text>
+      <text x="246" y="125" font-size="10" fill="#0369a1">1,059 มม.</text>
+      <text x="246" y="72" font-size="10.5" font-weight="700" fill="#f59e0b">ΔH = 259</text>
+      <text x="142" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#22c55e">แผงโซลาร์เซลล์ (คานยาว 1,000 มม.)</text>
+      <text x="148" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">ΔH = L × sin(15°) = 1,000 × 0.2588 ≈ 259 มม.</text>
+    </g>
+    <!-- Right Top: Vertical-Up PF (3F/3G) -->
+    <rect x="372" y="34" width="254" height="118" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="499" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f59e0b">เชื่อมท่าตั้งขึ้น PF (ISO 6947)</text>
+    <g transform="translate(384,64)">
+      <!-- Weave diagram -->
+      <rect x="6" y="2" width="44" height="74" rx="4" fill="#1e293b" stroke="#64748b"/>
+      <polyline points="14,70 42,60 14,50 42,40 14,30 42,20 14,10" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+      <polygon points="28,2 22,12 34,12" fill="#22c55e"/>
+      <text x="62" y="16" font-size="11" font-weight="700" fill="#0f172a">• เดินจากล่างขึ้นบน (PF)</text>
+      <text x="62" y="34" font-size="11" font-weight="700" fill="#38bdf8">• ลดกระแส 10–15% จากท่าราบ</text>
+      <text x="62" y="52" font-size="11" fill="#0f172a">• ชี้ลวดขึ้น 70°–80° ส่ายซิกแซก</text>
+      <text x="62" y="69" font-size="10.5" fill="#475569">• หยุดค้างที่ขอบกันรอยกัดแหว่ง</text>
+    </g>
+    <!-- Right Bottom: Drill RPM & Mounting Plate -->
+    <rect x="372" y="160" width="254" height="122" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="499" y="179" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">เจาะรูแผ่นยึด &amp; สลักเกลียว ISO 4017</text>
+    <g transform="translate(384,194)" font-size="11" fill="#0f172a">
+      <text x="0" y="0" font-weight="700" fill="#38bdf8">ความเร็วรอบเจาะ: N = (1000 × V) / (π × D)</text>
+      <text x="0" y="18">• เหล็กคาร์บอน V = 20–30 ม./นาที</text>
+      <text x="0" y="36">• สลัก M8 → ดอกสว่าน Ø9 มม. (N ≈ 885 rpm)</text>
+      <text x="0" y="54">• <tspan font-weight="700" fill="#ef4444">ห้ามสวมถุงมือขณะเจาะ!</tspan> จับด้วยปากกา</text>
+      <text x="0" y="72" font-size="10.5" fill="#475569">• ทาสีรองพื้นกันสนิม + สีทับหน้า (ISO 12944)</text>
+    </g>
+    </svg></div>  <ul class="ws-list"><li><b>5.1 คำนวณความสูงขาหลังและการวางทิศแผงโซลาร์เซลล์</b></li><li><b>5.2 จัดทำใบรายการวัสดุ (BOM) และกำหนดพารามิเตอร์เชื่อมท่าตั้ง PF</b></li><li><b>5.3 คำนวณความเร็วรอบสว่าน (RPM) · กฎปลอดภัยสว่านแท่น · ขั้นตอนทาสี ISO 12944</b></li></ul>  <div class="ws-btns">    <a class="btn btn-navy" href="learn-files/20100-1004/wsm5.pdf" target="_blank">📄 ดาวน์โหลดใบงาน PDF (A4)</a>    <a class="btn btn-or" href="learn.html#wsm-20100-1004">📷 ถ่ายรูปส่งงานในห้องเรียน</a>  </div></div><div class="ws-card">  <div class="ws-top"><span class="ws-code">WSM6</span><span class="iso-mini">ISO 4063 (111/311) · ISO 6947 · ISO 2553 · ISO 5817 · ISO 2768-m</span></div>  <h4>ใบงานสุดท้าย (สัปดาห์ 18) แผนปฏิบัติการสอบบูรณาการครบ 3 กระบวนการตามมาตรฐาน ISO</h4>  <div class="ws-diag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" style="width:100%;height:auto;display:block;font-family:Sarabun,Leelawadee UI,sans-serif"><rect width="640" height="296" rx="10" fill="#ffffff"/>
+    <text x="320" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#f59e0b">มาตรฐานสากล ISO ครบ 3 กระบวนการหลัก — วิชา 20100-1004 (72 ชม. · 5 หน่วย)</text>
+    <!-- Col 1: SMAW -->
+    <rect x="16" y="42" width="194" height="238" rx="10" fill="#f8fafc" stroke="#3b82f6" stroke-width="2"/>
+    <text x="113" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#38bdf8">1. เชื่อมไฟฟ้า SMAW</text>
+    <text x="113" y="86" text-anchor="middle" font-size="11" fill="#f59e0b">ISO 4063 (111) · หน่วย 1, 2, 5</text>
+    <g transform="translate(28,104)" font-size="11.5" fill="#0f172a">
+      <text x="0" y="0">• ISO 16321: เลนส์ Shade 10–12</text>
+      <text x="0" y="22">• ISO 2560-B: E4313 (=E6013)</text>
+      <text x="0" y="44">• ISO 6947: ท่า PA, PB, PF</text>
+      <text x="0" y="66">• ISO 2553: สัญลักษณ์ฟิลเล็ต</text>
+      <text x="0" y="88">• ISO 5817: ตรวจพินิจรอยเชื่อม</text>
+      <text x="0" y="110">• ISO 13920-B: ±2 / ±3 มม.</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ต่อตัวทีท่าราบ PB</text>
+    </g>
+    <!-- Col 2: OFW -->
+    <rect x="223" y="42" width="194" height="238" rx="10" fill="#f8fafc" stroke="#f59e0b" stroke-width="2"/>
+    <text x="320" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#f59e0b">2. เชื่อมแก๊ส OFW</text>
+    <text x="320" y="86" text-anchor="middle" font-size="11" fill="#38bdf8">ISO 4063 (311) · หน่วย 3</text>
+    <g transform="translate(235,104)" font-size="11.5" fill="#0f172a">
+      <text x="0" y="0">• ISO 3821: สายแดง/น้ำเงิน</text>
+      <text x="0" y="22">• ISO 5175: กันไฟย้อนกลับ</text>
+      <text x="0" y="44">• ISO 2503: เกจ (ใช้ C₂H₂ ≤ 1 bar)</text>
+      <text x="0" y="66">• เปลวกลาง 3,150°C (เหล็ก)</text>
+      <text x="0" y="88">• เอียงหัว 30°–45° ห่าง 2–3 มม.</text>
+      <text x="0" y="110">• ปิด C₂H₂ ก่อน O₂ ทุกครั้ง</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ต่อชนแผ่นบาง 1.2</text>
+    </g>
+    <!-- Col 3: Sheet Metal -->
+    <rect x="430" y="42" width="194" height="238" rx="10" fill="#f8fafc" stroke="#22c55e" stroke-width="2"/>
+    <text x="527" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#22c55e">3. งานโลหะแผ่น</text>
+    <text x="527" y="86" text-anchor="middle" font-size="11" fill="#f59e0b">ISO 2768-m · หน่วย 4, 5</text>
+    <g transform="translate(442,104)" font-size="11.5" fill="#0f172a">
+      <text x="0" y="0">• แบบคลี่เส้นขนาน (Parallel)</text>
+      <text x="0" y="22">• Single Hem 6–10 มม. (180°)</text>
+      <text x="0" y="44">• ตะเข็บพับล็อก (เผื่อ 3W)</text>
+      <text x="0" y="66">• บากมุม 45° กันซ้อนเกย</text>
+      <text x="0" y="88">• ISO 15977: รีเวท Ø3.2→รู 3.3</text>
+      <text x="0" y="110">• ISO 4017: สลัก M8→รู Ø9</text>
+      <text x="0" y="138" font-weight="700" fill="#22c55e">สอบปฏิบัติ: ตัด-พับถาดโลหะ</text>
+    </g>
+    </svg></div>  <ul class="ws-list"><li><b>6.1 แผนการปฏิบัติสอบชิ้นที่ 1: เชื่อมไฟฟ้าต่อตัวทีท่าราบ (PB / 2F)</b></li><li><b>6.2 แผนการปฏิบัติสอบชิ้นที่ 2: เชื่อมแก๊สต่อชนแผ่นเหล็กบางท่าราบ (OFW)</b></li><li><b>6.3 แผนการปฏิบัติสอบชิ้นที่ 3: ตัดและพับขึ้นรูปถาดโลหะแผ่นขนาดเล็ก</b></li></ul>  <div class="ws-btns">    <a class="btn btn-navy" href="learn-files/20100-1004/wsm6.pdf" target="_blank">📄 ดาวน์โหลดใบงาน PDF (A4)</a>    <a class="btn btn-or" href="learn.html#wsm-20100-1004">📷 ถ่ายรูปส่งงานในห้องเรียน</a>  </div></div></div>
+    </div>
+    <div class="box">
+      <h2>🔧 ใบปฏิบัติงานรายสัปดาห์ครบ 17 ใบ &amp; เกณฑ์ประเมิน Rubric 4 ระดับ</h2>
+      <p class="sub-t" style="margin-bottom:10px">คลิกแต่ละหน่วยเพื่อดูเครื่องมือ ข้อควรระวัง ขั้นตอนการปฏิบัติงานจริงในโรงฝึก และตาราง Rubric 4 ระดับ (เต็ม 20 ผ่านตั้งแต่ 16)</p>
+      <details class="acc"><summary>🔧 หน่วยที่ 1: งานเชื่อมไฟฟ้าแท่นวางหัวแร้งบัดกรี — ใบปฏิบัติงาน 3 ใบ + เกณฑ์ Rubric 4 ระดับ (เต็ม 20 ผ่าน 16)</summary><div class="acc-in"><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 1.1 (สัปดาห์ที่ 1): ความปลอดภัยและอาชีวอนามัยในงานเชื่อม</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> หน้ากากเชื่อม ถุงมือหนัง เสื้อหนัง รองเท้านิรภัย แว่นตานิรภัย · ถังดับเพลิงชนิดผงเคมีแห้งสำหรับฝึก · ถาดไฟจำลอง</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ฝึกดับไฟในพื้นที่โล่งภายใต้การควบคุมของครู · ยืนเหนือลมห่างจากไฟ 2-3 เมตร</div>  <ol class="job-s"><li>ตรวจสภาพอุปกรณ์ป้องกันอันตรายส่วนบุคคลทีละชิ้นตามแบบตรวจ</li><li>สวมใส่อุปกรณ์ครบชุด แล้วให้เพื่อนตรวจตามแบบตรวจ</li><li>ตรวจเข็มแรงดันถังดับเพลิงให้อยู่ในแถบสีเขียว</li><li>ดึงสลัก เล็งหัวฉีดที่ฐานของไฟ บีบคันบังคับ และส่ายหัวฉีดซ้ายขวาจนไฟดับ</li><li>รายงานผลและเก็บอุปกรณ์เข้าที่</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 1.2 (สัปดาห์ที่ 2): งานเตรียมเครื่องเชื่อมไฟฟ้าและเชื่อมเดินแนว</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> เครื่องเชื่อมไฟฟ้า หัวจับลวดเชื่อม คีมจับสายดิน · ค้อนเคาะสแลก แปรงลวด คีมจับชิ้นงาน · อุปกรณ์ป้องกันอันตรายส่วนบุคคลครบชุด · แผ่นเหล็กกล้าคาร์บอนหนา 6 มม. ขนาด 100 x 150 มม. · ลวดเชื่อม E6013 ขนาด 3.2 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ปิดสวิตช์เครื่องก่อนต่อหรือถอดสาย · ห้ามมองแสงอาร์กด้วยตาเปล่า และเตือนเพื่อนก่อนจุดอาร์ก</div>  <ol class="job-s"><li>ตรวจสายเชื่อมและสายดินว่าไม่ชำรุด แล้วต่อเข้ากับเครื่อง</li><li>หนีบคีมจับสายดินที่โต๊ะเชื่อม ปรับกระแสตามตารางกระแสเชื่อม</li><li>ทำความสะอาดแผ่นเหล็ก ขีดเส้นแนวเชื่อมห่างกัน 15 มม.</li><li>ฝึกจุดอาร์กแบบขีดและแบบเคาะจนจุดติดทุกครั้ง</li><li>เชื่อมเดินแนวตามเส้นที่ขีดไว้ เคาะสแลกและแปรงทุกแนว</li><li>ตรวจแนวเชื่อมกับแบบประเมิน แล้วฝึกซ้ำจนผ่านเกณฑ์</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 1.3 (สัปดาห์ที่ 3): งานเชื่อมประกอบแท่นวางหัวแร้งบัดกรี</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> เครื่องเชื่อมไฟฟ้า เครื่องตัดไฟเบอร์ เครื่องเจียระไนมือ · ฉาก บรรทัดเหล็ก เหล็กขีด เหล็กนำศูนย์ ค้อน · ปากกาจับงาน แคลมป์ ค้อนเคาะสแลก แปรงลวด · แผ่นเหล็กกล้าคาร์บอนตามแบบงาน แผ่นเหล็กกล้าคาร์บอน SS400 หนา 4.5 มม. (ฐาน 120×160 มม., ตั้ง 80×120 มม.) + เหล็กเส้น Ø8 มม. · ลวดเชื่อม E6013 ขนาด 2.6 หรือ 3.2 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> สวมแว่นตานิรภัยทุกครั้งที่ตัดและเจียระไน · ใช้คีมจับชิ้นงานที่เพิ่งเชื่อม ห้ามจับด้วยมือ</div>  <ol class="job-s"><li>อ่านแบบและตรวจรายการชิ้นส่วน</li><li>ร่างแบบลงบนแผ่นเหล็ก แล้วตัดชิ้นส่วนตามแบบ ลบคมทุกชิ้น</li><li>ประกอบชิ้นส่วนด้วยแคลมป์ ตรวจฉาก แล้วเชื่อมยึดตามลำดับ</li><li>เชื่อมต่อตัวทีท่าราบทุกแนวตามแบบ เคาะสแลกทุกแนว</li><li>ตรวจแนวเชื่อมด้วยสายตาและบันทึกข้อบกพร่อง</li><li>เจียระไนตกแต่งขอบคมและสะเก็ด แล้วส่งมอบพร้อมแบบประเมิน</li></ol></div><h4 style="margin:14px 0 6px">📊 เกณฑ์การประเมินชิ้นงานหน่วยที่ 1 (Rubric Score)</h4><div class="tw"><table><thead><tr><th>รายการประเมิน</th><th>ดีเยี่ยม (4)</th><th>ดี (3)</th><th>พอใช้ (2)</th><th>ปรับปรุง (1)</th></tr></thead><tbody><tr><td><b>1. การตัดชิ้นส่วน (1.3.5)</b></td><td>ทุกชิ้นคลาดเคลื่อนไม่เกิน ±1 มม.</td><td>เกินเกณฑ์ 1 ชิ้น</td><td>เกินเกณฑ์ 2 ชิ้น</td><td>เกินเกณฑ์มากกว่า 2 ชิ้น</td></tr><tr><td><b>2. การเชื่อมยึดและความได้ฉาก (1.3.8)</b></td><td>ได้ฉากทุกมุม จุดเชื่อมยึดครบตามแบบ</td><td>ไม่ได้ฉาก 1 มุม</td><td>ไม่ได้ฉาก 2 มุม</td><td>ไม่ได้ฉากมากกว่า 2 มุม</td></tr><tr><td><b>3. แนวเชื่อมต่อตัวที (1.3.9)</b></td><td>ขาเชื่อมเท่ากัน ไม่มีรอยกัดแหว่งและรูพรุน</td><td>มีข้อบกพร่อง 1 จุด</td><td>มีข้อบกพร่อง 2-3 จุด</td><td>มีข้อบกพร่องมากกว่า 3 จุด</td></tr><tr><td><b>4. การตกแต่งชิ้นงาน (1.3.13)</b></td><td>ไม่มีขอบคม สะเก็ด และสแลก</td><td>เหลือ 1 จุด</td><td>เหลือ 2-3 จุด</td><td>เหลือมากกว่า 3 จุด</td></tr><tr><td><b>5. การส่งมอบและ 5ส (1.3.14)</b></td><td>ส่งตรงเวลา พื้นที่สะอาด เครื่องมือครบ</td><td>ส่งตรงเวลา ขาด 1 ข้อ</td><td>ส่งช้าไม่เกิน 1 คาบ</td><td>ส่งช้ากว่า 1 คาบ</td></tr></tbody></table></div></div></details><details class="acc"><summary>🔧 หน่วยที่ 2: งานเชื่อมไฟฟ้าขาตั้งยกล้อหลังรถจักรยานยนต์ — ใบปฏิบัติงาน 3 ใบ + เกณฑ์ Rubric 4 ระดับ (เต็ม 20 ผ่าน 16)</summary><div class="acc-in"><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 2.1 (สัปดาห์ที่ 4): งานอ่านแบบ คำนวณ และตัดเหล็กกล่องขาตั้ง</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> ตลับเมตร ฉาก เหล็กขีด เครื่องตัดไฟเบอร์ ตะไบ · แว่นตานิรภัย ถุงมือ ที่ครอบหู · เหล็กกล่องตามแบบงาน (ตามแบบงานมาตรฐาน ISO ในใบงาน PDF)</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ห้ามยืนแนวเดียวกับใบตัด และรอให้ใบตัดหยุดก่อนยกชิ้นงาน</div>  <ol class="job-s"><li>อ่านแบบ บันทึกขนาดและจำนวนชิ้นส่วน</li><li>คำนวณความยาววัสดุและวางแผนตัด</li><li>ร่างแบบตัดบนเหล็กกล่องทั้งสี่ด้าน</li><li>ตัดเหล็กกล่องตามเส้นร่างแบบ แล้วลบคม</li><li>วัดตรวจทุกชิ้นและบันทึกผลในแบบประเมิน</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 2.2 (สัปดาห์ที่ 5): งานเชื่อมไฟฟ้าประกอบโครงขาตั้ง</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> เครื่องเชื่อมไฟฟ้า แคลมป์ ฉาก ตลับเมตร ค้อนเคาะสแลก แปรงลวด · อุปกรณ์ป้องกันอันตรายส่วนบุคคลครบชุด · ชิ้นส่วนเหล็กกล่องที่ตัดแล้ว · ลวดเชื่อม E6013 ขนาด 2.6 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ตรวจฉากทุกครั้งหลังเชื่อมยึด ถ้าไม่ได้ฉากให้แก้ก่อนเชื่อมจริง · วางชิ้นงานร้อนในพื้นที่ที่กำหนด</div>  <ol class="job-s"><li>ปรับกระแสตามตารางกระแสเชื่อม</li><li>จัดชิ้นส่วนด้วยแคลมป์ แล้วเชื่อมยึดตามลำดับ</li><li>ตรวจฉากและเส้นทแยงมุม แก้ไขถ้าคลาดเคลื่อน</li><li>เชื่อมต่อมุมท่าราบตามลำดับที่เขียนบนแบบ</li><li>เชื่อมต่อตัวทีท่าระดับ สลับด้านเพื่อป้องกันการบิดตัว</li><li>เคาะสแลก ตรวจแนวเชื่อม และประเมินตนเอง</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 2.3 (สัปดาห์ที่ 6): งานตรวจสอบ ทดสอบ และส่งมอบขาตั้ง</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> เครื่องเจียระไนมือ แปรงทาสี ตลับเมตร ฉาก · รถจักรยานยนต์สำหรับทดสอบ (แผนกช่างยนต์) · สีรองพื้นกันสนิม ทินเนอร์ ผ้าเช็ดทำความสะอาด</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ทดสอบยกล้อเมื่อครูอยู่ด้วยเท่านั้น · ทาสีในที่อากาศถ่ายเท ห่างจากงานเชื่อม</div>  <ol class="job-s"><li>เจียระไนแนวเชื่อมและขอบคม</li><li>ทำความสะอาดคราบน้ำมันและสนิม แล้วทาสีรองพื้นกันสนิม</li><li>ตรวจขนาด ฉาก และแนวเชื่อม บันทึกในใบตรวจสอบ</li><li>ทดสอบยกล้อหลังรถจักรยานยนต์ร่วมกับครู</li><li>ส่งมอบขาตั้งพร้อมใบตรวจสอบให้แผนกช่างยนต์</li></ol></div><h4 style="margin:14px 0 6px">📊 เกณฑ์การประเมินชิ้นงานหน่วยที่ 2 (Rubric Score)</h4><div class="tw"><table><thead><tr><th>รายการประเมิน</th><th>ดีเยี่ยม (4)</th><th>ดี (3)</th><th>พอใช้ (2)</th><th>ปรับปรุง (1)</th></tr></thead><tbody><tr><td><b>1. การตัดเหล็กกล่อง (2.1.7)</b></td><td>ทุกชิ้นคลาดเคลื่อนไม่เกิน ±1 มม.</td><td>เกินเกณฑ์ 1 ชิ้น</td><td>เกินเกณฑ์ 2-3 ชิ้น</td><td>เกินเกณฑ์มากกว่า 3 ชิ้น</td></tr><tr><td><b>2. ความได้ฉากของโครง (2.2.8)</b></td><td>ได้ฉากทุกมุม</td><td>ไม่ได้ฉาก 1 มุม</td><td>ไม่ได้ฉาก 2 มุม</td><td>ไม่ได้ฉากมากกว่า 2 มุม</td></tr><tr><td><b>3. แนวเชื่อม (2.2.9, 2.2.10)</b></td><td>ไม่มีรอยกัดแหว่งและสแลกฝังใน</td><td>มีข้อบกพร่อง 1 จุด</td><td>มีข้อบกพร่อง 2-3 จุด</td><td>มีข้อบกพร่องมากกว่า 3 จุด</td></tr><tr><td><b>4. การทดสอบรับน้ำหนัก (2.3.8)</b></td><td>ยกล้อได้มั่นคง ไม่โยก</td><td>ยกล้อได้ โยกเล็กน้อย</td><td>ยกได้แต่ต้องแก้ไข</td><td>ใช้งานไม่ได้</td></tr><tr><td><b>5. การส่งมอบ (2.3.9)</b></td><td>ส่งพร้อมใบตรวจสอบตรงเวลา พื้นที่สะอาด</td><td>ส่งตรงเวลา ขาด 1 ข้อ</td><td>ส่งช้าไม่เกิน 1 คาบ</td><td>ส่งช้ากว่า 1 คาบ</td></tr></tbody></table></div></div></details><details class="acc"><summary>🔧 หน่วยที่ 3: งานเชื่อมแก๊สที่ตักเศษโลหะ — ใบปฏิบัติงาน 3 ใบ + เกณฑ์ Rubric 4 ระดับ (เต็ม 20 ผ่าน 16)</summary><div class="acc-in"><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 3.1 (สัปดาห์ที่ 7): งานเตรียมชุดเชื่อมแก๊สและความปลอดภัย</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> ชุดเชื่อมแก๊สออกซิเจน-อะเซทิลีน ประแจปากตาย ที่จุดไฟ · แว่นตาเชื่อมแก๊ส เลนส์เบอร์ 4-6 ถุงมือหนัง · น้ำสบู่และแปรงทา</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ห้ามใช้ไฟแช็กจุดเปลวไฟ · ห้ามตรวจรอยรั่วด้วยเปลวไฟ · ยืนด้านข้างเกจขณะเปิดวาล์วถัง</div>  <ol class="job-s"><li>ยึดถังด้วยโซ่ ตรวจวาล์วและเกลียว</li><li>ประกอบเกจ อุปกรณ์กันไฟย้อน สายแก๊ส และด้ามเชื่อม</li><li>เปิดวาล์วถังช้า ๆ ตั้งแรงดันตามตาราง</li><li>ทาน้ำสบู่ทุกข้อต่อ ถ้ามีฟองให้ปิดวาล์วและขันใหม่</li><li>จุดเปลวไฟ ปรับเป็นเปลวกลาง แล้วดับตามลำดับ ทำซ้ำจนคล่อง</li><li>ปิดวาล์วถัง ไล่แก๊สในสาย และคลายสกรูปรับเกจ</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 3.2 (สัปดาห์ที่ 8): งานเชื่อมแก๊สเดินแนวและต่อชนท่าราบ</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> ชุดเชื่อมแก๊ส คีมจับชิ้นงาน แปรงลวด · แว่นตาเชื่อมแก๊ส ถุงมือหนัง · แผ่นเหล็กบางหนา 1.5-2 มม. ขนาด 100 x 150 มม. · ลวดเติมเหล็กกล้าคาร์บอนขนาด 2 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> วางด้ามเชื่อมที่ยังมีไฟบนที่แขวนเท่านั้น · ถ้าเกิดเสียงป๊อกหรือไฟย้อนให้ปิดวาล์วอะเซทิลีนและออกซิเจนทันที</div>  <ol class="job-s"><li>ขีดเส้นแนวเชื่อมบนแผ่นเหล็ก</li><li>เชื่อมเดินแนวแบบไม่เติมลวดจนบ่อหลอมสม่ำเสมอ</li><li>เชื่อมเดินแนวแบบเติมลวดตามจังหวะ</li><li>จัดรอยต่อชนและเชื่อมยึด</li><li>เชื่อมต่อชนเต็มแนว ตรวจด้านหลังว่าหลอมละลายถึงโคน</li><li>ประเมินตนเองและฝึกซ้ำจนผ่านเกณฑ์</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 3.3 (สัปดาห์ที่ 9): งานเชื่อมแก๊สประกอบที่ตักเศษโลหะ</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> ชุดเชื่อมแก๊ส กรรไกรตัดโลหะแผ่น เครื่องพับหรือทั่งพับ ค้อนยาง · บรรทัดเหล็ก ฉาก เหล็กขีด วงเวียน · แผ่นเหล็กบางหนา 1 มม. (ตามแบบงานมาตรฐาน ISO ในใบงาน PDF) · ลวดเติมขนาด 1.6 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ขอบแผ่นที่ตัดใหม่คมมาก สวมถุงมือทุกครั้ง · ปิดวาล์วถังทุกครั้งเมื่อพักงาน</div>  <ol class="job-s"><li>อ่านแบบคลี่และร่างแบบลงแผ่นเหล็กบาง</li><li>ตัดตามเส้นตัด แล้วลบคม</li><li>พับตามเส้นพับให้ได้รูปที่ตัก</li><li>เชื่อมยึดมุมทุกมุม ตรวจรูปทรง</li><li>เชื่อมแก๊สต่อมุมเป็นช่วงสลับ</li><li>ตรวจสอบและส่งมอบ จัดเก็บชุดเชื่อม</li></ol></div><h4 style="margin:14px 0 6px">📊 เกณฑ์การประเมินชิ้นงานหน่วยที่ 3 (Rubric Score)</h4><div class="tw"><table><thead><tr><th>รายการประเมิน</th><th>ดีเยี่ยม (4)</th><th>ดี (3)</th><th>พอใช้ (2)</th><th>ปรับปรุง (1)</th></tr></thead><tbody><tr><td><b>1. การประกอบชุดเชื่อมแก๊สและตรวจรอยรั่ว (3.1.3, 3.1.5)</b></td><td>ถูกขั้นตอน ไม่มีรอยรั่ว</td><td>ถูกขั้นตอน แก้ไข 1 ครั้ง</td><td>ต้องให้ครูชี้แนะ</td><td>ไม่ถูกขั้นตอน</td></tr><tr><td><b>2. การตัดและพับแผ่นเหล็กบาง (3.3.4, 3.3.5)</b></td><td>ขนาดคลาดเคลื่อนไม่เกิน ±1 มม. มุมพับได้ฉาก</td><td>เกินเกณฑ์ 1 จุด</td><td>เกินเกณฑ์ 2-3 จุด</td><td>เกินเกณฑ์มากกว่า 3 จุด</td></tr><tr><td><b>3. แนวเชื่อมแก๊สต่อมุม (3.3.8)</b></td><td>หลอมละลายสม่ำเสมอ ไม่ไหม้ทะลุ</td><td>มีข้อบกพร่อง 1 จุด</td><td>มีข้อบกพร่อง 2-3 จุด</td><td>มีข้อบกพร่องมากกว่า 3 จุด</td></tr><tr><td><b>4. รูปทรงที่ตัก (3.3.10)</b></td><td>ได้รูปตามแบบ ไม่บิดตัว</td><td>บิดตัวเล็กน้อย</td><td>บิดตัวต้องดัดแก้</td><td>ใช้งานไม่ได้</td></tr><tr><td><b>5. การส่งมอบและ 5ส (3.3.11)</b></td><td>ส่งตรงเวลา ปิดวาล์วและเก็บชุดเชื่อมครบ</td><td>ขาด 1 ข้อ</td><td>ขาด 2 ข้อ</td><td>ขาดมากกว่า 2 ข้อ</td></tr></tbody></table></div></div></details><details class="acc"><summary>🔧 หน่วยที่ 4: งานโลหะแผ่นกล่องควบคุมปั๊มน้ำเพื่อการเกษตร — ใบปฏิบัติงาน 4 ใบ + เกณฑ์ Rubric 4 ระดับ (เต็ม 20 ผ่าน 16)</summary><div class="acc-in"><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 4.1 (สัปดาห์ที่ 10): งานเขียนแบบคลี่กล่องควบคุม</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> กระดาษเขียนแบบ ไม้บรรทัด ฉาก ดินสอ ยางลบ · อุปกรณ์ควบคุมจริง (เบรกเกอร์ สวิตช์) สำหรับวัดขนาด · กระดาษเขียนแบบขนาด A3</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ตรวจขนาดอุปกรณ์กับแผนกช่างไฟฟ้าก่อนเขียนแบบ</div>  <ol class="job-s"><li>วัดขนาดอุปกรณ์ควบคุมและบันทึก</li><li>คำนวณขนาดกล่องและระยะเผื่อ</li><li>เขียนแบบคลี่ตัวกล่องพร้อมเส้นพับและขนาด</li><li>เขียนแบบคลี่ฝากล่อง</li><li>ตรวจแบบกับเพื่อนในกลุ่มและส่งครูตรวจ</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 4.2 (สัปดาห์ที่ 11): งานร่างแบบและตัดโลหะแผ่น</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> บรรทัดเหล็ก ฉากเหล็ก เหล็กขีด เหล็กนำศูนย์ · กรรไกรตัดโลหะแผ่น เครื่องตัดโลหะแผ่น ตะไบ · แผ่นเหล็กอาบสังกะสีหรือแผ่นเหล็กบาง แผ่นเหล็กกล้าคาร์บอน SS400 หนา 4.5 มม. (ฐาน 120×160 มม., ตั้ง 80×120 มม.) + เหล็กเส้น Ø8 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> สวมถุงมือขณะจับแผ่นที่ตัดแล้ว · ห้ามสอดมือใต้แผ่นกดของเครื่องตัด</div>  <ol class="job-s"><li>ตรวจขอบอ้างอิงของแผ่นให้ได้ฉาก</li><li>ถ่ายแบบคลี่ลงแผ่นโลหะ</li><li>ตัดแนวยาวด้วยเครื่องตัด และตัดมุมบากด้วยกรรไกร</li><li>ลบคมขอบทุกด้านด้วยตะไบ</li><li>วัดตรวจขนาดและบันทึกผล</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 4.3 (สัปดาห์ที่ 12): งานพับขึ้นรูปและประกอบกล่องควบคุม</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> เครื่องพับโลหะแผ่น ค้อนยาง ทั่ง · สว่านไฟฟ้า ดอกสว่าน 3.3 มม. คีมย้ำหมุด เหล็กนำศูนย์ · ชิ้นส่วนโลหะแผ่นที่ตัดแล้ว · หมุดย้ำแบบดึงขนาด 3.2 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ระวังนิ้วมือขณะยกใบพับ · จับยึดชิ้นงานขณะเจาะ ห้ามจับด้วยมือ</div>  <ol class="job-s"><li>ทดลองพับเศษแผ่นตรวจมุม</li><li>พับขอบพับซ้อนและขอบเล็ก</li><li>พับด้านยาวและด้านสั้นตามลำดับ</li><li>พับและตอกตะเข็บ</li><li>เจาะรูและย้ำหมุดตามตำแหน่งในแบบ</li><li>ประกอบฝาและตรวจการปิดเปิด</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 4.4 (สัปดาห์ที่ 13): งานตรวจสอบและส่งมอบกล่องควบคุม</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> ตลับเมตร ฉาก เวอร์เนียคาลิปเปอร์ · แบบฟอร์มใบตรวจสอบและใบเสนอราคา · กล่องควบคุมที่ประกอบแล้ว</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ตรวจขอบคมด้วยการมองและใช้ผ้าลูบ ห้ามใช้มือเปล่าลูบ</div>  <ol class="job-s"><li>วัดตรวจขนาดและฉาก บันทึกในใบตรวจสอบ</li><li>ตรวจขอบคม ตะเข็บ และหมุดย้ำ แก้ไขจุดบกพร่อง</li><li>คำนวณค่าวัสดุและค่าแรง</li><li>จัดทำใบเสนอราคา</li><li>ส่งมอบกล่องพร้อมเอกสารให้แผนกช่างไฟฟ้าหรือเกษตรกร</li></ol></div><h4 style="margin:14px 0 6px">📊 เกณฑ์การประเมินชิ้นงานหน่วยที่ 4 (Rubric Score)</h4><div class="tw"><table><thead><tr><th>รายการประเมิน</th><th>ดีเยี่ยม (4)</th><th>ดี (3)</th><th>พอใช้ (2)</th><th>ปรับปรุง (1)</th></tr></thead><tbody><tr><td><b>1. แบบคลี่กล่อง (4.1.5, 4.1.6)</b></td><td>ขนาดและระยะเผื่อถูกต้องครบ</td><td>ผิด 1 จุด</td><td>ผิด 2-3 จุด</td><td>ผิดมากกว่า 3 จุด</td></tr><tr><td><b>2. การตัดโลหะแผ่น (4.2.7)</b></td><td>คลาดเคลื่อนไม่เกิน ±1 มม. ขอบเรียบ</td><td>เกินเกณฑ์ 1 ด้าน</td><td>เกินเกณฑ์ 2-3 ด้าน</td><td>เกินเกณฑ์มากกว่า 3 ด้าน</td></tr><tr><td><b>3. การพับขึ้นรูป (4.3.3)</b></td><td>มุมพับได้ฉากทุกมุม</td><td>ไม่ได้ฉาก 1 มุม</td><td>ไม่ได้ฉาก 2 มุม</td><td>ไม่ได้ฉากมากกว่า 2 มุม</td></tr><tr><td><b>4. การประกอบกล่อง (4.3.7)</b></td><td>ตะเข็บแน่น หมุดย้ำครบ ฝาปิดสนิท</td><td>บกพร่อง 1 จุด</td><td>บกพร่อง 2-3 จุด</td><td>บกพร่องมากกว่า 3 จุด</td></tr><tr><td><b>5. ใบเสนอราคาและการส่งมอบ (4.4.6, 4.4.7)</b></td><td>ครบถ้วน ถูกต้อง ส่งตรงเวลา</td><td>ขาด 1 ข้อ</td><td>ขาด 2 ข้อ</td><td>ขาดมากกว่า 2 ข้อ</td></tr></tbody></table></div></div></details><details class="acc"><summary>🔧 หน่วยที่ 5: งานเชื่อมและโลหะแผ่นขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร — ใบปฏิบัติงาน 4 ใบ + เกณฑ์ Rubric 4 ระดับ (เต็ม 20 ผ่าน 16)</summary><div class="acc-in"><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 5.1 (สัปดาห์ที่ 14): งานอ่านแบบและวางแผนงานขาตั้งแผงโซลาร์เซลล์</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> ตลับเมตร เครื่องคิดเลข แบบฟอร์มใบรายการวัสดุและแผนการทำงาน · แบบขาตั้งแผงโซลาร์เซลล์ ข้อมูลขนาดแผงของผู้ใช้</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ยืนยันขนาดแผงและตำแหน่งติดตั้งกับผู้ใช้ก่อนตัดวัสดุ</div>  <ol class="job-s"><li>อ่านแบบและวัดขนาดแผงจริง</li><li>คำนวณความยาวขาหน้าและขาหลังจากมุมเอียง</li><li>จัดทำใบรายการวัสดุ</li><li>จัดทำแผนการทำงานและแบ่งหน้าที่</li><li>นำเสนอแผนให้ครูตรวจก่อนเริ่มงาน</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 5.2 (สัปดาห์ที่ 15): งานเชื่อมไฟฟ้าโครงขาตั้งแผงโซลาร์เซลล์</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> เครื่องเชื่อมไฟฟ้า เครื่องตัดไฟเบอร์ ฉากเลื่อน ไม้โปรแทรกเตอร์ แคลมป์ · อุปกรณ์ป้องกันอันตรายส่วนบุคคลครบชุด · เหล็กฉากตามใบรายการวัสดุ (ตามแบบงานมาตรฐาน ISO ในใบงาน PDF) · ลวดเชื่อม E6013 ขนาด 2.6 และ 3.2 มม.</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> โครงขาตั้งมีขนาดใหญ่ ใช้คน 2 คนยกและพลิกชิ้นงาน · ตรวจมุมทุกครั้งหลังเชื่อมยึด</div>  <ol class="job-s"><li>ตัดเหล็กฉากตามใบรายการวัสดุ ลบคม</li><li>จับยึดโครงด้านข้างด้วยแคลมป์ ตรวจมุมเอียง แล้วเชื่อมยึด</li><li>เชื่อมยึดคานรับแผงและค้ำยัน ตรวจฉากและเส้นทแยงมุม</li><li>เชื่อมท่าราบตามลำดับที่เขียนบนแบบ</li><li>เชื่อมท่าตั้งในตำแหน่งที่พลิกชิ้นงานไม่ได้</li><li>เคาะสแลกและตรวจแนวเชื่อม</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 5.3 (สัปดาห์ที่ 16): งานทำแผ่นยึดและประกอบขาตั้ง</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> กรรไกรตัดโลหะแผ่น เครื่องพับ สว่านแท่น ปากกาจับงาน · ประแจแหวน เหล็กนำศูนย์ ตลับเมตร · แผ่นเหล็กสำหรับแผ่นยึด (ตามแบบงานมาตรฐาน ISO ในใบงาน PDF) · สลักเกลียว แหวนอีแปะ แหวนสปริง (ชุบกันสนิม)</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ห้ามสวมถุงมือขณะใช้สว่านแท่น · เก็บเศษโลหะจากการเจาะด้วยแปรง ห้ามใช้มือ</div>  <ol class="job-s"><li>ร่างแบบและตัดแผ่นยึดทุกชิ้น</li><li>พับแผ่นยึดด้วยการตั้งเครื่องครั้งเดียว</li><li>ตอกเหล็กนำศูนย์และเจาะรูตามแบบ</li><li>ทาบแผ่นยึดกับโครง ทำเครื่องหมายและเจาะรูที่โครง</li><li>ประกอบแผ่นยึดด้วยสลักเกลียว ทดลองวางกรอบแผง</li></ol></div><div class="job-item">  <div class="job-t">ใบปฏิบัติงานที่ 5.4 (สัปดาห์ที่ 17): งานตรวจสอบและส่งมอบขาตั้งแผงโซลาร์เซลล์</div>  <div class="job-m"><b>เครื่องมือ/วัสดุ:</b> ระดับน้ำดิจิทัลหรือไม้โปรแทรกเตอร์ ตลับเมตร ประแจ · แปรงลวด แปรงทาสี · สีรองพื้นกันสนิม สีทับหน้า ทินเนอร์ · แบบฟอร์มใบตรวจสอบ ใบเสนอราคา และแบบบันทึกการส่งมอบ</div>  <div class="job-w"><b>⚠ ข้อควรระวัง:</b> ทาสีในที่อากาศถ่ายเท สวมหน้ากากกันไอระเหย · ขนย้ายขาตั้งด้วยคนอย่างน้อย 2 คน</div>  <ol class="job-s"><li>ตรวจขนาด มุมเอียง และความมั่นคง บันทึกในใบตรวจสอบ</li><li>ขัดทำความสะอาด ทาสีรองพื้นและสีทับหน้า</li><li>คำนวณค่าบริการและจัดทำใบเสนอราคา</li><li>นำเสนอผลงานต่อครูและผู้ใช้</li><li>ส่งมอบขาตั้งให้แปลงเกษตรของวิทยาลัยหรือชุมชน และบันทึกความพึงพอใจของผู้ใช้</li></ol></div><h4 style="margin:14px 0 6px">📊 เกณฑ์การประเมินชิ้นงานหน่วยที่ 5 (Rubric Score)</h4><div class="tw"><table><thead><tr><th>รายการประเมิน</th><th>ดีเยี่ยม (4)</th><th>ดี (3)</th><th>พอใช้ (2)</th><th>ปรับปรุง (1)</th></tr></thead><tbody><tr><td><b>1. ใบรายการวัสดุและแผนการทำงาน (5.1.4, 5.1.6)</b></td><td>ครบถ้วนถูกต้อง</td><td>ผิด 1 จุด</td><td>ผิด 2-3 จุด</td><td>ผิดมากกว่า 3 จุด</td></tr><tr><td><b>2. การตัดเหล็กฉาก (5.2.2)</b></td><td>คลาดเคลื่อนไม่เกิน ±2 มม. มุมตัดถูกต้อง</td><td>เกินเกณฑ์ 1 ชิ้น</td><td>เกินเกณฑ์ 2-3 ชิ้น</td><td>เกินเกณฑ์มากกว่า 3 ชิ้น</td></tr><tr><td><b>3. แนวเชื่อมท่าราบและท่าตั้ง (5.2.8, 5.2.9)</b></td><td>ไม่มีรอยกัดแหว่ง รูพรุน และรอยแตก</td><td>มีข้อบกพร่อง 1 จุด</td><td>มีข้อบกพร่อง 2-3 จุด</td><td>มีข้อบกพร่องมากกว่า 3 จุด</td></tr><tr><td><b>4. มุมเอียงและความมั่นคง (5.4.3)</b></td><td>มุมเอียงคลาดเคลื่อนไม่เกิน ±1 องศา ไม่โยก</td><td>คลาดเคลื่อน 2 องศา</td><td>คลาดเคลื่อน 3 องศา หรือโยก</td><td>ใช้งานไม่ได้</td></tr><tr><td><b>5. การนำเสนอและส่งมอบ (5.4.7, 5.4.8)</b></td><td>นำเสนอครบ ส่งมอบตรงเวลา</td><td>ขาด 1 ข้อ</td><td>ขาด 2 ข้อ</td><td>ขาดมากกว่า 2 ข้อ</td></tr></tbody></table></div></div></details>
+    </div>
+  </section>
+
+  <!-- TAB 4: 115-QUESTION PRACTICE BANK + 35-Q CERTIFICATION EXAM -->
+  <section class="pane" id="pane-bank">
+    <div class="box" style="background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:none">
+      <h2 style="color:#fbbf24;border-left-color:#fbbf24">🏆 แบบทดสอบวัดผลหลังเรียนรับเกียรติบัตร (35 ข้อ · มาตรฐาน ISO)</h2>
+      <p style="color:#e2e8f0;margin-bottom:12px">ครอบคลุมทั้ง 5 หน่วย (หน่วยละ 7 ข้อ) พร้อมภาพสัญลักษณ์ ISO 2553, จุดบกพร่อง ISO 5817, เปลวไฟเชื่อมแก๊ส, ขอบพับโลหะแผ่น และมุมเอียงโซลาร์เซลล์ · เวลาสอบ 40 นาที · ได้ 50% ขึ้นไปดาวน์โหลดเกียรติบัตรแผนกวิชาช่างเชื่อมโลหะทันที</p>
+      <a class="btn btn-or" href="welding-sheetmetal-quiz.html">🚀 เริ่มทำแบบทดสอบรับเกียรติบัตร (35 ข้อ)</a>
+      <a class="btn btn-ghost" style="margin-left:8px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)" href="exam-hub-2569.html">📚 รวมข้อสอบทุกวิชา</a>
+    </div>
+
+    <div class="box">
+      <h2>🧪 คลังแบบทดสอบฝึกหัดตามหลักสูตรครบ 115 ข้อ (แยก 5 หน่วย · ตรวจเฉลยทันที)</h2>
+      <div class="q-tabs" id="bankTabs"></div>
+      <div id="bankStat" class="sub-t" style="margin-bottom:10px;font-weight:700"></div>
+      <div id="bankList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: ISO INTERACTIVE CALCULATORS -->
+  <section class="pane" id="pane-calc">
+    <div class="box">
+      <h2>🧮 เครื่องมือคำนวณช่างเชื่อมและโลหะแผ่นตามมาตรฐาน ISO</h2>
+      <div class="grid2">
+        <!-- Calc 1: SMAW Amp & PF Vertical -->
+        <div class="calc-card">
+          <h3>⚡ 1. เลือกกระแสเชื่อมไฟฟ้า SMAW &amp; ท่าตั้ง PF (ISO 2560/6947)</h3>
+          <label>ขนาดลวดเชื่อม E6013 (มม.)</label>
+          <select id="cDia" onchange="calcSmaw()">
+            <option value="2.0">Ø 2.0 มม. (เหล็กบาง 1.2–2.0 มม.)</option>
+            <option value="2.6" selected>Ø 2.6 มม. (เหล็กกล่อง/แผ่น 1.5–3.2 มม.)</option>
+            <option value="3.2">Ø 3.2 มม. (แผ่นเหล็ก 3.2–6.0 มม.)</option>
+            <option value="4.0">Ø 4.0 มม. (แผ่นเหล็กหนา ≥6.0 มม.)</option>
+          </select>
+          <label>ตำแหน่งท่าเชื่อม (ISO 6947)</label>
+          <select id="cPos" onchange="calcSmaw()">
+            <option value="PA">PA / PB (ท่าราบ / ตัวทีขนานนอน — 100%)</option>
+            <option value="PF">PF (ท่าตั้งเชื่อมขึ้น — ลดกระแส 10–15%)</option>
+          </select>
+          <div class="calc-res" id="resSmaw"></div>
+        </div>
+
+        <!-- Calc 2: Cutting Stock 6m -->
+        <div class="calc-card">
+          <h3>✂️ 2. คำนวณความยาวตัดเหล็กเส้น 6 เมตร (เผื่อใบตัด 3 มม.)</h3>
+          <label>ความยาวชิ้นงานต่อชิ้น (มม.)</label>
+          <input type="number" id="cLen" value="520" oninput="calcCut()">
+          <label>จำนวนชิ้นที่ต้องการตัด (ชิ้น)</label>
+          <input type="number" id="cQty" value="8" oninput="calcCut()">
+          <label>ความกว้างรอยตัดใบไฟเบอร์ (มม.)</label>
+          <input type="number" id="cKerf" value="3" oninput="calcCut()">
+          <div class="calc-res" id="resCut"></div>
+        </div>
+
+        <!-- Calc 3: Sheet Metal Box & Bend Allowance -->
+        <div class="calc-card">
+          <h3>📐 3. คำนวณแบบคลี่กล่อง &amp; Bend Allowance (ISO 2768-m)</h3>
+          <div class="grid2">
+            <div><label>กว้างใน W (มม.)</label><input type="number" id="bW" value="230" oninput="calcBox()"></div>
+            <div><label>ยาวใน L (มม.)</label><input type="number" id="bL" value="300" oninput="calcBox()"></div>
+            <div><label>ลึก H (มม.)</label><input type="number" id="bH" value="120" oninput="calcBox()"></div>
+            <div><label>ขอบพับ Hem (มม.)</label><input type="number" id="bHem" value="6" oninput="calcBox()"></div>
+            <div><label>หนาแผ่น t (มม.)</label><input type="number" id="bT" value="0.6" step="0.1" oninput="calcBox()"></div>
+            <div><label>รัศมีดัดใน R (มม.)</label><input type="number" id="bR" value="1.0" step="0.1" oninput="calcBox()"></div>
+          </div>
+          <div class="calc-res" id="resBox"></div>
+        </div>
+
+        <!-- Calc 4: Solar Tilt & Drill RPM -->
+        <div class="calc-card">
+          <h3>☀️ 4. มุมเอียงแผงโซลาร์เซลล์ &amp; ความเร็วรอบเจาะ (RPM)</h3>
+          <div class="grid2">
+            <div><label>ความยาวคานรับแผง (มม.)</label><input type="number" id="sL" value="1000" oninput="calcSolar()"></div>
+            <div><label>มุมเอียงรับแดด (°)</label><input type="number" id="sAng" value="15" oninput="calcSolar()"></div>
+            <div><label>ขนาดดอกสว่าน D (มม.)</label><input type="number" id="dD" value="9" step="0.5" oninput="calcSolar()"></div>
+            <div><label>ความเร็วตัด V (ม./นาที)</label><input type="number" id="dV" value="25" oninput="calcSolar()"></div>
+          </div>
+          <div class="calc-res" id="resSolar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Slide Viewer Modal -->
+<div class="modal" id="slideModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <div id="mIso" class="w-iso"></div>
+        <h3 id="mTitle"></h3>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a id="mDeck" class="btn btn-sm btn-or" href="#" target="_blank">📊 เปิดสไลด์โต้ตอบเต็มจอ</a>
+        <button class="btn btn-sm btn-navy" onclick="document.getElementById('slideModal').classList.remove('on')">✕ ปิด</button>
+      </div>
+    </div>
+    <div class="m-imgs" id="mImgs"></div>
+    <div class="m-note"><b>🎙️ สรุปเสียงบรรยายช่วงความรู้ (A):</b> <span id="mNarrA"></span></div>
+    <div class="m-note" style="border-left-color:var(--or)"><b>🔧 สรุปเสียงบรรยายช่วงปฏิบัติ (B):</b> <span id="mNarrB"></span></div>
+  </div>
+</div>
+
+<div class="theme-switcher">
+  <button class="theme-btn" data-theme-btn="light" title="ธีมสว่าง">☀️</button>
+  <button class="theme-btn" data-theme-btn="dark" title="ธีมดำ">🌙</button>
+  <button class="theme-btn" data-theme-btn="glass" title="ธีมกระจกใส">💎</button>
+</div>
+
+<footer>
+  <b>นายธานี ชมสุข · ครูชำนาญการพิเศษ หัวหน้าแผนกวิชาช่างเชื่อมโลหะ</b><br>
+  วิทยาลัยการอาชีพบุรีรัมย์ · สำนักงานคณะกรรมการการอาชีวศึกษา · <a href="teaching-hub.html">ศูนย์รวมสื่อการสอน</a> · <a href="learn.html">ห้องเรียนออนไลน์</a> · <a href="welding-sheetmetal-quiz.html">สอบรับเกียรติบัตร</a>
+</footer>
+
+<script>
+const MODAL_WEEKS = [{"week": 1, "unit": 1, "title": "1.1 ความปลอดภัยและอาชีวอนามัยในงานเชื่อม", "iso": "ISO 16321-2 · ISO 11611 · NFPA 10", "imgs": ["learn-files/20100-1004/slides_jpg/w01-s01.jpg", "learn-files/20100-1004/slides_jpg/w01-s02.jpg", "learn-files/20100-1004/slides_jpg/w01-s03.jpg", "learn-files/20100-1004/slides_jpg/w01-s04.jpg"], "narr_a": "สัปดาห์ที่ 1 · หน่วยที่ 1 · ความปลอดภัยและอาชีวอนามัยในงานเชื่อม · ตามมาตรฐาน ISO 16321 และ ISO 11611 · อุปกรณ์ป้องกันดวงตาที่สำคัญที่สุดสำหรับเชื่อมไฟฟ้า · คือหน้ากากเชื่อมเลนส์กรองแสงเบอร์ 10 ถึง 12 · ป้องกันรังสีอัลตราไวโอเลตและอินฟราเรด · สวมถุงมือหนังแห้ง เสื้อแขนยาวติดกระดุมคอ และรองเท้านิรภัย · ห้ามพับขากางเกง เพราะสะเก็ดไฟจะตกลงไปได้ · ป้องกันไฟฟ้าดูดด้วยการตรวจสายเชื่อม ยืนบนพื้นแห้ง และปิดเครื่องเมื่อพักงาน · ประเภทเพลิงตามระบบ NFPA 10 ที่ประเทศไทยใช้ · เพลิง A คือของแข็ง B คือของเหลวไวไฟ C คืออุปกรณ์ไฟฟ้า · ไฟไหม้เครื่องเชื่อมใช้ถังผงเคมีแห้ง ABC หรือถังคาร์บอนไดออกไซด์ · ห้ามใช้น้ำดับไฟไฟฟ้าเด็ดขาด", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 1 · ตรวจสภาพ PPE ทีละชิ้น · เลนส์ต้องไม่ร้าว ไม่มีแสงรั่ว ถุงมือไม่ขาดหรือเปียก · สวมครบชุดแล้วให้เพื่อนช่วยตรวจซ้ำ · ฝึกใช้ถังดับเพลิงจำลองในที่โล่ง · ตรวจเข็มแรงดันให้อยู่ในแถบสีเขียว · ยืนเหนือลมห่างไฟ 2 ถึง 3 เมตร · ใช้หลัก PASS · ดึงสลัก เล็งที่ฐานไฟ บีบคันบังคับ และส่ายซ้ายขวาจนไฟดับ", "deck": "learn-files/20100-1004/slides/unit1.html"}, {"week": 2, "unit": 1, "title": "1.2 งานเตรียมเครื่องเชื่อมไฟฟ้าและเชื่อมเดินแนว", "iso": "ISO 4063 (111) · ISO 2560-B · AWS A5.1", "imgs": ["learn-files/20100-1004/slides_jpg/w02-s01.jpg", "learn-files/20100-1004/slides_jpg/w02-s02.jpg", "learn-files/20100-1004/slides_jpg/w02-s03.jpg", "learn-files/20100-1004/slides_jpg/w02-s04.jpg"], "narr_a": "สัปดาห์ที่ 2 · งานเตรียมเครื่องเชื่อมไฟฟ้าและเชื่อมเดินแนว · กระบวนการ SMAW ตามมาตรฐาน ISO 4063 มีรหัสคือ 111 · เครื่องเชื่อมหม้อแปลงให้กระแสสลับ AC ส่วนอินเวอร์เตอร์ให้กระแสตรง DC · ต่อสายเชื่อมและสายดินให้แน่น หนีบคีมสายดินบนโลหะสะอาดใกล้แนวเชื่อม · ลวดเชื่อมมาตรฐาน E6013 · E คือลวดเชื่อมไฟฟ้า · 60 คือความต้านแรงดึงต่ำสุด 60,000 ปอนด์ต่อตารางนิ้ว · เลข 1 คือเชื่อมได้ทุกท่า · เลข 3 คือฟลักซ์รูไทล์ใช้ได้ทั้ง AC และ DC · ตารางกระแสเชื่อมลวด E6013 · ขนาด 2.6 มิลลิเมตร ใช้ 60 ถึง 90 แอมแปร์ · ขนาด 3.2 มิลลิเมตร ใช้ 90 ถึง 130 แอมแปร์ · การจุดอาร์กมี 2 วิธี คือแบบขีดและแบบเคาะ · รักษาระยะอาร์กให้เท่ากับขนาดลวดเชื่อม และเอียงลวด 70 ถึง 80 องศา", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 2 · ปิดสวิตช์เครื่องก่อนต่อสายเชื่อมและสายดินทุกครั้ง · ปรับกระแสตามตารางลวด 3.2 มิลลิเมตร ประมาณ 100 แอมแปร์ · ขีดเส้นแนวเชื่อมบนแผ่นเหล็กหนา 6 มิลลิเมตร ห่างกัน 15 มิลลิเมตร · เตือนเพื่อนก่อนจุดอาร์ก ห้ามมองแสงอาร์กด้วยตาเปล่า · ฝึกจุดอาร์กแบบขีดและแบบเคาะจนติดคล่อง · เชื่อมเดินแนวตรงสม่ำเสมอ สวมแว่นใสก่อนเคาะสแลกและแปรงลวดทุกแนว", "deck": "learn-files/20100-1004/slides/unit1.html"}, {"week": 3, "unit": 1, "title": "1.3 งานเชื่อมประกอบแท่นวางหัวแร้งบัดกรี", "iso": "ISO 6947 (PB/2F) · ISO 2553 · ISO 5817", "imgs": ["learn-files/20100-1004/slides_jpg/w03-s01.jpg", "learn-files/20100-1004/slides_jpg/w03-s02.jpg", "learn-files/20100-1004/slides_jpg/w03-s03.jpg", "learn-files/20100-1004/slides_jpg/w03-s04.jpg"], "narr_a": "สัปดาห์ที่ 3 · งานเชื่อมประกอบแท่นวางหัวแร้งบัดกรี · อ่านแบบงานตามมาตรฐาน ISO 2553 · แท่นประกอบด้วยแผ่นฐาน 120 คูณ 160 มิลลิเมตร แผ่นตั้ง 80 คูณ 120 มิลลิเมตร หนา 4.5 มิลลิเมตร และขาแขวนหัวแร้ง · สัญลักษณ์สามเหลี่ยมสองด้าน a3 ยาว 80 หางระบุ 111 · หมายถึงเชื่อมฟิลเล็ตทั้งสองด้าน คอแนวเชื่อม 3 มิลลิเมตร ด้วย SMAW · การเชื่อมยึดให้เชื่อมปลายทั้งสองด้านก่อนแล้วจึงเชื่อมตรงกลาง จุดยึดยาว 10 ถึง 15 มิลลิเมตร แล้วตรวจฉาก 90 องศา · การเชื่อมต่อตัวทีท่า PB หรือ 2F · ลวดเชื่อมต้องทำมุม 45 องศากับแผ่นเหล็กทั้งสอง และเอียง 70 ถึง 80 องศาไปทางเดินลวด · ตรวจพินิจตาม ISO 5817 ระดับ D ต้องไม่มีรอยกัดแหว่ง รูพรุน สแลกฝัง หรือรอยแตก", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 3 · ร่างแบบและตัดชิ้นส่วนทั้งสามชิ้น ลบคมทุกขอบ สวมแว่นนิรภัยขณะตัดและเจียระไน · จับยึดแผ่นตั้งบนแผ่นฐานด้วยแคลมป์ ตรวจฉาก แล้วเชื่อมยึดปลายสองด้านก่อน · เชื่อมต่อตัวทีท่าราบทั้งสองด้าน เคาะสแลกและตรวจพินิจด้วยสายตา · ใช้คีมจับชิ้นงานร้อนห้ามจับด้วยมือเปล่า · เจียระไนตกแต่งขอบคมและสะเก็ด จัดเก็บพื้นที่ 5ส แล้วส่งมอบให้ห้องปฏิบัติการช่างอิเล็กทรอนิกส์", "deck": "learn-files/20100-1004/slides/unit1.html"}, {"week": 4, "unit": 2, "title": "2.1 งานอ่านแบบ คำนวณ และตัดเหล็กกล่องขาตั้ง", "iso": "ISO 9692-1 · ISO 13920-B", "imgs": ["learn-files/20100-1004/slides_jpg/w04-s01.jpg", "learn-files/20100-1004/slides_jpg/w04-s02.jpg", "learn-files/20100-1004/slides_jpg/w04-s03.jpg", "learn-files/20100-1004/slides_jpg/w04-s04.jpg"], "narr_a": "สัปดาห์ที่ 4 · หน่วยที่ 2 · งานอ่านแบบ คำนวณ และตัดเหล็กกล่องขาตั้งยกล้อหลังรถจักรยานยนต์ · โครงขาตั้งใช้เหล็กกล่องขนาด 25 คูณ 25 หนา 1.5 มิลลิเมตร · ชิ้นส่วนหลักได้แก่ คานฐานยาว 520 เสาตั้งสูง 350 คานขวางกว้าง 340 และแขนรับสวิงอาร์ม · ก่อนตัดต้องคำนวณความยาวรวมเสมอ · ใช้สูตร ผลรวมความยาวทุกชิ้น บวกระยะเผื่อแนวตัด ชิ้นละประมาณ 3 มิลลิเมตร · แล้วเทียบกับเหล็กกล่องมาตรฐาน 1 เส้นยาว 6 เมตร เพื่อวางแผนตัดให้เหลือเศษน้อยที่สุด · การร่างแบบให้วัดจากปลายอ้างอิงเดียวกัน และใช้ฉากถ่ายเส้นรอบเหล็กกล่องทั้ง 4 ด้าน", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 4 · ทำใบรายการตัดเหล็กกล่องและวางแผนตัดจากเส้น 6 เมตร · ร่างแบบรอบทั้ง 4 ด้านแล้วทำเครื่องหมายด้านทิ้งทุกจุด · ตรวจใบตัดไฟเบอร์ไม่ร้าว จับชิ้นงานในปากกาให้แน่น · ยืนเฉียงพ้นแนวใบตัด ตัดทีละชิ้นแล้วลบคมขอบตัดด้วยตะไบ · ตรวจขนาดทุกชิ้นตามมาตรฐาน ISO 13920 คลาส B · ชิ้นยาว 30 ถึง 400 มิลลิเมตร คลาดเคลื่อนได้ไม่เกินบวกลบ 2 มิลลิเมตร · ชิ้นยาว 400 ถึง 1,000 มิลลิเมตร ไม่เกินบวกลบ 3 มิลลิเมตร", "deck": "learn-files/20100-1004/slides/unit2.html"}, {"week": 5, "unit": 2, "title": "2.2 งานเชื่อมไฟฟ้าประกอบโครงขาตั้ง", "iso": "ISO 4063 (111) · ISO 5817 · ISO 13920-B", "imgs": ["learn-files/20100-1004/slides_jpg/w05-s01.jpg", "learn-files/20100-1004/slides_jpg/w05-s02.jpg", "learn-files/20100-1004/slides_jpg/w05-s03.jpg", "learn-files/20100-1004/slides_jpg/w05-s04.jpg"], "narr_a": "สัปดาห์ที่ 5 · งานเชื่อมไฟฟ้าประกอบโครงขาตั้งยกล้อหลัง · เหล็กกล่องผนังบาง 1.5 มิลลิเมตร เสี่ยงไหม้ทะลุและบิดตัวง่าย · จึงต้องเลือกใช้ลวด E6013 ขนาด 2.6 มิลลิเมตร และปรับกระแสช่วงล่างประมาณ 60 ถึง 75 แอมแปร์ · ถ้ากระแสสูงเกินจะไหม้ทะลุและกัดแหว่ง · ถ้ากระแสต่ำเกินแนวจะนูน หลอมไม่ติดขอบ และสแลกฝังใน · การตรวจฉากโครงสี่เหลี่ยมให้ทาบฉากไม่มีช่องแสง และวัดระยะเส้นทแยงมุมทั้งสองต้องเท่ากัน · การป้องกันการบิดตัว ให้เชื่อมยึดมุมทแยงก่อน ตรวจฉาก แล้วเชื่อมจริงแบบสลับด้านสลับมุมเป็นช่วงสั้น", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 5 · เขียนหมายเลขลำดับแนวเชื่อมลงบนแบบขาตั้งก่อนเริ่มงาน · จัดวางชิ้นส่วนบนโต๊ะเชื่อม จับยึดด้วยแคลมป์ฉาก 90 องศา · เชื่อมยึดมุมทแยง ตรวจฉากและเส้นทแยงมุมให้เท่ากัน · เชื่อมประกอบโครงตามลำดับสลับด้านสลับมุม เคาะสแลกทุกแนว · ติดตั้งแขนรับสวิงอาร์มและแกนล้อ ตรวจสอบว่าไม่มีรูทะลุหรือสแลกฝังใน", "deck": "learn-files/20100-1004/slides/unit2.html"}, {"week": 6, "unit": 2, "title": "2.3 งานตรวจสอบ ทดสอบ และส่งมอบขาตั้ง", "iso": "ISO 5817 · ISO 13920-B · ISO 12944", "imgs": ["learn-files/20100-1004/slides_jpg/w06-s01.jpg", "learn-files/20100-1004/slides_jpg/w06-s02.jpg", "learn-files/20100-1004/slides_jpg/w06-s03.jpg", "learn-files/20100-1004/slides_jpg/w06-s04.jpg"], "narr_a": "สัปดาห์ที่ 6 · งานตรวจสอบ ทดสอบ และส่งมอบขาตั้งยกล้อหลัง · การตกแต่งแนวเชื่อมด้วยเครื่องเจียระไนมือ · ต้องตรวจแผ่นเจียไม่แตกร้าว ใส่การ์ดครอบ จับเครื่องสองมือ และเอียงแผ่นเจีย 15 ถึง 30 องศา · ห้ามให้สะเก็ดพุ่งใส่ผู้อื่น · ตรวจสอบมิติความกว้าง ความสูง ระยะแขนยก และวางบนพื้นราบต้องไม่โยก · ตรวจพินิจแนวเชื่อมตาม ISO 5817 ต้องต่อเนื่องเต็มรอยต่อ ไม่มีรอยแตกหรือรูพรุน · การทดสอบการรับน้ำหนัก ต้องจอดรถบนพื้นราบ ดับเครื่องยนต์ สอดแขนยกใต้สวิงอาร์ม กดคานช้าๆ ห้ามมีคนอยู่ใต้รถ และต้องมีครูควบคุม", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 6 · สวมแว่นนิรภัยและที่ครอบหู เจียระไนลบคมและสะเก็ดเชื่อมเอียง 15 ถึง 30 องศา · ตรวจขนาด ฉาก และวางพื้นราบไม่โยก บันทึกลงใบตรวจสอบ · ทดสอบยกรถจักรยานยนต์จริงตามขั้นตอนความปลอดภัยภายใต้การดูแลของครู · พ่นสีกันสนิมและสีทับหน้า ทำความสะอาด 5ส และส่งมอบให้แผนกช่างยนต์", "deck": "learn-files/20100-1004/slides/unit2.html"}, {"week": 7, "unit": 3, "title": "3.1 งานเตรียมชุดเชื่อมแก๊สและความปลอดภัย", "iso": "ISO 4063 (311) · ISO 3821 · ISO 5175 · ISO 2503", "imgs": ["learn-files/20100-1004/slides_jpg/w07-s01.jpg", "learn-files/20100-1004/slides_jpg/w07-s02.jpg", "learn-files/20100-1004/slides_jpg/w07-s03.jpg", "learn-files/20100-1004/slides_jpg/w07-s04.jpg"], "narr_a": "สัปดาห์ที่ 7 · หน่วยที่ 3 · งานเตรียมชุดเชื่อมแก๊สออกซีอะเซทิลีนและความปลอดภัย · ตามมาตรฐาน ISO 4063 กระบวนการเชื่อมแก๊สมีรหัส 311 · มาตรฐานสายแก๊ส ISO 3821 · สายอะเซทิลีนสีแดง ข้อต่อเป็นเกลียวซ้ายมีร่องบากรอบนัต · สายออกซิเจนสีน้ำเงินหรือเขียว ข้อต่อเกลียวขวา · ต้องติดตั้งอุปกรณ์กันไฟย้อนกลับตาม ISO 5175 ทุกครั้ง · กฎเหล็กความปลอดภัย · ยึดถังตั้งตรงด้วยโซ่ เคลื่อนย้ายด้วยรถเข็น ห้ามให้น้ำมันหรือจาระบีสัมผัสอุปกรณ์ออกซิเจน · แรงดันใช้งานอะเซทิลีนต้องไม่เกิน 1 บาร์ หรือ 15 ปอนด์ต่อตารางนิ้ว · เปลวไฟมี 3 ชนิด · เปลวคาร์บูไรซิ่งมีขนนกยาว · เปลวกลางกรวยในขาวใสปลายมน ใช้เชื่อมเหล็กกล้าคาร์บอน · และเปลวออกซิไดซิ่งกรวยสั้นแหลมเสียงดัง · จำให้แม่น ตอนจุดเปิดอะเซทิลีนก่อน ตอนดับปิดอะเซทิลีนก่อนเสมอ", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 7 · สวมแว่นตาเชื่อมแก๊สเบอร์ 4 ถึง 5 และถุงมือหนัง · ตรวจโซ่ยึดถัง ไล่ฝุ่นที่วาล์วถังก่อนต่อเกจและวาล์วกันไฟย้อน · เปิดวาล์วถังช้าๆ ปรับแรงดันใช้งานไม่เกิน 1 บาร์ แล้วทดสอบรอยรั่วด้วยน้ำสบู่ทุกข้อต่อ · ฝึกจุดไฟด้วยที่จุดไฟแบบเสียดสี ห้ามใช้ไฟแช็ก · ปรับเปลวไฟให้เห็นครบทั้ง 3 ชนิด แล้วฝึกดับเปลวไฟโดยปิดอะเซทิลีนก่อนออกซิเจนและคลายสกรูเกจหลังเลิกงาน", "deck": "learn-files/20100-1004/slides/unit3.html"}, {"week": 8, "unit": 3, "title": "3.2 งานเชื่อมแก๊สเดินแนวและต่อชนท่าราบ", "iso": "ISO 4063 (311) · ISO 9692-1 · ISO 5817", "imgs": ["learn-files/20100-1004/slides_jpg/w08-s01.jpg", "learn-files/20100-1004/slides_jpg/w08-s02.jpg", "learn-files/20100-1004/slides_jpg/w08-s03.jpg", "learn-files/20100-1004/slides_jpg/w08-s04.jpg"], "narr_a": "สัปดาห์ที่ 8 · งานเชื่อมแก๊สเดินแนวและต่อชนท่าราบ · การเชื่อมแก๊สแผ่นเหล็กบางให้แนวสวยไม่ทะลุ · เอียงหัวเชื่อม 30 ถึง 45 องศากับผิวงาน · รักษาระยะปลายกรวยในห่างผิวงาน 2 ถึง 3 มิลลิเมตร · เดินหัวเชื่อมจากขวาไปซ้ายด้วยความเร็วสม่ำเสมอ · ขนาดลวดเติมคำนวณง่ายๆ คือ ความหนาแผ่นหารสอง บวก 1 มิลลิเมตร · เช่น แผ่นหนา 2 มิลลิเมตร ใช้ลวดเติมขนาด 2 มิลลิเมตร · จังหวะเติมลวดให้จุ่มปลายลวดลงในบ่อหลอมแล้วยกขึ้น · โดยปลายลวดต้องอยู่ในเปลวส่วนนอกตลอดเพื่อกันออกซิเดชัน ห้ามจุ่มในกรวยใน · รอยต่อชนแผ่นบางเว้นระยะห่าง 0 ถึง 1.5 มิลลิเมตร และเชื่อมยึดทุก 30 ถึง 50 มิลลิเมตร", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 8 · สวมแว่นตาเชื่อมแก๊สเบอร์ 4 ถึง 5 ปรับเปลวกลาง · ฝึกเดินแนวหลอมละลายไม่เติมลวดบนแผ่นเหล็กหนา 1.2 มิลลิเมตร ให้บ่อหลอมสม่ำเสมอไม่ไหม้ทะลุ · ฝึกเดินแนวเติมลวดเป็นจังหวะสม่ำเสมอ · จัดเตรียมแผ่นเหล็กต่อชน เว้นช่อง 0 ถึง 1.5 มิลลิเมตร เชื่อมยึดหัวท้ายและทุกระยะ 30 ถึง 50 มิลลิเมตร แล้วเชื่อมเต็มแนวจนซึมลึกถึงโคน", "deck": "learn-files/20100-1004/slides/unit3.html"}, {"week": 9, "unit": 3, "title": "3.3 งานเชื่อมแก๊สประกอบที่ตักเศษโลหะ", "iso": "ISO 4063 (311) · ISO 2768-m · ISO 5817", "imgs": ["learn-files/20100-1004/slides_jpg/w09-s01.jpg", "learn-files/20100-1004/slides_jpg/w09-s02.jpg", "learn-files/20100-1004/slides_jpg/w09-s03.jpg", "learn-files/20100-1004/slides_jpg/w09-s04.jpg"], "narr_a": "สัปดาห์ที่ 9 · งานเชื่อมแก๊สประกอบที่ตักเศษโลหะ · เริ่มจากการอ่านแบบคลี่บนเหล็กแผ่นดำหนา 1.2 มิลลิเมตร · พื้นกว้าง 240 ยาว 220 ผนังหลังสูง 60 มิลลิเมตร · จำหลักสำคัญของแบบคลี่ · เส้นทึบคือเส้นตัด ให้ใช้เหล็กขีด · เส้นประคือเส้นพับ ให้ใช้ดินสอเขียน เพื่อไม่ให้แผ่นแตกตามรอยขีดเวลาพับ · มุมหลังทั้งสองด้านประกอบเป็นรอยต่อมุมนอก · ป้องกันแผ่นบางบิดตัวโดยเชื่อมยึดถี่ทุก 20 ถึง 30 มิลลิเมตร · เชื่อมสลับซ้ายขวาเป็นช่วงสั้น ไม่แช่ความร้อนจุดเดียวนาน · แล้วตรวจสอบขนาด มุมพับ ความเรียบแนบพื้น และลบคมให้หมด", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 9 · ร่างแบบคลี่ที่ตักจากขอบอ้างอิง ใช้เหล็กขีดเส้นตัดและดินสอขีดเส้นพับ · ตัดแผ่นเหล็กและพับผนังข้างกับผนังหลังขึ้น 90 องศา · จัดมุมนอกทั้งสองข้างให้ชิดกัน เชื่อมยึดถี่ทุก 20 ถึง 30 มิลลิเมตร · เชื่อมแก๊สต่อมุมนอกด้วยเปลวกลางและติดด้ามจับให้มั่นคง · ลบคมทุกขอบ ทดสอบวางราบและตักเศษเหล็กจริง ส่งมอบพร้อม 5ส", "deck": "learn-files/20100-1004/slides/unit3.html"}, {"week": 10, "unit": 4, "title": "4.1 งานเขียนแบบคลี่กล่องควบคุม", "iso": "ISO 2768-m · Parallel-Line Development", "imgs": ["learn-files/20100-1004/slides_jpg/w10-s01.jpg", "learn-files/20100-1004/slides_jpg/w10-s02.jpg", "learn-files/20100-1004/slides_jpg/w10-s03.jpg", "learn-files/20100-1004/slides_jpg/w10-s04.jpg"], "narr_a": "สัปดาห์ที่ 10 · หน่วยที่ 4 · งานเขียนแบบคลี่กล่องควบคุมปั๊มน้ำเพื่อการเกษตร · ขั้นแรกวัดขนาดเบรกเกอร์และสวิตช์จากอุปกรณ์จริงหรือเอกสารผู้ผลิต · ขนาดกล่องเท่ากับขนาดอุปกรณ์รวม บวกระยะเว้นเดินสายทุกด้าน · ตัวอย่าง อุปกรณ์กว้าง 150 มิลลิเมตร เว้นเดินสายด้านละ 40 มิลลิเมตร ได้ความกว้างกล่อง 230 มิลลิเมตร · กล่องสี่เหลี่ยมใช้การเขียนแบบคลี่แบบเส้นขนาน · กางก้นกล่องและผนังทั้งสี่ด้านบนเส้นฐานเดียว · เผื่อขอบพับปลอดภัย Single Hem 6 ถึง 10 มิลลิเมตร เพื่อลบคมและเพิ่มความแข็งแรง · ตะเข็บพับล็อกเผื่อรวม 3 เท่าของความกว้างตะเข็บ · และบากมุม 45 องศาที่ปีกมุมเพื่อไม่ให้แผ่นซ้อนเกยกันเวลาพับ", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 10 · วัดขนาดชุดเบรกเกอร์จริงและคำนวณขนาดภายในกล่อง 230 คูณ 300 ลึก 120 มิลลิเมตร · คำนวณขนาดแผ่นคลี่รวมขอบพับ 6 มิลลิเมตร และปีกย้ำหมุด 15 มิลลิเมตร · เขียนแบบคลี่ลงกระดาษ A4 ด้วยมาตราส่วน 1 ต่อ 4 เพราะแผ่นคลี่ใหญ่ราว 482 คูณ 552 มิลลิเมตร · เขียนคำอธิบายเส้นในแบบ เส้นทึบคือเส้นตัด เส้นประคือเส้นพับ · ตรวจสอบตำแหน่งบากมุม 45 องศา และตรวจความถูกต้องก่อนลงแผ่นสังกะสีจริง", "deck": "learn-files/20100-1004/slides/unit4.html"}, {"week": 11, "unit": 4, "title": "4.2 งานร่างแบบและตัดโลหะแผ่น", "iso": "ISO 2768-m · Sheet Metal Shearing Safety", "imgs": ["learn-files/20100-1004/slides_jpg/w11-s01.jpg", "learn-files/20100-1004/slides_jpg/w11-s02.jpg", "learn-files/20100-1004/slides_jpg/w11-s03.jpg", "learn-files/20100-1004/slides_jpg/w11-s04.jpg"], "narr_a": "สัปดาห์ที่ 11 · งานร่างแบบและตัดโลหะแผ่น · ก่อนร่างแบบลงแผ่นสังกะสี ตรวจขอบแผ่นให้ได้ฉากเป็นขอบอ้างอิง · วัดทุกขนาดจากขอบอ้างอิงเดียวกัน เพื่อไม่ให้ค่าคลาดเคลื่อนสะสม · ใช้เหล็กขีดขีดเส้นตัด และใช้ดินสอเขียนเส้นพับ · การเลือกเครื่องมือตัด · แผ่นบางหรือแนวตัดสั้นและงานบากมุม ใช้กรรไกรตัดโลหะแผ่น โดยตัดด้านนอกเส้นและไม่ตัดเกินมุมบาก · แนวตัดยาวตรงหรือแผ่นหนากว่า ใช้เครื่องตัดโลหะแผ่นแบบเท้าเหยียบ · กฎเหล็กความปลอดภัยเครื่องตัด · ห้ามตัดเกินความหนาที่ระบุ ห้ามสอดมือใต้แผ่นกดและใบมีด และให้ใช้งานเครื่องครั้งละ 1 คนเท่านั้น", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 11 · สวมถุงมือหนังและแว่นตานิรภัยก่อนจับแผ่นสังกะสีทุกครั้ง · ถ่ายแบบคลี่ตัวกล่องและฝากล่องจากขอบอ้างอิง ตรวจความคลาดเคลื่อนไม่เกินบวกลบ 0.5 มิลลิเมตรตาม ISO 2768-m · ตัดขอบนอกตรงด้วยเครื่องตัดเท้าเหยียบคนเดียว · ใช้กรรไกรมือตัดบากมุม 45 องศาอย่างประณีตไม่ให้เกินเส้นพับ และเก็บกวาดเศษสังกะสีคมลงถังทันที", "deck": "learn-files/20100-1004/slides/unit4.html"}, {"week": 12, "unit": 4, "title": "4.3 งานพับขึ้นรูปและประกอบกล่องควบคุม", "iso": "ISO 15977 (Blind Rivets) · Box & Pan Brake", "imgs": ["learn-files/20100-1004/slides_jpg/w12-s01.jpg", "learn-files/20100-1004/slides_jpg/w12-s02.jpg", "learn-files/20100-1004/slides_jpg/w12-s03.jpg", "learn-files/20100-1004/slides_jpg/w12-s04.jpg"], "narr_a": "สัปดาห์ที่ 12 · งานพับขึ้นรูปและประกอบกล่องควบคุมปั๊มน้ำ · เครื่องพับกล่องมีส่วนประกอบหลักคือ โต๊ะฐาน คานกด ใบพับ คันโยก และชุดนิ้วกดแบบถอดได้ · ก่อนพับงานจริงให้ทดลองพับเศษแผ่นก่อนทุกครั้ง · ลำดับการพับกล่องสำคัญมาก ห้ามสลับขั้น · ขั้นที่หนึ่ง พับขอบพับปลอดภัยและขอบเล็กทุกด้านก่อน · ขั้นที่สอง พับปีกตะเข็บมุม 90 องศา · ขั้นที่สาม พับผนังด้านยาว · และขั้นที่สี่ พับผนังด้านสั้นเป็นลำดับสุดท้าย เพื่อไม่ให้ติดคานกด · การยึดมุมด้วยหมุดย้ำแบบดึงตามมาตรฐาน ISO 15977 · หมุดขนาด 3.2 มิลลิเมตร ใช้ดอกสว่านขนาด 3.3 มิลลิเมตร · ความยาวหมุดต้องมากกว่าความหนารวมของแผ่นที่ย้ำ", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 12 · จัดเรียงนิ้วกดเครื่องพับให้พอดีขนาดกล่อง · พับขอบพับปลอดภัย 180 องศาทุกด้านก่อน จากนั้นพับปีกมุม ผนังด้านยาว และผนังด้านสั้นตามลำดับ · ใช้คีมล็อกจับปีกมุมให้แนบสนิท ตอกเหล็กนำศูนย์ เจาะรู 3.3 มิลลิเมตรทะลุพร้อมกันทั้งสองแผ่น · สอดหมุดย้ำ 3.2 มิลลิเมตร ใช้คีมย้ำดึงจนก้านขาดหลุด และประกอบบานพับฝากล่องให้ปิดสนิท", "deck": "learn-files/20100-1004/slides/unit4.html"}, {"week": 13, "unit": 4, "title": "4.4 งานตรวจสอบและส่งมอบกล่องควบคุม", "iso": "ISO 2768-m · Cost Estimation & QC", "imgs": ["learn-files/20100-1004/slides_jpg/w13-s01.jpg", "learn-files/20100-1004/slides_jpg/w13-s02.jpg", "learn-files/20100-1004/slides_jpg/w13-s03.jpg", "learn-files/20100-1004/slides_jpg/w13-s04.jpg"], "narr_a": "สัปดาห์ที่ 13 · งานตรวจสอบและส่งมอบกล่องควบคุมปั๊มน้ำ · ตรวจสอบมิติความกว้าง ความสูง ความลึก มุมพับได้ฉาก และฝาเปิดปิดสนิท · จุดสำคัญมากสำหรับกล่องไฟฟ้า คือต้องลบคมและครีบทุกขอบให้เรียบเนียน เพื่อไม่ให้ครีบโลหะบาดฉนวนสายไฟจนเกิดไฟฟ้ารั่ว · ตรวจหมุดย้ำทุกตัวต้องแน่นและตะเข็บไม่เผยอ · ด้านการประมาณราคา · ค่าวัสดุ เท่ากับพื้นที่แผ่นที่ใช้รวมเศษ คูณราคาต่อตารางเมตร บวกอุปกรณ์ประกอบ · ค่าแรง เท่ากับชั่วโมงทำงานคูณอัตราค่าแรงต่อชั่วโมง · และค่าบริการรวม เท่ากับ ค่าวัสดุ บวกค่าแรง บวกค่าใช้จ่ายอื่น เช่น ค่าไฟและค่าสึกหรอเครื่องมือ", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 13 · ตรวจวัดขนาดและฉากกล่องควบคุมตามแบบประเมิน 4 ระดับ · ตะไบลบคมทุกขอบและรูเจาะสายไฟ ใส่ยางกันบาดทุกรูร้อยสาย เช็กหมุดย้ำทุกตัวไม่โยกคลอน · กล่องโลหะต้องมีจุดต่อสายดิน และถ้าใช้กลางแจ้งควรกันน้ำได้ระดับ IP54 ขึ้นไป · คำนวณพื้นที่แผ่นสังกะสีที่ใช้รวมเศษ จัดทำใบประมาณราคาวัสดุ ค่าแรง และค่าบริการ · ทำความสะอาดโรงฝึกตามหลัก 5ส แล้วส่งมอบกล่องให้แผนกช่างไฟฟ้าใช้งานจริง", "deck": "learn-files/20100-1004/slides/unit4.html"}, {"week": 14, "unit": 5, "title": "5.1 งานอ่านแบบและวางแผนงานขาตั้งแผงโซลาร์เซลล์", "iso": "ISO 2553 · ISO 7200 · Solar Tilt Trigonometry", "imgs": ["learn-files/20100-1004/slides_jpg/w14-s01.jpg", "learn-files/20100-1004/slides_jpg/w14-s02.jpg", "learn-files/20100-1004/slides_jpg/w14-s03.jpg", "learn-files/20100-1004/slides_jpg/w14-s04.jpg"], "narr_a": "สัปดาห์ที่ 14 · หน่วยที่ 5 · งานอ่านแบบและวางแผนงานขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร · โครงขาตั้งใช้เหล็กฉาก 40 คูณ 40 หนา 3 มิลลิเมตร · ชิ้นส่วนหลักคือ ขาหน้า ขาหลัง คานรับแผง ค้ำยันกันโครงโยก และแผ่นยึดแผง · สำหรับจังหวัดบุรีรัมย์ ซึ่งอยู่ละติจูดประมาณ 15 องศาเหนือ · จึงตั้งแผงเอียงประมาณ 15 องศา หันหน้าไปทางทิศใต้ เพื่อรับพลังงานแสงแดดสูงสุดตลอดปี · คำนวณผลต่างความสูงขาหลังกับขาหน้าได้จากสูตร ความยาวคานรับแผง คูณ sin 15 องศา · เช่น คานยาว 1,000 มิลลิเมตร คูณ 0.2588 ได้ผลต่างประมาณ 259 มิลลิเมตร · จากนั้นจัดทำใบรายการวัสดุ BOM และวางแผนแบ่งหน้าที่ในทีม", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 14 · อ่านแบบขาตั้งและคำนวณความสูงขาหลังเมื่อขาหน้าสูง 800 มิลลิเมตรและคานยาว 1,000 มิลลิเมตร · จัดทำใบรายการวัสดุ BOM ครบทุกชิ้นส่วนพร้อมคำนวณความยาวเหล็กฉาก 6 เมตรที่ต้องใช้ · วางแผนลำดับงาน 7 ขั้นตอนและแบ่งหน้าที่ในกลุ่มโดยหมุนเวียนให้สมาชิกทุกคนได้ลงมือเชื่อมจริง", "deck": "learn-files/20100-1004/slides/unit5.html"}, {"week": 15, "unit": 5, "title": "5.2 งานเชื่อมไฟฟ้าโครงขาตั้งแผงโซลาร์เซลล์", "iso": "ISO 6947 (PF/3F-3G) · ISO 5817 · ISO 13920-B", "imgs": ["learn-files/20100-1004/slides_jpg/w15-s01.jpg", "learn-files/20100-1004/slides_jpg/w15-s02.jpg", "learn-files/20100-1004/slides_jpg/w15-s03.jpg", "learn-files/20100-1004/slides_jpg/w15-s04.jpg"], "narr_a": "สัปดาห์ที่ 15 · งานเชื่อมไฟฟ้าโครงขาตั้งแผงโซลาร์เซลล์ · ตัดมุมเหล็กฉากด้วยฉากเลื่อนและเครื่องตัดไฟเบอร์อย่างแม่นยำ · ใช้แผ่นจิ๊กหรือฉากเลื่อนจับมุมเอียง 15 องศาก่อนเชื่อมยึดทุกจุด · ในงานประกอบโครงจะมีแนวเชื่อมท่าตั้งตามมาตรฐาน ISO 6947 รหัส PF · เทคนิคเชื่อมท่าตั้งขึ้น ให้เดินจากล่างขึ้นบน ลวดชี้ขึ้น 70 ถึง 80 องศา · ส่ายลวดแบบสามเหลี่ยมหรือซิกแซก หยุดค้างที่ขอบเล็กน้อยเพื่อป้องกันรอยกัดแหว่ง · สำคัญมาก ท่าตั้งต้องลดกระแสเชื่อมลงจากท่าราบประมาณร้อยละ 10 ถึง 15 เพื่อไม่ให้น้ำโลหะไหลย้อย · ลำดับเชื่อมให้ทำโครงด้านข้างทั้งสองชุดก่อน แล้วจึงเชื่อมคานขวางและค้ำยันสลับด้าน", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 15 · ตัดเหล็กฉากตามมุมและขนาดใน BOM ลบคมทุกชิ้น · จัดโครงด้านข้างชุดที่ 1 และ 2 ด้วยจิ๊กมุม 15 องศา เชื่อมยึดแล้วตรวจมุม · ปรับลดกระแสลง 10 ถึง 15 เปอร์เซ็นต์สำหรับแนวเชื่อมท่าตั้ง PF เชื่อมขึ้นแบบซิกแซก · ประกอบคานเชื่อมขวางและค้ำยัน เชื่อมสลับด้านป้องกันบิดตัว เคาะสแลกและตรวจพินิจทุกแนว", "deck": "learn-files/20100-1004/slides/unit5.html"}, {"week": 16, "unit": 5, "title": "5.3 งานทำแผ่นยึดและประกอบขาตั้ง", "iso": "ISO 4017 · ISO 898-1 · Drill RPM Formula", "imgs": ["learn-files/20100-1004/slides_jpg/w16-s01.jpg", "learn-files/20100-1004/slides_jpg/w16-s02.jpg", "learn-files/20100-1004/slides_jpg/w16-s03.jpg", "learn-files/20100-1004/slides_jpg/w16-s04.jpg"], "narr_a": "สัปดาห์ที่ 16 · งานทำแผ่นยึดและประกอบขาตั้งแผงโซลาร์เซลล์ · แผ่นยึดทำจากโลหะแผ่นหนา 2 มิลลิเมตร ตัดทุกชิ้นพร้อมกันแล้วพับด้วยการตั้งเครื่องครั้งเดียวให้มุมเท่ากัน · การเจาะรูร้อยสลักเกลียว ให้เลือกดอกสว่านโตกว่าสลัก 1 มิลลิเมตร เช่น สลัก M8 ใช้ดอกสว่าน 9 มิลลิเมตร · คำนวณความเร็วรอบเครื่องเจาะจากสูตร N เท่ากับ 1000 คูณความเร็วตัด หารด้วย พายคูณขนาดดอกสว่าน · เหล็กกล้าคาร์บอนใช้ความเร็วตัด 20 ถึง 30 เมตรต่อนาที · ตัวอย่างดอก 9 มิลลิเมตร ความเร็วตัด 25 จะได้ประมาณ 885 รอบต่อนาที · กฎความปลอดภัยเด็ดขาดที่สว่านแท่น · จับชิ้นงานด้วยปากกาเสมอ ห้ามจับด้วยมือ และห้ามสวมถุงมือขณะเจาะ เพราะดอกสว่านอาจพันดึงมือเข้าเครื่องได้ · ประกอบยึดด้วยสลักเกลียว แหวนอีแปะ แหวนสปริง ขันแน่นแบบสลับทแยงมุม", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 16 · ตัด ลบคม และพับแผ่นยึดทุกตัวให้ได้ขนาดและมุมเท่ากัน · ตอกนำศูนย์ตำแหน่งรูยึดให้ตรงกรอบแผง ตั้งความเร็วรอบสว่านตามสูตรคำนวณ · จับแผ่นยึดในปากกาสว่านแท่น ถอดถุงมือ สวมแว่นนิรภัย เจาะรู 9 มิลลิเมตรพร้อมหยอดน้ำมันหล่อเย็น · ประกอบแผ่นยึดเข้ากับโครงขาตั้งด้วยสลักเกลียว M8 แหวนอีแปะ แหวนสปริง และขันแน่นสลับทแยงมุม", "deck": "learn-files/20100-1004/slides/unit5.html"}, {"week": 17, "unit": 5, "title": "5.4 งานตรวจสอบและส่งมอบขาตั้งแผงโซลาร์เซลล์", "iso": "ISO 12944 · ISO 5817 · Project Handover", "imgs": ["learn-files/20100-1004/slides_jpg/w17-s01.jpg", "learn-files/20100-1004/slides_jpg/w17-s02.jpg", "learn-files/20100-1004/slides_jpg/w17-s03.jpg", "learn-files/20100-1004/slides_jpg/w17-s04.jpg"], "narr_a": "สัปดาห์ที่ 17 · สัปดาห์สุดท้ายก่อนสอบปลายภาค · งานตรวจสอบ ทาสีกันสนิม และส่งมอบขาตั้งแผงโซลาร์เซลล์ · ตรวจ 6 รายการสำคัญ · ขนาดตามแบบ มุมเอียง 15 องศาด้วยระดับน้ำดิจิทัล โยกทดสอบความมั่นคงทั้ง 4 มุม แนวเชื่อมไม่แตก สลักเกลียวแน่น และสีกันสนิมทั่วถึง · ขั้นตอนทาสีกันสนิมงานกลางแจ้งตามแนวทาง ISO 12944 · ขัดสนิมและสแลกให้สะอาด เช็ดคราบน้ำมัน ทาสีรองพื้นกันสนิมให้ทั่วรอแห้ง แล้วจึงทาสีทับหน้า · สรุปค่าบริการจากค่าวัสดุ ค่าแรง และค่าใช้จ่ายอื่น · และเตรียมตัวสำหรับสัปดาห์ที่ 18 สอบปลายภาคครบทั้ง 3 กระบวนการ คือ เชื่อมไฟฟ้าตัวที เชื่อมแก๊สต่อชน และพับถาดโลหะแผ่น", "narr_b": "ช่วงปฏิบัติสัปดาห์ที่ 17 · วัดมุมเอียง 15 องศาด้วยระดับน้ำดิจิทัล และทดสอบความมั่นคงทั้ง 4 มุม · ขัดเตรียมผิว เช็ดคราบน้ำมัน ทาสีรองพื้นกันสนิมและสีทับหน้าให้เรียบเนียนทั่วทุกซอกมุม · จัดทำใบส่งมอบงานและใบประมาณค่าบริการ ส่งมอบขาตั้งให้แปลงเกษตรของวิทยาลัยหรือชุมชน พร้อมจัดเก็บพื้นที่ 5ส เรียบร้อย", "deck": "learn-files/20100-1004/slides/unit5.html"}];
+const BANK = [{"no": 1, "name": "งานเชื่อมไฟฟ้าแท่นวางหัวแร้งบัดกรี", "qs": [{"q": "อุปกรณ์ใดใช้ป้องกันดวงตาและใบหน้าจากแสงอาร์กขณะเชื่อมไฟฟ้า", "c": ["แว่นตานิรภัยเลนส์ใส", "หน้ากากเชื่อมเลนส์กรองแสงเบอร์ 10-12", "แว่นกันแดด", "หน้ากากอนามัย", "ที่ครอบหู"], "a": 1, "obj": "1.1.1"}, {"q": "ข้อใดเป็นการตรวจสภาพหน้ากากเชื่อมก่อนใช้งานที่ถูกต้อง", "c": ["ดูว่าสีหน้ากากสวยงาม", "ตรวจเฉพาะสายรัดศีรษะ", "ชั่งน้ำหนักหน้ากาก", "ล้างหน้ากากด้วยน้ำมัน", "ตรวจว่าเลนส์ไม่แตกร้าวและไม่มีรูรั่วแสง"], "a": 4, "obj": "1.1.2"}, {"q": "สาเหตุใดทำให้เกิดอันตรายจากไฟฟ้าดูดในงานเชื่อมมากที่สุด", "c": ["ใช้ลวดเชื่อมขนาดเล็ก", "เชื่อมในห้องที่มีพัดลม", "ยืนเชื่อมบนพื้นเปียกโดยสายเชื่อมชำรุด", "สวมถุงมือหนังแห้ง", "ปิดสวิตช์เครื่องเมื่อพักงาน"], "a": 2, "obj": "1.1.4"}, {"q": "แสงอาร์กทำให้เกิดอาการตาอักเสบเพราะมีรังสีชนิดใด", "c": ["รังสีอัลตราไวโอเลต", "รังสีเอกซ์", "รังสีแกมมา", "คลื่นวิทยุ", "แสงสีเขียว"], "a": 0, "obj": "1.1.5"}, {"q": "ข้อใดเป็นวิธีลดอันตรายจากควันเชื่อมที่ถูกต้อง", "c": ["ก้มหน้าใกล้แนวเชื่อมเพื่อมองให้ชัด", "เชื่อมในห้องปิดทึบ", "เชื่อมเหล็กชุบสังกะสีในที่อับ", "เชื่อมในที่อากาศถ่ายเทหรือใช้พัดลมดูดควัน", "กลั้นหายใจขณะเชื่อม"], "a": 3, "obj": "1.1.6"}, {"q": "ถ้าเกิดไฟไหม้ที่สายไฟของเครื่องเชื่อม ควรเลือกถังดับเพลิงชนิดใด", "c": ["ถังน้ำสะสมแรงดัน", "ถังผงเคมีแห้ง ABC หรือถังคาร์บอนไดออกไซด์", "ถังโฟมสำหรับเพลิงประเภท A", "ทรายเปียก", "ถังน้ำธรรมดา"], "a": 1, "obj": "1.1.7"}, {"q": "ส่วนใดของเครื่องเชื่อมไฟฟ้าทำหน้าที่จับลวดเชื่อม", "c": ["คีมจับสายดิน", "ขั้วต่อสายดิน", "ปุ่มปรับกระแส", "สวิตช์เปิดปิด", "หัวจับลวดเชื่อม"], "a": 4, "obj": "1.2.1"}, {"q": "ข้อใดเป็นการต่อสายดินที่ถูกต้อง", "c": ["หนีบคีมจับสายดินที่ด้ามค้อน", "พันสายดินรอบตัวผู้เชื่อม", "หนีบที่โต๊ะเชื่อมหรือชิ้นงานบริเวณที่สะอาดและใกล้แนวเชื่อม", "ไม่ต้องต่อสายดิน", "หนีบที่บริเวณที่มีสีหรือสนิมหนา"], "a": 2, "obj": "1.2.2"}, {"q": "ลวดเชื่อมรหัส E6013 ตัวเลข 60 หมายถึงอะไร", "c": ["ความต้านแรงดึงต่ำสุด 60,000 ปอนด์ต่อตารางนิ้ว", "ขนาดลวด 6.0 มม.", "ใช้กระแส 60 แอมแปร์", "ความยาวลวด 60 ซม.", "เชื่อมได้ 60 แนว"], "a": 0, "obj": "1.2.3"}, {"q": "จากตารางกระแสเชื่อม ลวด E6013 ขนาด 3.2 มม. ควรใช้กระแสประมาณเท่าใด", "c": ["20-40 แอมแปร์", "40-60 แอมแปร์", "90-130 แอมแปร์", "180-220 แอมแปร์", "250-300 แอมแปร์"], "a": 2, "obj": "1.2.4"}, {"q": "การจุดอาร์กมีกี่วิธี อะไรบ้าง", "c": ["1 วิธี คือแบบกด", "2 วิธี คือแบบขีดและแบบเคาะ", "2 วิธี คือแบบหมุนและแบบดึง", "3 วิธี คือแบบขีด แบบเคาะ และแบบจุ่ม", "ไม่ต้องจุดอาร์ก"], "a": 1, "obj": "1.2.6"}, {"q": "ระยะอาร์กที่เหมาะสมในการเชื่อมเดินแนวควรเป็นเท่าใด", "c": ["ยิ่งห่างยิ่งดี", "ประมาณ 3 เท่าของขนาดลวดเชื่อม", "แตะชิ้นงานตลอดเวลา", "ห่าง 20 มม.", "ประมาณเท่ากับขนาดลวดเชื่อม"], "a": 4, "obj": "1.2.6"}, {"q": "ตัวเลขบอกขนาดในแบบงานที่ไม่ได้ระบุหน่วย หมายถึงหน่วยใด", "c": ["เซนติเมตร", "เมตร", "มิลลิเมตร", "นิ้ว", "ฟุต"], "a": 2, "obj": "1.3.1"}, {"q": "ข้อมูลจำนวน วัสดุ และขนาดของแต่ละชิ้นส่วนแท่นวางหัวแร้ง อ่านได้จากส่วนใดของแบบ", "c": ["ตารางรายการชิ้นส่วน", "เส้นกรอบ", "เส้นศูนย์กลาง", "มาตราส่วน", "ชื่อผู้เขียนแบบ"], "a": 0, "obj": "1.3.2"}, {"q": "ข้อใดเป็นวิธีตัดแผ่นเหล็กด้วยเครื่องตัดไฟเบอร์ที่ถูกต้อง", "c": ["ใช้มือจับชิ้นงานขณะตัด", "ยืนแนวเดียวกับใบตัด", "ตัดทับเส้นร่างแบบด้านใน", "จับยึดชิ้นงานให้แน่น ตัดด้านนอกเส้นร่างแบบ และไม่ยืนแนวเดียวกับใบตัด", "ไม่ต้องสวมแว่นตา"], "a": 3, "obj": "1.3.3"}, {"q": "ลำดับการเชื่อมยึดรอยต่อตัวทีที่ถูกต้องคือข้อใด", "c": ["เชื่อมยึดตรงกลางก่อนแล้วจึงปลาย", "เชื่อมยึดปลายทั้งสองด้านก่อน แล้วจึงตรงกลาง", "เชื่อมเต็มแนวโดยไม่เชื่อมยึด", "เชื่อมยึดด้านเดียว", "เชื่อมยึดหลังเชื่อมจริง"], "a": 1, "obj": "1.3.6"}, {"q": "การเชื่อมต่อตัวทีท่าราบ ลวดเชื่อมควรทำมุมกับแผ่นเหล็กทั้งสองแผ่นเท่าใด", "c": ["15 องศา", "30 องศา", "45 องศา", "60 องศา", "90 องศา"], "a": 2, "obj": "1.3.7"}, {"q": "ข้อใดเป็นลักษณะแนวเชื่อมที่ผ่านเกณฑ์", "c": ["แนวเชื่อมกว้างไม่เท่ากัน", "มีรูพรุนเล็กน้อย", "แนวเชื่อมกว้างสม่ำเสมอ ขาเชื่อมเท่ากัน หลอมติดขอบดี", "มีรอยกัดแหว่งที่ขอบ", "มีสแลกติดค้าง"], "a": 2, "obj": "1.3.10"}, {"q": "ข้อใดเป็นข้อบกพร่องของแนวเชื่อมที่ตรวจได้ด้วยสายตา", "c": ["รอยกัดแหว่ง", "ความแข็งของเนื้อโลหะ", "ส่วนผสมทางเคมี", "ความต้านแรงดึง", "โครงสร้างผลึก"], "a": 0, "obj": "1.3.11"}]}, {"no": 2, "name": "งานเชื่อมไฟฟ้าขาตั้งยกล้อหลังรถจักรยานยนต์", "qs": [{"q": "ในแบบขาตั้งยกล้อ ขนาดใดใช้กำหนดตำแหน่งแขนรับสวิงอาร์ม", "c": ["ความหนาของสี", "ยี่ห้อเหล็ก", "น้ำหนักรถ", "ระยะช่วงแขนยก", "สีของขาตั้ง"], "a": 3, "obj": "2.1.1"}, {"q": "ชิ้นส่วนใดของขาตั้งยกล้อหลังทำหน้าที่รองรับสวิงอาร์มของรถ", "c": ["คานยก", "แขนรับสวิงอาร์ม", "ล้อ", "ปลายรองพื้น", "ด้ามจับ"], "a": 1, "obj": "2.1.2"}, {"q": "การประยุกต์รายละเอียดชิ้นส่วนจากแบบขาตั้ง ข้อใดถูกต้อง", "c": ["ใช้บอกสีที่ต้องทา", "ใช้กำหนดเวลาเลิกงาน", "ใช้คำนวณค่าไฟ", "ใช้เลือกยี่ห้อเครื่องเชื่อม", "ใช้กำหนดตำแหน่งที่ต้องตัด ตำแหน่งเชื่อม และลำดับประกอบ"], "a": 4, "obj": "2.1.3"}, {"q": "ขาตั้งมีชิ้นส่วนยาว 500 มม. 2 ชิ้น และ 300 มม. 2 ชิ้น ความยาวรวมของชิ้นส่วนเท่ากับเท่าใด (ยังไม่รวมระยะเผื่อ)", "c": ["800 มม.", "1,000 มม.", "1,300 มม.", "1,600 มม.", "1,800 มม."], "a": 3, "obj": "2.1.4"}, {"q": "จากข้อที่แล้ว ถ้าเผื่อแนวตัดชิ้นละ 3 มม. ต้องใช้เหล็กกล่องยาวอย่างน้อยเท่าใด", "c": ["1,600 มม.", "1,603 มม.", "1,606 มม.", "1,612 มม.", "1,624 มม."], "a": 3, "obj": "2.1.4"}, {"q": "เหล็กกล่องยาว 6 เมตร ตัดชิ้นยาว 500 มม. (รวมระยะเผื่อแล้ว 503 มม.) ได้มากที่สุดกี่ชิ้น", "c": ["9 ชิ้น", "10 ชิ้น", "11 ชิ้น", "12 ชิ้น", "13 ชิ้น"], "a": 2, "obj": "2.1.4"}, {"q": "การร่างแบบตัดเหล็กกล่องที่ถูกต้องควรทำอย่างไร", "c": ["วัดจากปลายคนละด้านทุกครั้ง", "วัดจากปลายอ้างอิงเดียวกันและถ่ายเส้นรอบทั้งสี่ด้านด้วยฉาก", "ขีดเส้นด้านเดียวพอ", "กะระยะด้วยสายตา", "ใช้ปากกาเมจิกหัวใหญ่"], "a": 1, "obj": "2.1.5"}, {"q": "เครื่องมือใดใช้จับยึดชิ้นงานให้ทำมุม 90 องศาก่อนเชื่อม", "c": ["ค้อนเคาะสแลก", "คีมจับลวดเชื่อม", "แปรงลวด", "ตลับเมตร", "แคลมป์จับฉาก 90 องศา"], "a": 4, "obj": "2.2.1"}, {"q": "ข้อใดแสดงว่าโครงสี่เหลี่ยมได้ฉาก", "c": ["ด้านยาวทั้งสองยาวไม่เท่ากัน", "ทาบฉากแล้วมีช่องแสง", "ระยะเส้นทแยงมุมทั้งสองเท่ากัน", "แนวเชื่อมกว้างเท่ากัน", "โครงมีน้ำหนักมาก"], "a": 2, "obj": "2.2.2"}, {"q": "การเชื่อมเหล็กกล่องผนังบาง ควรเลือกกระแสเชื่อมอย่างไร", "c": ["ช่วงล่างของตาราง เพื่อป้องกันไหม้ทะลุ", "ช่วงสูงสุดของตาราง", "สูงกว่าตาราง 50 แอมแปร์", "เลือกค่าใดก็ได้", "ต่ำกว่าตารางครึ่งหนึ่ง"], "a": 0, "obj": "2.2.3"}, {"q": "ถ้าใช้ลวด 2.6 มม. ตามตารางช่วง 60-90 แอมแปร์ กับเหล็กกล่องผนังบาง ค่าใดเหมาะสมที่สุด", "c": ["40 แอมแปร์", "65 แอมแปร์", "90 แอมแปร์", "110 แอมแปร์", "140 แอมแปร์"], "a": 1, "obj": "2.2.3"}, {"q": "กระแสเชื่อมสูงเกินไปทำให้เกิดข้อบกพร่องใด", "c": ["แนวเชื่อมนูนสูง", "รอยกัดแหว่งและไหม้ทะลุ", "สแลกฝังใน", "หลอมไม่ติดขอบ", "จุดอาร์กไม่ติด"], "a": 1, "obj": "2.2.4"}, {"q": "แนวเชื่อมนูนสูงและหลอมไม่ติดขอบ เกิดจากสาเหตุใด", "c": ["เดินลวดเร็วสม่ำเสมอ", "กระแสเชื่อมสูงเกินไป", "ลวดเชื่อมใหม่เกินไป", "ชิ้นงานสะอาดเกินไป", "กระแสเชื่อมต่ำเกินไป"], "a": 4, "obj": "2.2.4"}, {"q": "การเชื่อมยึดโครงสี่เหลี่ยม ควรเริ่มจากมุมใด", "c": ["มุมที่อยู่ติดกันทั้งหมดก่อน", "มุมใดก็ได้โดยไม่ต้องตรวจฉาก", "มุมทแยงกันก่อน แล้วตรวจฉาก", "เชื่อมเต็มแนวทันที", "มุมเดียวพอ"], "a": 2, "obj": "2.2.5"}, {"q": "หลังเชื่อมยึดทุกมุมแล้ว ขั้นตอนต่อไปที่ถูกต้องคือข้อใด", "c": ["ตรวจฉากและเส้นทแยงมุมก่อนเชื่อมจริง", "ทาสีทันที", "ส่งมอบชิ้นงาน", "เจียระไนจุดเชื่อมยึดออก", "ชุบน้ำให้เย็น"], "a": 0, "obj": "2.2.5"}, {"q": "ข้อใดเป็นวิธีป้องกันการบิดตัวจากการเชื่อม", "c": ["เชื่อมด้านเดียวให้เสร็จต่อเนื่อง", "ไม่ใช้แคลมป์", "ใช้กระแสสูงสุด", "เชื่อมสลับด้านและสลับมุม เป็นช่วงสั้น", "เชื่อมโดยไม่เชื่อมยึด"], "a": 3, "obj": "2.2.6"}, {"q": "ทำไมต้องปล่อยให้ชิ้นงานเย็นก่อนเชื่อมแนวถัดไป", "c": ["เพื่อประหยัดลวดเชื่อม", "เพื่อลดความร้อนสะสมที่ทำให้บิดตัว", "เพื่อให้สีแห้ง", "เพื่อให้สแลกแข็ง", "เพื่อพักสายตา"], "a": 1, "obj": "2.2.6"}, {"q": "ก่อนลงมือเชื่อมขาตั้ง การประยุกต์ลำดับการเชื่อมควรทำอย่างไร", "c": ["เชื่อมตามความสะดวก", "ไม่ต้องวางแผน", "ถามเพื่อนระหว่างเชื่อม", "เชื่อมแนวยาวก่อนทั้งหมด", "เขียนหมายเลขลำดับแนวเชื่อมลงบนแบบขาตั้ง"], "a": 4, "obj": "2.2.7"}, {"q": "ข้อใดเป็นการเจียระไนแนวเชื่อมอย่างปลอดภัย", "c": ["ถอดการ์ดครอบหินเจียออก", "จับเครื่องมือเดียว", "ใส่การ์ดครอบ จับสองมือ และเอียงหินเจีย 15-30 องศา", "ให้สะเก็ดพุ่งเข้าหาเพื่อน", "ใช้หินเจียที่แตกร้าว"], "a": 2, "obj": "2.3.1"}, {"q": "ข้อใดอยู่ในรายการตรวจสอบขนาดและฉากของขาตั้ง", "c": ["ความกว้าง ความสูง ระยะแขนยก และความได้ฉาก", "สีของขาตั้ง", "ยี่ห้อลวดเชื่อม", "ชื่อผู้เชื่อม", "เวลาที่ใช้เชื่อม"], "a": 0, "obj": "2.3.4"}, {"q": "แนวเชื่อมขาตั้งที่ผ่านเกณฑ์ต้องมีลักษณะอย่างไร", "c": ["มีรอยแตกเล็กน้อย", "นูนสูงมาก", "เชื่อมเป็นจุด ๆ", "ต่อเนื่องเต็มรอยต่อ ไม่มีรอยแตก รอยกัดแหว่ง หรือรูพรุน", "มีสแลกเคลือบไว้"], "a": 3, "obj": "2.3.5"}, {"q": "ข้อใดเป็นวิธีทดสอบการรับน้ำหนักขาตั้งที่ถูกต้อง", "c": ["ติดเครื่องรถไว้ขณะยก", "จอดรถบนพื้นราบ ดับเครื่อง กดคานยกช้า ๆ โดยครูควบคุม", "ให้เพื่อนนั่งใต้รถ", "ยกเร็ว ๆ ครั้งเดียว", "ทดสอบบนพื้นลาดเอียง"], "a": 1, "obj": "2.3.7"}]}, {"no": 3, "name": "งานเชื่อมแก๊สที่ตักเศษโลหะ", "qs": [{"q": "สายแก๊สอะเซทิลีนของชุดเชื่อมแก๊สมีลักษณะอย่างไร", "c": ["สายสีเขียว ข้อต่อเกลียวขวา", "สายสีเหลือง ไม่มีเกลียว", "สายสีน้ำเงิน ข้อต่อเกลียวซ้าย", "สายสีดำ ข้อต่อเกลียวขวา", "สายสีแดง ข้อต่อเกลียวซ้ายมีร่องรอบนัต"], "a": 4, "obj": "3.1.1"}, {"q": "ก่อนติดตั้งเกจควบคุมความดันเข้ากับถังแก๊ส ต้องทำสิ่งใดก่อน", "c": ["ทาจาระบีที่เกลียววาล์ว", "จุดไฟที่ปากวาล์ว", "เปิดวาล์วถังเล็กน้อยไล่ฝุ่นแล้วปิด", "วางถังนอนราบ", "ต่อด้ามเชื่อมก่อน"], "a": 2, "obj": "3.1.2"}, {"q": "ข้อใดเป็นการเคลื่อนย้ายถังแก๊สที่ถูกต้อง", "c": ["ใช้รถเข็นถังโดยปิดฝาครอบวาล์ว", "ลากถังโดยจับที่วาล์ว", "กลิ้งถังไปตามพื้น", "ยกถังโดยจับที่เกจ", "โยนถังขึ้นรถ"], "a": 0, "obj": "3.1.4"}, {"q": "เปลวไฟชนิดใดเหมาะสำหรับเชื่อมเหล็กกล้าคาร์บอน", "c": ["เปลวคาร์บูไรซิ่ง", "เปลวอะเซทิลีนล้วน", "เปลวออกซิไดซิ่ง", "เปลวกลาง", "เปลวที่มีควันดำ"], "a": 3, "obj": "3.1.6"}, {"q": "การเชื่อมแผ่นเหล็กบาง ควรเลือกหัวเชื่อมและแรงดันแก๊สอย่างไร", "c": ["หัวเชื่อมเบอร์ใหญ่ แรงดันสูงสุด", "หัวเชื่อมเบอร์เล็ก แรงดันตามตารางผู้ผลิต และอะเซทิลีนไม่เกิน 1 บาร์", "หัวเชื่อมเบอร์ใดก็ได้", "อะเซทิลีน 3 บาร์", "ปิดออกซิเจนให้เหลือแต่อะเซทิลีน"], "a": 1, "obj": "3.1.7"}, {"q": "การดับเปลวไฟเชื่อมแก๊สที่ถูกต้อง ต้องปิดวาล์วใดก่อน", "c": ["วาล์วออกซิเจนที่ด้ามเชื่อม", "ปิดพร้อมกันทั้งหมด", "วาล์วถังออกซิเจน", "วาล์วถังอะเซทิลีน", "วาล์วอะเซทิลีนที่ด้ามเชื่อม"], "a": 4, "obj": "3.1.8"}, {"q": "การเชื่อมแก๊สเดินแนว ควรเอียงหัวเชื่อมทำมุมกับชิ้นงานเท่าใด", "c": ["5-10 องศา", "30-45 องศา", "70-80 องศา", "90 องศา", "120 องศา"], "a": 1, "obj": "3.2.1"}, {"q": "ปลายกรวยในของเปลวไฟควรห่างจากผิวชิ้นงานประมาณเท่าใด", "c": ["2-3 มม.", "แตะผิวงาน", "10 มม.", "20 มม.", "50 มม."], "a": 0, "obj": "3.2.1"}, {"q": "เชื่อมแผ่นเหล็กหนา 2 มม. ควรเลือกลวดเติมขนาดประมาณเท่าใด (ความหนาหารสอง บวก 1 มม.)", "c": ["1 มม.", "2 มม.", "3 มม.", "4 มม.", "5 มม."], "a": 1, "obj": "3.2.3"}, {"q": "การเติมลวดในงานเชื่อมแก๊สที่ถูกต้องคือข้อใด", "c": ["จุ่มลวดเข้าในกรวยในของเปลว", "จุ่มลวดลงบ่อหลอมเป็นจังหวะ แล้วยกขึ้นโดยปลายลวดยังอยู่ในเปลวส่วนนอก", "วางลวดไว้นิ่ง ๆ บนชิ้นงาน", "ให้ลวดหลอมหยดจากที่สูง", "เติมลวดหลังเชื่อมเสร็จ"], "a": 1, "obj": "3.2.4"}, {"q": "ระยะห่างรอยต่อชนแผ่นเหล็กบางที่เหมาะสมคือเท่าใด", "c": ["0-1.5 มม.", "3-5 มม.", "6-8 มม.", "10 มม.", "ไม่ต้องจัดระยะ"], "a": 0, "obj": "3.2.6"}, {"q": "การเชื่อมยึดรอยต่อชนแผ่นเหล็กบาง ควรทำอย่างไร", "c": ["เชื่อมยึดตรงกลางจุดเดียว", "เชื่อมยึดทุก 200 มม.", "เชื่อมยึดหัวท้าย แล้วเชื่อมยึดทุกระยะ 30-50 มม.", "ไม่ต้องเชื่อมยึด", "เชื่อมยึดเฉพาะปลายด้านเดียว"], "a": 2, "obj": "3.2.6"}, {"q": "ข้อใดเป็นข้อบกพร่องของแนวเชื่อมแก๊ส", "c": ["ไหม้ทะลุ", "แนวเชื่อมกว้างสม่ำเสมอ", "หลอมถึงโคนรอยต่อ", "ผิวแนวเชื่อมเรียบ", "แนวเชื่อมตรง"], "a": 0, "obj": "3.2.7"}, {"q": "ในแบบคลี่ เส้นประหมายถึงเส้นใด", "c": ["เส้นตัด", "เส้นบอกขนาด", "เส้นขอบรูป", "เส้นพับ", "เส้นศูนย์กลางรู"], "a": 3, "obj": "3.3.1"}, {"q": "แบบคลี่ที่ตักเศษโลหะแสดงข้อมูลใด", "c": ["รูปทรงหลังพับเสร็จเท่านั้น", "รูปแผ่นเรียบก่อนพับ พร้อมเส้นตัดและเส้นพับ", "วิธีทาสี", "ราคาวัสดุ", "ลำดับการเชื่อมไฟฟ้า"], "a": 1, "obj": "3.3.1"}, {"q": "ทำไมจึงเขียนเส้นพับด้วยดินสอแทนเหล็กขีด", "c": ["ดินสอมองเห็นชัดกว่า", "เพื่อความสวยงาม", "เหล็กขีดราคาแพง", "ดินสอลบง่าย", "เพื่อไม่ให้แผ่นแตกตามรอยขีดเมื่อพับ"], "a": 4, "obj": "3.3.2"}, {"q": "การเชื่อมแก๊สต่อมุมนอกแผ่นเหล็กบาง ทำอย่างไร", "c": ["เติมลวดมากทุกจุด", "ใช้เปลวออกซิไดซิ่ง", "หลอมขอบทั้งสองแผ่นให้รวมกัน เติมลวดเล็กน้อยเมื่อมีช่องว่าง", "เชื่อมเฉพาะด้านใน", "ไม่ต้องจัดขอบชนกัน"], "a": 2, "obj": "3.3.6"}, {"q": "ถ้าขอบรอยต่อมุมนอกชนกันสนิทไม่มีช่องว่าง ควรปฏิบัติอย่างไร", "c": ["หลอมขอบรวมกันโดยเติมลวดน้อยหรือไม่เติม", "เติมลวดให้มากที่สุด", "เจาะรูก่อนเชื่อม", "เปลี่ยนไปเชื่อมไฟฟ้า", "เพิ่มแรงดันอะเซทิลีน"], "a": 0, "obj": "3.3.6"}, {"q": "ข้อใดช่วยป้องกันการบิดตัวของแผ่นเหล็กบางขณะเชื่อม", "c": ["ให้ความร้อนอยู่จุดเดียวนาน ๆ", "ใช้หัวเชื่อมเบอร์ใหญ่", "เชื่อมแนวยาวต่อเนื่องครั้งเดียว", "เชื่อมยึดถี่ทุก 20-30 มม. และเชื่อมเป็นช่วงสลับตำแหน่ง", "ไม่เชื่อมยึด"], "a": 3, "obj": "3.3.7"}, {"q": "ข้อใดไม่อยู่ในรายการตรวจสอบที่ตักเศษโลหะ", "c": ["ขนาดตามแบบ", "ยี่ห้อถังแก๊ส", "ไม่มีขอบคม", "มุมพับ", "แนวเชื่อมไม่ไหม้ทะลุ"], "a": 1, "obj": "3.3.9"}]}, {"no": 4, "name": "งานโลหะแผ่นกล่องควบคุมปั๊มน้ำเพื่อการเกษตร", "qs": [{"q": "ขนาดของเบรกเกอร์ที่ใช้ออกแบบกล่องควบคุม ได้จากแหล่งใด", "c": ["กะด้วยสายตา", "ดูจากสีของเบรกเกอร์", "ถามเพื่อน", "ใช้ขนาดกล่องเดิมทุกครั้ง", "วัดจากอุปกรณ์จริงหรือเอกสารผู้ผลิต"], "a": 4, "obj": "4.1.1"}, {"q": "การคำนวณขนาดกล่องควบคุม ใช้หลักการใด", "c": ["ขนาดอุปกรณ์รวมเท่านั้น", "ขนาดแผ่นโลหะทั้งแผ่น", "ขนาดอุปกรณ์รวม บวกระยะเว้นสำหรับเดินสายทุกด้าน", "ครึ่งหนึ่งของขนาดอุปกรณ์", "ขนาดตามใจผู้ทำ"], "a": 2, "obj": "4.1.2"}, {"q": "อุปกรณ์รวมกว้าง 150 มม. ต้องเว้นระยะเดินสายด้านละ 40 มม. กล่องต้องกว้างอย่างน้อยเท่าใด", "c": ["150 มม.", "190 มม.", "230 มม.", "270 มม.", "300 มม."], "a": 2, "obj": "4.1.2"}, {"q": "แบบคลี่แบบเส้นขนานเหมาะกับรูปทรงใด", "c": ["กรวย", "พีระมิด", "ทรงกลม", "กล่องสี่เหลี่ยมและทรงกระบอก", "ข้องอทรงโค้ง"], "a": 3, "obj": "4.1.3"}, {"q": "หลักการสำคัญของการเขียนแบบคลี่แบบเส้นขนานคือข้อใด", "c": ["ลากเส้นจากจุดยอดกรวย", "คลี่ทุกด้านต่อกันบนแนวเส้นฐานเดียว", "แบ่งรูปเป็นสามเหลี่ยม", "ใช้เส้นรัศมี", "ไม่ต้องใช้เส้นฐาน"], "a": 1, "obj": "4.1.3"}, {"q": "ขอบพับซ้อนของกล่องควรเผื่อประมาณเท่าใด", "c": ["1-2 มม.", "6-10 มม.", "30-40 มม.", "50 มม.", "ไม่ต้องเผื่อ"], "a": 1, "obj": "4.1.4"}, {"q": "ตะเข็บพับล็อกกว้าง 5 มม. ต้องเผื่อรวมประมาณเท่าใด (ประมาณ 3 เท่าของความกว้างตะเข็บ)", "c": ["5 มม.", "10 มม.", "15 มม.", "20 มม.", "25 มม."], "a": 2, "obj": "4.1.4"}, {"q": "เครื่องมือใดใช้ขีดเส้นตัดบนแผ่นโลหะ", "c": ["เหล็กขีด", "ปากกาเมจิก", "ชอล์ก", "ค้อนยาง", "คีมย้ำ"], "a": 0, "obj": "4.2.1"}, {"q": "การถ่ายแบบคลี่ลงบนแผ่นโลหะ ควรวัดขนาดทั้งหมดจากที่ใด", "c": ["จากจุดใดก็ได้", "จากขอบที่บิดเบี้ยว", "จากกึ่งกลางแผ่น", "จากขอบอ้างอิงที่ตรวจว่าได้ฉากแล้ว", "จากเส้นที่ร่างไว้ล่าสุด"], "a": 3, "obj": "4.2.2"}, {"q": "การใช้กรรไกรตัดโลหะแผ่นที่ถูกต้องคือข้อใด", "c": ["ตัดเข้าในเส้นร่างแบบ", "ตัดด้านนอกเส้นร่างแบบ และไม่ตัดเกินมุมบาก", "ตัดเกินมุมบากเพื่อให้พับง่าย", "ใช้กรรไกรตัดตรงตัดโค้งแคบ", "ตัดแผ่นหนาเกินพิกัด"], "a": 1, "obj": "4.2.4"}, {"q": "การตัดแนวโค้งแคบบนโลหะแผ่น ควรเลือกกรรไกรชนิดใด", "c": ["กรรไกรตัดตรง", "เลื่อยไม้", "กรรไกรตัดผ้า", "คีมตัดลวด", "กรรไกรตัดโค้งหรือกรรไกรตัดซ้ายขวา"], "a": 4, "obj": "4.2.4"}, {"q": "ข้อใดเป็นการใช้เครื่องตัดโลหะแผ่นอย่างปลอดภัย", "c": ["สอดมือใต้แผ่นกดเพื่อจัดชิ้นงาน", "ตัดแผ่นหนาเกินที่ระบุบนเครื่อง", "ให้ผู้ใช้เครื่องครั้งละ 1 คน", "ให้เพื่อนช่วยเหยียบพร้อมกัน", "ตัดหลายแผ่นซ้อนกันเกินพิกัด"], "a": 2, "obj": "4.2.5"}, {"q": "ความหนาสูงสุดที่เครื่องตัดโลหะแผ่นตัดได้ ดูได้จากที่ใด", "c": ["ป้ายพิกัดที่ระบุบนเครื่อง", "ความรู้สึกของผู้ใช้", "สีของเครื่อง", "น้ำหนักของแผ่นโลหะ", "ความยาวใบมีด"], "a": 0, "obj": "4.2.5"}, {"q": "ตัดแนวยาวตรงบนแผ่นโลหะที่หนาเกินกำลังกรรไกรมือ ควรเลือกเครื่องมือใด", "c": ["กรรไกรตัดโค้ง", "เหล็กขีด", "คัตเตอร์", "เครื่องตัดโลหะแผ่น", "สว่านมือ"], "a": 3, "obj": "4.2.6"}, {"q": "ส่วนใดของเครื่องพับที่ถอดได้ เพื่อใช้พับกล่อง", "c": ["โต๊ะฐาน", "ชุดนิ้วกด", "คันโยก", "ใบพับ", "ขาตั้งเครื่อง"], "a": 1, "obj": "4.3.1"}, {"q": "ลำดับการพับกล่องที่ถูกต้องคือข้อใด", "c": ["พับด้านสั้นก่อน แล้วขอบเล็ก", "พับตะเข็บเป็นลำดับแรกเสมอ", "พับด้านยาวก่อนทั้งหมด", "พับตามสะดวก", "พับขอบเล็กและขอบพับซ้อนก่อน แล้วด้านยาว และด้านสั้นเป็นลำดับสุดท้าย"], "a": 4, "obj": "4.3.2"}, {"q": "ทำไมควรทดลองพับเศษแผ่นก่อนพับชิ้นงานจริง", "c": ["เพื่อประหยัดเวลา", "เพื่อให้เครื่องร้อน", "เพื่อตรวจมุมพับและการตั้งเครื่อง", "เพื่อลบคม", "เพื่อทาสี"], "a": 2, "obj": "4.3.2"}, {"q": "การพับตะเข็บต่อโลหะแผ่น ทำอย่างไร", "c": ["พับขอบทั้งสองเป็นตะขอ เกี่ยวเข้าหากัน แล้วตอกอัด", "เชื่อมขอบทั้งสองติดกัน", "ทากาวที่ขอบ", "ย้ำหมุดเพียงอย่างเดียว", "บัดกรีด้วยหัวแร้ง"], "a": 0, "obj": "4.3.4"}, {"q": "หมุดย้ำแบบดึงขนาด 3.2 มม. ควรใช้ดอกสว่านขนาดเท่าใด", "c": ["2.5 มม.", "3.0 มม.", "3.3 มม.", "4.0 มม.", "5.0 มม."], "a": 2, "obj": "4.3.5"}, {"q": "แผ่นโลหะสองแผ่นหนาแผ่นละ 1 มม. ควรเลือกหมุดย้ำที่มีความยาวอย่างไร", "c": ["สั้นกว่า 2 มม.", "มากกว่าความหนารวม 2 มม.", "เท่ากับ 1 มม.", "ยาวเท่าใดก็ได้", "ไม่ต้องคำนึงถึงความยาว"], "a": 1, "obj": "4.3.5"}, {"q": "ก่อนเจาะรูย้ำหมุด ควรทำสิ่งใด", "c": ["ทาสีตำแหน่งเจาะ", "สวมถุงมือผ้าจับดอกสว่าน", "พับขอบให้เสร็จทุกด้าน", "เจาะทีละแผ่นแยกกัน", "ตอกเหล็กนำศูนย์และจับยึดชิ้นงาน"], "a": 4, "obj": "4.3.6"}, {"q": "ข้อใดอยู่ในรายการตรวจสอบขนาดและฉากของกล่องควบคุม", "c": ["ยี่ห้อหมุดย้ำ", "สีของสายไฟ", "ความกว้าง ความสูง ความลึก มุมพับได้ฉาก และฝาปิดสนิท", "จำนวนเบรกเกอร์ในตลาด", "ชื่อผู้ซื้อ"], "a": 2, "obj": "4.4.1"}, {"q": "ทำไมกล่องควบคุมต้องลบคมขอบทุกด้าน", "c": ["เพื่อไม่ให้ครีบบาดสายไฟและผู้ใช้", "เพื่อให้น้ำหนักเบา", "เพื่อให้ทาสีง่าย", "เพื่อให้พับง่าย", "เพื่อเพิ่มความแข็งแรง"], "a": 0, "obj": "4.4.2"}, {"q": "ใช้แผ่นเหล็กรวมเศษ 0.5 ตารางเมตร ราคาตารางเมตรละ 300 บาท หมุดย้ำ 20 บาท ค่าวัสดุเท่ากับเท่าใด", "c": ["150 บาท", "170 บาท", "300 บาท", "320 บาท", "620 บาท"], "a": 1, "obj": "4.4.4"}, {"q": "การคำนวณพื้นที่แผ่นในค่าวัสดุ ควรคิดอย่างไร", "c": ["คิดเฉพาะพื้นที่กล่องสำเร็จ", "คิดพื้นที่แผ่นที่ใช้รวมเศษ", "ไม่ต้องคิดพื้นที่", "คิดครึ่งหนึ่งของแผ่น", "คิดเฉพาะฝากล่อง"], "a": 1, "obj": "4.4.4"}, {"q": "ทำงาน 3 ชั่วโมง อัตราค่าแรงชั่วโมงละ 50 บาท ค่าแรงเท่ากับเท่าใด", "c": ["50 บาท", "100 บาท", "150 บาท", "200 บาท", "300 บาท"], "a": 2, "obj": "4.4.5"}, {"q": "ค่าวัสดุ 170 บาท ค่าแรง 150 บาท ค่าใช้จ่ายอื่น 30 บาท ค่าบริการรวมเท่ากับเท่าใด", "c": ["200 บาท", "300 บาท", "320 บาท", "350 บาท", "400 บาท"], "a": 3, "obj": "4.4.5"}]}, {"no": 5, "name": "งานเชื่อมและโลหะแผ่นขาตั้งแผงโซลาร์เซลล์เพื่อการเกษตร", "qs": [{"q": "ชิ้นส่วนใดของขาตั้งแผงโซลาร์เซลล์ทำหน้าที่รองรับกรอบแผง", "c": ["คานรับแผง", "ขาหน้า", "ค้ำยัน", "แผ่นรองพื้น", "สลักเกลียว"], "a": 0, "obj": "5.1.1"}, {"q": "ค้ำยันในโครงขาตั้งแผงโซลาร์เซลล์มีหน้าที่อะไร", "c": ["ยึดแผงกับคาน", "เป็นที่เดินสายไฟ", "ปรับมุมเอียงอัตโนมัติ", "เพิ่มความแข็งแรงและกันโครงโยก", "ลดน้ำหนักโครง"], "a": 3, "obj": "5.1.1"}, {"q": "จังหวัดบุรีรัมย์ควรตั้งแผงโซลาร์เซลล์เอียงประมาณกี่องศา และหันไปทางทิศใด", "c": ["15 องศา หันทิศใต้", "15 องศา หันทิศเหนือ", "45 องศา หันทิศตะวันออก", "60 องศา หันทิศใต้", "0 องศา หันทิศตะวันตก"], "a": 0, "obj": "5.1.2"}, {"q": "คานรับแผงยาว 1,000 มม. เอียง 15 องศา (sin 15 องศา ประมาณ 0.259) ขาหลังต้องสูงกว่าขาหน้าประมาณเท่าใด", "c": ["15 มม.", "150 มม.", "259 มม.", "500 มม.", "966 มม."], "a": 2, "obj": "5.1.2"}, {"q": "ใบรายการวัสดุต้องระบุข้อมูลใด", "c": ["ชื่อผู้ซื้อและเบอร์โทร", "เวลาเลิกงาน", "ลำดับ ชื่อชิ้นส่วน ขนาด จำนวน วัสดุ และหมายเหตุ", "ยี่ห้อเครื่องเชื่อม", "สีที่ชอบ"], "a": 2, "obj": "5.1.3"}, {"q": "ขั้นตอนใดควรทำก่อนการเชื่อมโครงขาตั้ง", "c": ["ตัดวัสดุ", "ทาสี", "ส่งมอบ", "ตรวจสอบมุมเอียงขั้นสุดท้าย", "ขันสลักเกลียวแผ่นยึด"], "a": 0, "obj": "5.1.5"}, {"q": "การแบ่งหน้าที่ในกลุ่มที่เหมาะสมคือข้อใด", "c": ["ให้คนเก่งเชื่อมคนเดียว", "ให้ครูทำแทน", "ไม่ต้องแบ่งหน้าที่", "แบ่งตามความถนัดและหมุนเวียนให้ทุกคนได้เชื่อม พร้อมกำหนดเวลาแต่ละขั้น", "ให้ทุกคนทำขั้นเดียวกันพร้อมกัน"], "a": 3, "obj": "5.1.5"}, {"q": "การตัดเหล็กฉากตามมุมที่กำหนดด้วยเครื่องตัดไฟเบอร์ ควรทำอย่างไร", "c": ["ตัดด้วยสายตา", "ร่างมุม ตั้งปากกาเครื่องตามมุม จับยึดแน่น และตัดด้านทิ้ง", "ตัดก่อนแล้วจึงร่างมุม", "ใช้มือจับชิ้นงาน", "ตัดทับเส้นด้านชิ้นงาน"], "a": 1, "obj": "5.2.1"}, {"q": "เครื่องมือใดใช้ร่างมุมบนเหล็กฉาก", "c": ["ค้อนเคาะสแลก", "ตะไบ", "แปรงลวด", "คีมจับสายดิน", "ฉากเลื่อนหรือไม้โปรแทรกเตอร์"], "a": 4, "obj": "5.2.1"}, {"q": "การเชื่อมต่อตัวทีท่าตั้ง ควรเดินแนวเชื่อมทิศทางใด", "c": ["จากบนลงล่างเสมอ", "จากซ้ายไปขวาในแนวนอน", "จากล่างขึ้นบน", "สลับขึ้นลง", "ทิศใดก็ได้"], "a": 2, "obj": "5.2.3"}, {"q": "การส่ายลวดในการเชื่อมท่าตั้ง ควรใช้แบบใด และปฏิบัติที่ขอบอย่างไร", "c": ["ส่ายแบบสามเหลี่ยมหรือซิกแซก หยุดค้างที่ขอบเล็กน้อย", "ส่ายเป็นวงกลมใหญ่ ไม่หยุดที่ขอบ", "ไม่ส่ายลวด ลากเร็ว", "ส่ายกว้าง 50 มม.", "ส่ายเฉพาะกลางแนว"], "a": 0, "obj": "5.2.3"}, {"q": "ถ้าท่าราบใช้กระแส 100 แอมแปร์ ท่าตั้งควรใช้กระแสประมาณเท่าใด", "c": ["50 แอมแปร์", "85-90 แอมแปร์", "100 แอมแปร์", "115 แอมแปร์", "150 แอมแปร์"], "a": 1, "obj": "5.2.4"}, {"q": "ข้อใดช่วยควบคุมมุมเอียงของโครงขาตั้งให้ตรงแบบ", "c": ["เชื่อมเต็มแนวทันทีโดยไม่จับมุม", "ใช้แผ่นจิ๊กหรือฉากเลื่อนจับมุมก่อนเชื่อมยึด และตรวจมุมทุกจุด", "เชื่อมด้านเดียวต่อเนื่อง", "ใช้กระแสสูงสุด", "ดัดโครงหลังทาสี"], "a": 1, "obj": "5.2.5"}, {"q": "ลำดับการเชื่อมโครงขาตั้งแผงโซลาร์เซลล์ที่เหมาะสมคือข้อใด", "c": ["เชื่อมค้ำยันก่อนทั้งหมด", "เชื่อมหลังทาสี", "เชื่อมแผ่นยึดก่อนโครง", "เชื่อมตามความสะดวก", "เชื่อมโครงด้านข้างทั้งสองด้านก่อน แล้วจึงเชื่อมคานเชื่อมและค้ำยัน"], "a": 4, "obj": "5.2.6"}, {"q": "ตำแหน่งรูบนแผ่นยึดต้องสอดคล้องกับสิ่งใด", "c": ["ความยาวขาหลัง", "ขนาดลวดเชื่อม", "รูยึดของกรอบแผงโซลาร์เซลล์", "สีของแผง", "ความหนาสี"], "a": 2, "obj": "5.3.1"}, {"q": "ทำไมจึงพับแผ่นยึดทุกชิ้นด้วยการตั้งเครื่องครั้งเดียว", "c": ["เพื่อให้มุมพับของทุกชิ้นเท่ากัน", "เพื่อให้เครื่องไม่ร้อน", "เพื่อลดน้ำหนัก", "เพื่อให้ทาสีง่าย", "เพื่อประหยัดไฟฟ้าเท่านั้น"], "a": 0, "obj": "5.3.2"}, {"q": "สลักเกลียว M8 ควรเจาะรูด้วยดอกสว่านขนาดเท่าใด", "c": ["6 มม.", "8 มม.", "9 มม.", "12 มม.", "16 มม."], "a": 2, "obj": "5.3.4"}, {"q": "ดอกสว่าน 10 มม. ความเร็วตัด 25 เมตรต่อนาที ความเร็วรอบประมาณเท่าใด (รอบ = ความเร็วตัด x 1000 / (3.14 x ขนาดดอก))", "c": ["80 รอบต่อนาที", "250 รอบต่อนาที", "796 รอบต่อนาที", "2,500 รอบต่อนาที", "7,960 รอบต่อนาที"], "a": 2, "obj": "5.3.4"}, {"q": "ข้อใดเป็นการจับยึดชิ้นงานขณะเจาะอย่างปลอดภัย", "c": ["จับชิ้นงานด้วยมือเปล่า", "สวมถุงมือจับชิ้นงาน", "วางชิ้นงานบนพื้น", "ให้เพื่อนถือชิ้นงาน", "จับด้วยปากกาจับงานบนโต๊ะสว่าน"], "a": 4, "obj": "5.3.5"}, {"q": "อุปกรณ์ยึดแผ่นยึดเข้ากับโครงที่ใช้งานกลางแจ้งควรเป็นแบบใด", "c": ["สลักเกลียวเหล็กดำไม่มีแหวน", "ลวดผูก", "สลักเกลียว แหวนอีแปะ และแหวนสปริงชุบกันสนิม", "กาวร้อน", "เทปพันสายไฟ"], "a": 2, "obj": "5.3.7"}, {"q": "การขันสลักเกลียวยึดแผ่นยึดหลายตัว ควรขันอย่างไร", "c": ["ขันแน่นแบบสลับทแยงมุม", "ขันให้แน่นทีละตัวเรียงไปด้านเดียว", "ขันหลวม ๆ ไว้", "ขันเฉพาะตัวกลาง", "ขันตัวเดียวพอ"], "a": 0, "obj": "5.3.7"}, {"q": "ข้อใดไม่อยู่ในรายการตรวจสอบขาตั้งแผงโซลาร์เซลล์", "c": ["มุมเอียง", "ความมั่นคงไม่โยก", "สลักเกลียวแน่น", "ยี่ห้อแผงโซลาร์เซลล์", "สีกันสนิมทั่วถึง"], "a": 3, "obj": "5.4.1"}, {"q": "การตรวจมุมเอียงของขาตั้ง ควรใช้เครื่องมือใด วางที่ตำแหน่งใด", "c": ["ตลับเมตร วางที่ขาหน้า", "ระดับน้ำดิจิทัลหรือไม้โปรแทรกเตอร์ วางบนคานรับแผง", "ฉากเหล็ก วางที่พื้น", "เวอร์เนียร์ วางที่สลักเกลียว", "ค้อน เคาะที่ค้ำยัน"], "a": 1, "obj": "5.4.2"}, {"q": "ลำดับการทาสีกันสนิมขาตั้งที่ถูกต้องคือข้อใด", "c": ["ทาสีทับหน้าแล้วจึงรองพื้น", "ทาเฉพาะด้านที่มองเห็น", "ทาสีทันทีโดยไม่ขัด", "ทาบนคราบน้ำมัน", "ขัดสนิมและสแลก เช็ดคราบน้ำมัน ทารองพื้นกันสนิม รอแห้ง แล้วทาสีทับหน้า"], "a": 4, "obj": "5.4.4"}, {"q": "ค่าบริการขาตั้งแผงโซลาร์เซลล์ประกอบด้วยรายการใด", "c": ["ค่าวัสดุเท่านั้น", "ค่าแรงเท่านั้น", "ค่าวัสดุ ค่าแรง และค่าใช้จ่ายอื่น", "ราคาแผงโซลาร์เซลล์", "ค่าไฟฟ้าที่ผลิตได้"], "a": 2, "obj": "5.4.6"}, {"q": "ค่าวัสดุ 1,200 บาท ค่าแรง 600 บาท ค่าใช้จ่ายอื่น 100 บาท ค่าบริการรวมเท่ากับเท่าใด", "c": ["1,300 บาท", "1,700 บาท", "1,800 บาท", "1,900 บาท", "2,000 บาท"], "a": 3, "obj": "5.4.6"}, {"q": "ทำงาน 4 คน คนละ 3 ชั่วโมง อัตราค่าแรงชั่วโมงละ 50 บาท ค่าแรงรวมเท่ากับเท่าใด", "c": ["150 บาท", "200 บาท", "450 บาท", "600 บาท", "1,200 บาท"], "a": 3, "obj": "5.4.6"}]}];
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.t===id));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on', p.id==='pane-'+id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openSlideModal(w){
+  const d = MODAL_WEEKS[w-1]; if(!d) return;
+  document.getElementById('mIso').textContent = 'สัปดาห์ที่ ' + d.week + ' · ' + d.iso;
+  document.getElementById('mTitle').textContent = d.title;
+  document.getElementById('mDeck').href = d.deck;
+  document.getElementById('mImgs').innerHTML = d.imgs.map((u,i)=>
+    `<a href="${u}" target="_blank"><img src="${u}" alt="สไลด์ ${i+1}"></a>`).join('');
+  document.getElementById('mNarrA').textContent = d.narr_a;
+  document.getElementById('mNarrB').textContent = d.narr_b;
+  document.getElementById('slideModal').classList.add('on');
+}
+
+// Practice 115-question bank
+let curBank = 0, bankAns = {};
+function renderBankTabs(){
+  document.getElementById('bankTabs').innerHTML = BANK.map((u,i)=>
+    `<button class="btn btn-sm ${i===curBank?'btn-or':'btn-ghost'}" onclick="selectBank(${i})">หน่วยที่ ${u.no} (${u.qs.length} ข้อ)</button>`
+  ).join('');
+  renderBankList();
+}
+function selectBank(i){ curBank = i; renderBankTabs(); }
+function renderBankList(){
+  const u = BANK[curBank], L = ['ก','ข','ค','ง','จ'];
+  let right = 0, tried = 0;
+  u.qs.forEach((_, qi)=>{ const k = curBank+'_'+qi; if(bankAns[k]!==undefined){ tried++; if(bankAns[k]===u.qs[qi].a) right++; } });
+  document.getElementById('bankStat').textContent = `หน่วยที่ ${u.no}: ${u.name} · ทำแล้ว ${tried}/${u.qs.length} ข้อ · ตอบถูก ${right} ข้อ`;
+  document.getElementById('bankList').innerHTML = u.qs.map((q, qi)=>{
+    const k = curBank+'_'+qi, picked = bankAns[k];
+    return `<div class="q-item">
+      <div style="font-weight:700;margin-bottom:6px">${qi+1}. ${q.q} <span class="iso-mini">จุดประสงค์ ${q.obj}</span></div>
+      ${q.c.map((opt, oi)=>{
+        let cls = 'q-opt';
+        if(picked!==undefined){ if(oi===q.a) cls+=' ok'; else if(oi===picked) cls+=' bad'; }
+        return `<button class="${cls}" ${picked!==undefined?'disabled':''} onclick="pickBank(${qi},${oi})"><b>${L[oi]}.</b> ${opt}</button>`;
+      }).join('')}
+      ${picked!==undefined ? `<div class="q-fb" style="color:${picked===q.a?'var(--gr)':'var(--rd)'}">${picked===q.a ? '✅ ถูกต้อง!' : '❌ คำตอบที่ถูกคือ ' + L[q.a] + '. ' + q.c[q.a]}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+function pickBank(qi, oi){ bankAns[curBank+'_'+qi] = oi; renderBankList(); }
+
+// Calculators
+function calcSmaw(){
+  const map = {'2.0':[40,65],'2.6':[60,90],'3.2':[90,130],'4.0':[130,180]};
+  const d = document.getElementById('cDia').value, pos = document.getElementById('cPos').value;
+  let [lo, hi] = map[d];
+  if(pos==='PF'){ lo = Math.round(lo*0.85); hi = Math.round(hi*0.90); }
+  document.getElementById('resSmaw').innerHTML =
+    `ช่วงกระแสที่แนะนำ: <b>${lo} – ${hi} แอมแปร์</b><br><span style="font-weight:400;font-size:13px">ระยะอาร์ก ≈ ${d} มม. · ${pos==='PF'?'ท่าตั้ง PF: เดินจากล่างขึ้นบน ลดกระแส 10–15% ส่ายซิกแซก':'ท่าราบ/ตัวที PB: มุมงาน 45° มุมเดินลวด 70°–80°'}</span>`;
+}
+function calcCut(){
+  const L = +document.getElementById('cLen').value||0, q = +document.getElementById('cQty').value||0, k = +document.getElementById('cKerf').value||0;
+  const total = L*q + q*k, bars = Math.ceil(total/6000), rem = bars*6000 - total;
+  document.getElementById('resCut').innerHTML =
+    `ความยาวรวม: <b>${total.toLocaleString()} มม.</b> (เผื่อรอยตัด ${q*k} มม.)<br><span style="font-weight:400;font-size:13px">ใช้เหล็กเส้น 6 ม. จำนวน <b>${bars} เส้น</b> · เหลือเศษรวม ${rem.toLocaleString()} มม.</span>`;
+}
+function calcBox(){
+  const W=+document.getElementById('bW').value||0, L=+document.getElementById('bL').value||0, H=+document.getElementById('bH').value||0;
+  const hem=+document.getElementById('bHem').value||0, t=+document.getElementById('bT').value||0, R=+document.getElementById('bR').value||0;
+  const flatW = W + 2*H + 2*hem, flatL = L + 2*H + 2*hem;
+  const area = (flatW*flatL)/1e6;
+  const ba = (Math.PI/180)*90*(R + 0.38*t);
+  document.getElementById('resBox').innerHTML =
+    `ขนาดแผ่นคลี่ขั้นต่ำ: <b>${flatW} × ${flatL} มม.</b> (${area.toFixed(3)} ตร.ม.)<br><span style="font-weight:400;font-size:13px">Bend Allowance (90°, K=0.38): <b>${ba.toFixed(2)} มม.</b> · ปีกย้ำหมุด 15 มม. บาก 45° · หมุด Ø3.2→ดอก 3.3 มม.</span>`;
+}
+function calcSolar(){
+  const L=+document.getElementById('sL').value||0, ang=+document.getElementById('sAng').value||0;
+  const D=+document.getElementById('dD').value||1, V=+document.getElementById('dV').value||25;
+  const dH = L * Math.sin(ang * Math.PI / 180);
+  const rpm = Math.round((1000 * V) / (Math.PI * D));
+  document.getElementById('resSolar').innerHTML =
+    `ผลต่างความสูงขาหลัง–ขาหน้า (ΔH): <b>${dH.toFixed(1)} มม.</b> (หันทิศใต้)<br><span style="font-weight:400;font-size:13px">ความเร็วรอบเจาะ (Ø${D} มม., V=${V}): <b>${rpm.toLocaleString()} รอบ/นาที</b> (ห้ามสวมถุงมือขณะเจาะ!)</span>`;
+}
+
+// Theme switcher (shared key with teaching-hub.html)
+(function(){
+  const root = document.documentElement, btns = document.querySelectorAll('.theme-btn');
+  function apply(t){
+    if(t==='light') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+    btns.forEach(b=>b.classList.toggle('on', b.dataset.themeBtn===t));
+    localStorage.setItem('hub-theme', t);
+  }
+  btns.forEach(b=>b.addEventListener('click', ()=>apply(b.dataset.themeBtn)));
+  apply(localStorage.getItem('hub-theme') || 'light');
+})();
+
+renderBankTabs(); calcSmaw(); calcCut(); calcBox(); calcSolar();
+</script>
+</body>
+</html>
