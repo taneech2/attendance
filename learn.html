@@ -321,7 +321,7 @@ function register(){
   const old = store.get('olcProfile', null) || {};
   const p = {id: old.id || uid(), fname: $('fname').value.trim(), lname: $('lname').value.trim(), kind: $('kind').value, dept: $('dept').value.trim()};
   if (!p.fname || !p.lname || !p.kind || !p.dept){ alert('กรุณากรอกข้อมูลให้ครบทุกช่อง'); return; }
-  profile = p; store.set('olcProfile', p); showProfile(); renderList();
+  profile = p; store.set('olcProfile', p); showProfile(); renderList(); COURSES.forEach(queueSync);
   if (pendingCourse){ openCourse(pendingCourse); pendingCourse = null; }
 }
 function editProfile(){
@@ -333,7 +333,25 @@ function editProfile(){
 // คลิป: prog['v'+s] = {sec:[วินาทีที่ดูจริง], done} · ใบงาน: prog[ws] = {sent:เวลา, status, comment}
 const progKey = c => 'olcProg2_' + c.id;
 const prog = c => store.get(progKey(c), {});
-const saveProg = (c, p) => store.set(progKey(c), p);
+const saveProg = (c, p) => { store.set(progKey(c), p); queueSync(c); };
+// ส่งสรุปความก้าวหน้าให้กระดานของครู (learn-board.html) — ส่งเมื่อตัวเลขเปลี่ยน, รวบทุก 4 วินาที
+const syncTimers = {};
+function queueSync(c){ if (!SUBMIT_URL || !profile || !c) return; clearTimeout(syncTimers[c.id]); syncTimers[c.id] = setTimeout(() => syncProgress(c), 4000); }
+async function syncProgress(c){
+  if (!SUBMIT_URL || !profile) return;
+  const k = counts(c);
+  if (!k.steps) return;
+  const sig = [profile.id, profile.fname, profile.lname, profile.kind, profile.dept, k.steps, k.n, k.v, k.ws].join('|');
+  const sentKey = 'olcSync_' + c.id;
+  if (store.get(sentKey, '') === sig) return;
+  try {
+    const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'progress', id: profile.id, course: c.id, courseTitle: c.title, fname: profile.fname, lname: profile.lname,
+        kind: profile.kind, dept: profile.dept, steps: k.steps, n: k.n, v: k.v, vn: k.vn, ws: k.ws, wn: k.wn})});
+    const j = await r.json();
+    if (j.ok) store.set(sentKey, sig);
+  } catch(e){}
+}
 const keyOf = it => it.ws || ('v' + (it.vid ? it.vid + '@' : '') + it.s);
 const vidOf = it => (it && it.vid) || (course && course.video) || '';
 function flatten(c){ const out = []; c.units.forEach((u, ui) => u.items.forEach(it => out.push(Object.assign({unit: ui}, it)))); return out; }
@@ -658,6 +676,7 @@ function renderLive(){
 
 if (profile && !profile.id){ profile.id = uid(); store.set('olcProfile', profile); }
 showProfile(); renderList(); renderLive();
+COURSES.forEach(queueSync);   // ผู้เรียนเดิมที่เรียนไว้ก่อนมีกระดาน → ส่งสรุปครั้งแรกตอนเปิดหน้า
 if (location.hash && profile) openCourse(location.hash.slice(1));
 </script>
 </body>

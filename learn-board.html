@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>กระดานความก้าวหน้าผู้เรียน · ห้องเรียนออนไลน์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!--
+  กระดานความก้าวหน้าผู้เรียน (สำหรับครู) — อ่านข้อมูลจาก Apps Script เดียวกับ learn.html (SUBMIT_URL)
+  ข้อมูล: แท็บ "ความก้าวหน้า" (learn.html ส่งสรุปมาเอง) + แท็บ "งานที่ส่ง" (ผลตรวจใบงาน)
+  เปิดด้วยรหัส BOARD_KEY ที่ครูตั้งไว้ใน Apps Script · ทดลองหน้าตาด้วยข้อมูลสมมุติ: learn-board.html?demo=1
+-->
+<style>
+:root{--navy:#0d1b2d;--navy2:#16283e;--or:#f08728;--bg:#f4f1ea;--card:#fff;--tx:#1d2733;--mut:#66707c;--line:#e4ded2;--gr:#16a34a;--rd:#dc2626;--yw:#b45309;--bl:#1f4e9c}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+.hero{background:var(--navy);color:#fff;padding:22px 16px 26px;
+  background-image:linear-gradient(#12233a 1px,transparent 1px),linear-gradient(90deg,#12233a 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1100px;margin:0 auto}
+.tag{display:inline-block;background:var(--or);color:#fff;font-weight:700;font-size:13px;padding:2px 10px;border-radius:8px}
+.hero h1{margin:10px 0 2px;font-size:28px}.hero h1 span{color:var(--or)}
+.hero p{margin:0;color:#c9d4e2;font-size:14px}
+main{padding:16px 12px 50px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+input,select{padding:9px 11px;border:1px solid #cfc7b8;border-radius:10px;font-family:inherit;font-size:15px;background:#fff}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.btn-or{background:var(--or);color:#fff}.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--tx)}
+.hidden{display:none!important}
+.login{max-width:420px;margin:30px auto;text-align:center}
+.login input{width:100%;margin:10px 0;font-size:18px;text-align:center;letter-spacing:2px}
+.err{color:var(--rd);font-weight:600;min-height:22px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools .sp{flex:1}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card b{display:block;font-size:30px;line-height:1.1}
+.card span{font-size:13px;color:var(--mut)}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin-bottom:14px}
+.pod{background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center;padding:12px 8px}
+.pod .m{font-size:34px}.pod .nm{font-weight:800;font-size:16px}.pod .pc{font-size:26px;font-weight:800;color:var(--gr)}
+.pod.p1{border:2px solid #f5c542;background:#fffbea;padding-top:20px}
+.pod .sub{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap;cursor:pointer}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.rowx{cursor:pointer}tr.rowx:hover{background:#fbf8f2}
+.rk{font-weight:800;font-size:17px;text-align:center;width:44px}
+.nm{font-weight:700}.dp{font-size:12.5px;color:var(--mut)}
+.bar{height:10px;background:#ece6da;border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--gr)}
+.pct{font-weight:800;min-width:46px;text-align:right}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin:1px 2px 1px 0;white-space:nowrap}
+.c-pass{background:#dcfce7;color:#166534}.c-wait{background:#fef3c7;color:#92400e}.c-redo{background:#fee2e2;color:#991b1b}
+.c-done{background:#1f4e9c;color:#fff}.c-idle{background:#fee2e2;color:#991b1b}.c-new{background:#e0e7ff;color:#3730a3}
+.last{font-size:13px;white-space:nowrap}
+.detail td{background:#fbf8f2;font-size:14px}
+.mob{display:none}
+@media(max-width:720px){
+  table,thead,tbody,tr,td{display:block}thead{display:none}
+  tr.rowx{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:6px;background:#fff}
+  td{border:none;padding:3px 6px}.rk{text-align:left;width:auto}.mob{display:inline}
+}
+.demo{background:#fff7ed;border:1px dashed var(--or);color:#9a3412;border-radius:10px;padding:8px 12px;font-weight:600;margin-bottom:12px}
+.note{font-size:13px;color:var(--mut)}
+.qi{display:grid;grid-template-columns:1fr auto;gap:10px;border:1px solid var(--line);border-left:5px solid #f5c542;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.qi.s-pass{border-left-color:var(--gr)}.qi.s-redo{border-left-color:var(--rd)}
+.qi .who{font-weight:800}.qi .tk{font-weight:700;color:var(--bl)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.thumbs a{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f8f5ef;font-size:13px;font-weight:700;color:var(--bl);text-decoration:none}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.qi textarea{width:100%;min-height:44px;padding:7px 9px;border:1px solid #cfc7b8;border-radius:10px;font-family:inherit;font-size:14px;resize:vertical}
+.acts{display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:150px}
+.b-pass{background:var(--gr);color:#fff;font-size:17px;padding:12px 14px}
+.b-redo{background:#fff;color:var(--rd);border:2px solid var(--rd);font-size:15px}
+.b-undo{background:#fff;color:var(--mut);border:1px solid var(--line);font-size:13px;padding:6px 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(max-width:720px){.qi{grid-template-columns:1fr}.acts{flex-direction:row}.acts .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <span class="tag">สำหรับครู</span>
+  <h1>กระดาน<span>ความก้าวหน้า</span>ผู้เรียน</h1>
+  <p>ห้องเรียนออนไลน์ · แผนกวิชาช่างเชื่อมโลหะ — ตรวจงานปฏิบัติ ดูว่าใครเรียนถึงไหน และใครหายไปนาน</p>
+</div></div>
+
+<main><div class="wrap">
+  <div id="loginBox" class="box login">
+    <h2 style="margin:0 0 4px">🔒 ใส่รหัสครู</h2>
+    <div class="note">รหัสเดียวกับ BOARD_KEY ที่ครูตั้งไว้ใน Apps Script</div>
+    <input id="key" type="password" autocomplete="current-password" placeholder="รหัสครู" onkeydown="if(event.key==='Enter')login()">
+    <label class="note"><input type="checkbox" id="remember" checked style="width:auto;margin:0 4px 0 0">จำรหัสไว้ในเครื่องนี้</label>
+    <div style="margin-top:10px"><button class="btn btn-or" onclick="login()">เปิดกระดาน</button></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="boardBox" class="hidden">
+    <div id="demoNote" class="demo hidden">⚠️ ข้อมูลสมมุติสำหรับดูหน้าตา (?demo=1) — ไม่ใช่ผู้เรียนจริง</div>
+    <div class="box tools">
+      <select id="course" onchange="render()"></select>
+      <input id="q" placeholder="🔍 ค้นชื่อ / หน่วยงาน" oninput="render()" style="min-width:200px">
+      <select id="sort" onchange="render()">
+        <option value="pct">เรียงตาม ความก้าวหน้า</option>
+        <option value="pass">เรียงตาม ใบงานผ่าน</option>
+        <option value="last">เรียงตาม เข้าเรียนล่าสุด</option>
+        <option value="name">เรียงตาม ชื่อ</option>
+      </select>
+      <span class="sp"></span>
+      <span class="note" id="stamp"></span>
+      <button class="btn btn-ghost" onclick="load()">↻ รีเฟรช</button>
+      <button class="btn btn-ghost" onclick="csv()">⬇ CSV</button>
+      <button class="btn btn-ghost" onclick="logout()">ออก</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="box" id="qBox">
+      <div class="tools" style="margin-bottom:8px">
+        <h2 style="margin:0;font-size:20px">📥 ตรวจงานปฏิบัติ</h2>
+        <select id="qf" onchange="renderQ()">
+          <option value="รอตรวจ">รอตรวจ</option><option value="แก้ไข">ให้แก้ไขแล้ว (รอส่งใหม่)</option>
+          <option value="ผ่าน">ผ่านแล้ว</option><option value="">ทั้งหมด</option>
+        </select>
+        <span class="sp"></span><span class="note">กด ✓ ผ่าน หรือ ↩ ให้แก้ไข — ผู้เรียนเห็นผลและคำแนะนำในหน้าเรียนทันที</span>
+      </div>
+      <div id="queue"></div>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="box" style="padding:6px 10px">
+      <table>
+        <thead><tr><th class="rk">#</th><th>ผู้เรียน</th><th style="width:28%">ความก้าวหน้า</th><th>คลิป</th><th>ใบงาน (ครูตรวจ)</th><th>เข้าเรียนล่าสุด</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="note" id="empty" style="padding:14px;text-align:center"></div>
+    </div>
+    <div class="note">• ความก้าวหน้า = ขั้นที่ทำแล้ว (คลิปดูครบ ≥80% + ตอบคำถาม / ใบงานส่งแล้ว) ÷ ขั้นทั้งหมด · ผู้เรียนส่งข้อมูลอัตโนมัติเมื่อเปิด learn.html
+      <br>• "หายไป" = ไม่มีความเคลื่อนไหวเกิน 7 วัน และยังเรียนไม่ครบ · "ยังไม่ซิงก์" = มีใบงานในชีตแต่ผู้เรียนยังไม่ได้เปิด learn.html เวอร์ชันใหม่
+      <br>• แตะแถวเพื่อดูผลตรวจใบงานรายใบ · ตรวจงานได้ทั้งในกล่อง "ตรวจงานปฏิบัติ" ด้านบน หรือในชีตเหมือนเดิม</div>
+  </div>
+</div></main>
+
+<script>
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbwwLqKx67q-43fusVP27Tq1OBA-9ijO_2tOo_-9wsWKydFYsWtAU-v9kUzMCyl1pN8n/exec';   // ต้องตรงกับ learn.html
+const IDLE_DAYS = 7;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEMO = new URLSearchParams(location.search).has('demo');
+let DATA = null, open = {}, timer = null;
+
+async function login(){
+  const key = $('key').value.trim();
+  if (!key){ $('err').textContent = 'กรุณาใส่รหัส'; return; }
+  $('err').textContent = 'กำลังเปิด…';
+  const ok = await load(key);
+  if (ok){ if ($('remember').checked) localStorage.setItem('olcBoardKey', key); else sessionStorage.setItem('olcBoardKey', key); }
+}
+function logout(){ localStorage.removeItem('olcBoardKey'); sessionStorage.removeItem('olcBoardKey'); clearInterval(timer); location.reload(); }
+const savedKey = () => localStorage.getItem('olcBoardKey') || sessionStorage.getItem('olcBoardKey') || '';
+
+async function load(key){
+  key = key || savedKey();
+  let j;
+  try {
+    if (DEMO) j = demoData();
+    else {
+      const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'board', key})});
+      j = await r.json();
+    }
+  } catch(e){ j = {ok: false, error: 'เชื่อมต่อไม่ได้ — ตรวจอินเทอร์เน็ต หรือครูยังไม่ได้อัปเดต Apps Script เป็นเวอร์ชันใหม่'}; }
+  if (!j.ok){
+    $('loginBox').classList.remove('hidden'); $('boardBox').classList.add('hidden');
+    $('err').textContent = j.error || 'เปิดไม่ได้'; return false;
+  }
+  DATA = build(j);
+  $('loginBox').classList.add('hidden'); $('boardBox').classList.remove('hidden'); $('demoNote').classList.toggle('hidden', !DEMO);
+  fillCourses(); render();
+  $('stamp').textContent = 'อัปเดต ' + new Date().toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'}) + ' น.';
+  clearInterval(timer); timer = setInterval(() => load(), 120000);
+  return true;
+}
+
+// รวมแท็บ "ความก้าวหน้า" กับผลตรวจใบงาน → 1 แถวต่อผู้เรียนต่อหลักสูตร
+function build(j){
+  const now = j.now ? new Date(j.now) : new Date();
+  const map = {};
+  (j.prog || []).forEach(p => { map[p.id + '|' + p.course] = Object.assign({synced: true}, p); });
+  (j.subs || []).forEach(x => {
+    const k = x.id + '|' + x.course, at = +new Date(x.at) || 0;
+    const r = map[k] = map[k] || {id: x.id, course: x.course, courseTitle: '', name: x.name, kind: x.kind, dept: x.dept, steps: 0, n: 0, v: 0, vn: 0, ws: 0, wn: 0, pct: 0, synced: false};
+    r.tasks = r.tasks || {};
+    if (!r.tasks[x.task] || r.tasks[x.task].at <= at) r.tasks[x.task] = {at, status: x.status, row: x.row};
+  });
+  const rows = Object.values(map).map(r => {
+    const t = Object.values(r.tasks || {});
+    r.pass = t.filter(x => x.status === 'ผ่าน').length;
+    r.wait = t.filter(x => x.status === 'รอตรวจ').length;
+    r.redo = t.filter(x => x.status === 'แก้ไข').length;
+    const lastSub = Math.max(0, ...t.map(x => +x.at || 0));
+    r.lastAt = Math.max(r.at ? +new Date(r.at) : 0, lastSub);
+    r.days = r.lastAt ? Math.floor((now - r.lastAt) / 864e5) : null;
+    r.done = r.n > 0 && r.steps >= r.n && (!r.wn || r.pass >= r.wn);
+    r.idle = !r.done && r.days !== null && r.days > IDLE_DAYS;
+    return r;
+  });
+  const titles = {};
+  rows.forEach(r => { if (r.courseTitle) titles[r.course] = r.courseTitle; });
+  rows.forEach(r => { r.courseTitle = titles[r.course] || r.course; });
+  // งานที่ส่ง: เฉพาะครั้งล่าสุดของแต่ละใบงาน (ส่งซ้ำ → ตรวจครั้งล่าสุด)
+  const subs = (j.subs || []).filter(x => (map[x.id + '|' + x.course].tasks[x.task] || {}).row === x.row);
+  subs.forEach(x => x.courseTitle = titles[x.course] || x.course);
+  return {rows, titles, subs};
+}
+
+function fillCourses(){
+  const sel = $('course'), cur = sel.value;
+  const ids = [...new Set(DATA.rows.map(r => r.course))];
+  const cnt = id => DATA.rows.filter(r => r.course === id).length;
+  sel.innerHTML = `<option value="">ทุกหลักสูตร (${DATA.rows.length})</option>` +
+    ids.map(id => `<option value="${esc(id)}">${esc(DATA.titles[id] || id)} (${cnt(id)})</option>`).join('');
+  if (ids.includes(cur)) sel.value = cur;
+}
+
+function view(){
+  const c = $('course').value, q = $('q').value.trim().toLowerCase(), s = $('sort').value;
+  let rows = DATA.rows.filter(r => (!c || r.course === c) && (!q || (r.name + ' ' + r.dept + ' ' + r.kind).toLowerCase().includes(q)));
+  const by = {
+    pct: (a, b) => b.pct - a.pct || b.pass - a.pass || b.lastAt - a.lastAt,
+    pass: (a, b) => b.pass - a.pass || b.pct - a.pct,
+    last: (a, b) => b.lastAt - a.lastAt,
+    name: (a, b) => a.name.localeCompare(b.name, 'th'),
+  }[s];
+  return rows.sort(by);
+}
+const ago = d => d === null ? '—' : d === 0 ? 'วันนี้' : d === 1 ? 'เมื่อวาน' : d + ' วันก่อน';
+const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+
+function render(){
+  renderQ();
+  const rows = view(), all = $('course').value ? DATA.rows.filter(r => r.course === $('course').value) : DATA.rows;
+  const people = new Set(all.map(r => r.id)).size;
+  $('cards').innerHTML = [
+    [people, 'ผู้เรียนทั้งหมด (คน)'],
+    [all.filter(r => r.done).length, 'เรียนครบ + ใบงานผ่านครบ'],
+    [all.filter(r => r.days !== null && r.days <= IDLE_DAYS).length, `เข้าเรียนใน ${IDLE_DAYS} วันล่าสุด`],
+    [all.reduce((a, r) => a + r.wait, 0), 'ใบงานรอครูตรวจ'],
+  ].map(([n, t], i) => `<div class="card"><b style="color:${['var(--bl)', 'var(--gr)', 'var(--or)', 'var(--yw)'][i]}">${n}</b><span>${t}</span></div>`).join('');
+
+  const top = $('sort').value === 'pct' && !$('q').value ? rows.filter(r => r.pct > 0).slice(0, 3) : [];
+  $('podium').innerHTML = top.length === 3 ? [1, 0, 2].map(i => {
+    const r = top[i];
+    return `<div class="pod ${i === 0 ? 'p1' : ''}"><div class="m">${medal(i)}</div><div class="nm">${esc(r.name)}</div>
+      <div class="sub">${esc(r.dept)}</div><div class="pc">${r.pct}%</div><div class="sub">ใบงานผ่าน ${r.pass}/${r.wn || '–'}${$('course').value ? '' : ' · ' + esc(short(r.courseTitle))}</div></div>`;
+  }).join('') : '';
+
+  $('rows').innerHTML = rows.map((r, i) => {
+    const k = r.id + '|' + r.course;
+    const status = r.done ? '<span class="chip c-done">🎓 ครบแล้ว</span>' : r.idle ? `<span class="chip c-idle">หายไป ${r.days} วัน</span>` : !r.synced ? '<span class="chip c-new">ยังไม่ซิงก์</span>' : '';
+    const ws = `${r.pass ? `<span class="chip c-pass">ผ่าน ${r.pass}</span>` : ''}${r.wait ? `<span class="chip c-wait">รอตรวจ ${r.wait}</span>` : ''}${r.redo ? `<span class="chip c-redo">แก้ไข ${r.redo}</span>` : ''}` +
+      `<span class="dp">${r.wn ? ` ส่ง ${r.synced ? r.ws : r.pass + r.wait + r.redo}/${r.wn}` : (r.pass + r.wait + r.redo ? '' : '–')}</span>`;
+    let html = `<tr class="rowx" onclick="toggle('${esc(k)}')">
+      <td class="rk">${medal(i)}</td>
+      <td><div class="nm">${esc(r.name)} ${status}</div><div class="dp">${esc(r.kind)} · ${esc(r.dept)}${$('course').value ? '' : '<br>📘 ' + esc(r.courseTitle)}</div></td>
+      <td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${r.pct}%"></i></div><span class="pct">${r.synced ? r.pct + '%' : '–'}</span></div>
+        <div class="dp">${r.synced ? `ทำแล้ว ${r.steps}/${r.n} ขั้น` : ''}</div></td>
+      <td><span class="mob dp">คลิป </span>${r.synced ? `${r.v}/${r.vn}` : '–'}</td>
+      <td><span class="mob dp">ใบงาน </span>${ws}</td>
+      <td class="last"><span class="mob dp">ล่าสุด </span>${ago(r.days)}</td></tr>`;
+    if (open[k]){
+      const t = Object.entries(r.tasks || {}).sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true}));
+      html += `<tr class="detail"><td></td><td colspan="5">${t.length ? t.map(([id, x]) =>
+        `<span class="chip ${x.status === 'ผ่าน' ? 'c-pass' : x.status === 'แก้ไข' ? 'c-redo' : 'c-wait'}">${esc(id)}: ${esc(x.status)}</span>`).join(' ') : 'ยังไม่ได้ส่งใบงาน'}
+        <div class="dp" style="margin-top:4px">เริ่มเรียน ${r.start ? new Date(r.start).toLocaleDateString('th-TH') : '—'} · รหัสผู้เรียน ${esc(String(r.id).slice(0, 8))}… · ตรวจใบงานได้ในชีต "ห้องเรียนออนไลน์ - ตรวจงาน"</div></td></tr>`;
+    }
+    return html;
+  }).join('');
+  $('empty').textContent = rows.length ? '' : (DATA.rows.length ? 'ไม่พบผู้เรียนที่ค้นหา' : 'ยังไม่มีผู้เรียนส่งความก้าวหน้า — ข้อมูลจะขึ้นเมื่อผู้เรียนเปิด learn.html และเรียนอย่างน้อย 1 ขั้น');
+}
+const short = s => String(s).replace(/\s*\(.*\)\s*$/, '');
+function toggle(k){ open[k] = !open[k]; render(); }
+
+const STAT_CLS = {'ผ่าน': 's-pass', 'แก้ไข': 's-redo'};
+const driveId = u => (/\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u) || [])[1];
+function renderQ(){
+  const f = $('qf').value, c = $('course').value, q = $('q').value.trim().toLowerCase();
+  let list = DATA.subs.filter(x => (!f || x.status === f) && (!c || x.course === c) && (!q || (x.name + ' ' + x.dept).toLowerCase().includes(q)));
+  list.sort((a, b) => f === 'รอตรวจ' ? (a.at > b.at ? 1 : -1) : (a.at < b.at ? 1 : -1));   // รอตรวจ: ส่งก่อนตรวจก่อน
+  const more = list.length > 30; list = list.slice(0, 30);
+  const waitAll = DATA.subs.filter(x => x.status === 'รอตรวจ').length;
+  $('qf').options[0].textContent = `รอตรวจ (${waitAll})`;
+  $('queue').innerHTML = list.length ? list.map(x => {
+    const days = Math.floor((Date.now() - new Date(x.at)) / 864e5);
+    const pics = x.imgs.map((u, i) => { const id = driveId(u);
+      return `<a href="${esc(u)}" target="_blank" rel="noopener" title="เปิดรูปที่ ${i + 1}">${id ? `<img src="https://drive.google.com/thumbnail?id=${esc(id)}&sz=w200" alt="" onerror="this.replaceWith('รูป ${i + 1}')">` : 'รูป ' + (i + 1)}</a>`; }).join('');
+    const btns = x.status === 'รอตรวจ'
+      ? `<button class="btn b-pass" onclick="review(${x.row}, 'ผ่าน')">✓ ผ่าน</button><button class="btn b-redo" onclick="review(${x.row}, 'แก้ไข')">↩ ให้แก้ไข</button>`
+      : `<span class="chip ${x.status === 'ผ่าน' ? 'c-pass' : 'c-redo'}" style="font-size:15px;text-align:center">${x.status === 'ผ่าน' ? '✓ ผ่านแล้ว' : '↩ ให้แก้ไขแล้ว'}</span>
+         <button class="btn b-undo" onclick="review(${x.row}, '${x.status === 'ผ่าน' ? 'แก้ไข' : 'ผ่าน'}')">เปลี่ยนเป็น ${x.status === 'ผ่าน' ? '↩ ให้แก้ไข' : '✓ ผ่าน'}</button>
+         <button class="btn b-undo" onclick="review(${x.row}, 'รอตรวจ')">ยกเลิกผลตรวจ</button>`;
+    return `<div class="qi ${STAT_CLS[x.status] || ''}"><div>
+        <div><span class="who">${esc(x.name)}</span> <span class="dp">${esc(x.kind)} · ${esc(x.dept)}</span></div>
+        <div><span class="tk">✏️ ${esc(x.title || x.task)}</span> <span class="dp">· ${esc(short(x.courseTitle))} · ส่ง${days <= 0 ? 'วันนี้' : days === 1 ? 'เมื่อวาน' : ` ${days} วันก่อน`}</span></div>
+        <div class="thumbs">${pics || '<span class="dp">ไม่มีรูป</span>'}${x.folder ? `<a href="${esc(x.folder)}" target="_blank" rel="noopener">📁 โฟลเดอร์</a>` : ''}</div>
+        ${x.note ? `<div class="dp">💬 ผู้เรียน: ${esc(x.note)}</div>` : ''}
+        <textarea id="cm${x.row}" placeholder="คำแนะนำครู (ไม่บังคับ) — เช่น เส้นขอบยังบาง, บอกขนาดให้ครบ">${esc(x.comment)}</textarea>
+      </div><div class="acts">${btns}</div></div>`;
+  }).join('') + (more ? '<div class="note">แสดง 30 รายการแรก — เลือกหลักสูตรหรือค้นชื่อเพื่อดูรายการอื่น</div>' : '')
+    : `<div class="note" style="text-align:center;padding:10px">${f === 'รอตรวจ' ? '🎉 ไม่มีงานค้างตรวจ' : 'ไม่มีรายการ'}</div>`;
+}
+async function review(row, status){
+  const x = DATA.subs.find(s => s.row === row); if (!x) return;
+  const comment = ($('cm' + row) || {}).value || '';
+  if (status === 'แก้ไข' && !comment.trim() && !confirm('ยังไม่ได้เขียนคำแนะนำ — ให้แก้ไขโดยไม่บอกเหตุผลใช่ไหม?')) { $('cm' + row).focus(); return; }
+  let j = {ok: true};
+  if (!DEMO){
+    toast('กำลังบันทึก…');
+    try {
+      const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({action: 'review', key: savedKey(), row, id: x.id, task: x.task, status, comment})});
+      j = await r.json();
+    } catch(e){ j = {ok: false, error: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'}; }
+  }
+  if (!j.ok){ toast('❌ ' + (j.error || 'บันทึกไม่สำเร็จ'), 4000); return; }
+  x.status = status; x.comment = comment;
+  const r = DATA.rows.find(r => r.id === x.id && r.course === x.course);
+  if (r && r.tasks[x.task]) r.tasks[x.task].status = status;
+  DATA.rows.forEach(r => { const t = Object.values(r.tasks || {});
+    r.pass = t.filter(y => y.status === 'ผ่าน').length; r.wait = t.filter(y => y.status === 'รอตรวจ').length; r.redo = t.filter(y => y.status === 'แก้ไข').length;
+    r.done = r.n > 0 && r.steps >= r.n && (!r.wn || r.pass >= r.wn); });
+  toast(status === 'ผ่าน' ? `✓ ${x.name} — ผ่าน` : status === 'แก้ไข' ? `↩ ${x.name} — ให้แก้ไข` : 'ยกเลิกผลตรวจแล้ว');
+  render();
+}
+let toastT = null;
+function toast(msg, ms = 2200){
+  let t = document.querySelector('.toast'); if (!t){ t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms);
+}
+
+function csv(){
+  const head = ['อันดับ', 'ชื่อ-สกุล', 'สถานะ', 'หน่วยงาน', 'หลักสูตร', 'ร้อยละ', 'ขั้นที่ทำ', 'ขั้นทั้งหมด', 'คลิปผ่าน', 'คลิปทั้งหมด', 'ใบงานผ่าน', 'รอตรวจ', 'แก้ไข', 'ใบงานทั้งหมด', 'เข้าเรียนล่าสุด'];
+  const lines = view().map((r, i) => [i + 1, r.name, r.kind, r.dept, r.courseTitle, r.pct, r.steps, r.n, r.v, r.vn, r.pass, r.wait, r.redo, r.wn,
+    r.lastAt ? new Date(r.lastAt).toLocaleString('th-TH') : '']);
+  const text = '﻿' + [head, ...lines].map(l => l.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'ความก้าวหน้าผู้เรียน-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+}
+
+// ข้อมูลสมมุติ (?demo=1) — ชื่อสมมุติทั้งหมด
+function demoData(){
+  const now = new Date(), d = n => new Date(now - n * 864e5).toISOString();
+  const C1 = ['drawing-1min-20100-1001', 'เขียนแบบทีละนาที (20100-1001)', 63, 51, 12];
+  const C2 = ['basic-weld-20103-2001', 'งานเชื่อมโลหะเบื้องต้น (20103-2001)', 34, 17, 17];
+  const P = [['สมชาย ใจดี', 'นักศึกษา', 'ชช.1', C1, 63, 0], ['วิภา แสงทอง', 'นักศึกษา', 'ชช.1', C1, 55, 1], ['ณัฐพล ศรีสุข', 'ประชาชนทั่วไป', 'อ.ลำปลายมาศ', C1, 40, 2],
+    ['กิตติ มั่นคง', 'นักศึกษา', 'ชช.2', C2, 30, 0], ['อรุณี ทองดี', 'นักศึกษา', 'ชช.2', C2, 21, 3], ['ประเสริฐ บุญมา', 'ประชาชนทั่วไป', 'อ.เมือง', C1, 18, 12],
+    ['ปิยะ คำแก้ว', 'นักศึกษา', 'ชช.1', C2, 9, 15], ['มานพ รักงาน', 'นักเรียน ม.3', 'ร.ร.บ้านโนน', C1, 4, 0]];
+  const prog = [], subs = []; let row = 2;
+  const addSub = (id, course, name, kind, dept, task, title, ago, status) => subs.push({row: row++, at: d(ago), id, course, task, title, name, kind, dept,
+    imgs: ['https://example.com/รูปตัวอย่าง1', 'https://example.com/รูปตัวอย่าง2'], note: ago % 3 ? '' : 'ครูครับ ผมเขียนเส้นซ่อนไม่แน่ใจว่าถูกไหม', status, comment: status === 'แก้ไข' ? 'บอกขนาดให้ครบ' : '', folder: ''});
+  P.forEach(([name, kind, dept, [course, title, n, vn, wn], steps, ago], i) => {
+    const id = 'demo-' + String(i).padStart(4, '0') + '-xxxx';
+    const ws = Math.round(steps / n * wn), v = steps - ws;
+    prog.push({at: d(ago), id, course, courseTitle: title, name, kind, dept, steps, n, v, vn, ws, wn, pct: Math.round(steps / n * 100), start: d(ago + 20)});
+    for (let t = 1; t <= ws; t++){
+      const st = steps === n ? 'ผ่าน' : t < ws - 1 ? 'ผ่าน' : t === ws ? 'รอตรวจ' : (i % 2 ? 'แก้ไข' : 'ผ่าน');
+      addSub(id, course, name, kind, dept, 'ws' + t, 'ใบงานที่ ' + t, t === ws ? ago : ago + (ws - t), st);
+    }
+  });
+  addSub('old-learner-0001', C1[0], 'สุดา พรมมา', 'นักศึกษา', 'ชช.1', 'ws1', 'ใบงานที่ 1', 6, 'ผ่าน');
+  addSub('old-learner-0001', C1[0], 'สุดา พรมมา', 'นักศึกษา', 'ชช.1', 'ws2', 'ใบงานที่ 2', 4, 'รอตรวจ');
+  return {ok: true, now: now.toISOString(), prog, subs};
+}
+
+if (DEMO) load('demo'); else if (savedKey()) load();
+</script>
+</body>
+</html>
