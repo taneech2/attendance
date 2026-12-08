@@ -16,13 +16,20 @@
  *  - ครูตั้งรหัสเปิดกระดานเอง: ตั้งค่าโครงการ (รูปเฟือง) → พร็อพเพอร์ตีของสคริปต์ → เพิ่ม
  *    ชื่อ BOARD_KEY  ค่า = รหัสที่ครูต้องการ (อย่างน้อย 6 ตัว) → บันทึก
  *  - แล้วทำให้ใช้งานได้เป็น "เวอร์ชันใหม่" (URL เดิม)
+ *
+ * เข้าสู่ระบบด้วยชื่อเดิม / ดึงความก้าวหน้าคืน — เพิ่ม 9 ธ.ค. 69:
+ *  - ผู้เรียนที่ข้อมูลในเครื่องหาย (รีเฟรชในแอป LINE/Facebook, โหมดไม่ระบุตัวตน, เปลี่ยนเครื่อง) กรอกชื่อ-นามสกุลเดิม
+ *    → POST {action:'login', fname, lname} → คืนรหัสผู้เรียนเดิม + ความก้าวหน้าทุกหลักสูตร (จากแท็บ ความก้าวหน้า + งานที่ส่ง)
+ *  - learn.html ส่งรายการขั้นที่ทำแล้ว (done) มาเก็บในคอลัมน์ "ขั้นที่ทำแล้ว (JSON)" ของแท็บ ความก้าวหน้า
+ *  - อัปเดตโค้ดแล้วต้อง: ทำให้ใช้งานได้ → จัดการ → แก้ไข → เวอร์ชันใหม่ (URL เดิม)
  */
 const STATUS = ['รอตรวจ', 'ผ่าน', 'แก้ไข'];
 const HEAD = ['เวลาส่ง', 'รหัสผู้เรียน', 'หลักสูตร', 'รหัสงาน', 'ชื่องาน', 'ชื่อ-สกุล', 'สถานะผู้เรียน',
               'สถานศึกษา/หน่วยงาน', 'รูปงาน', 'ข้อความจากผู้เรียน', 'ผลตรวจ', 'คำแนะนำครู', 'โฟลเดอร์'];
 const COL = Object.fromEntries(HEAD.map((h, i) => [h, i + 1]));
 const PROG_HEAD = ['อัปเดตล่าสุด', 'รหัสผู้เรียน', 'หลักสูตร', 'ชื่อหลักสูตร', 'ชื่อ-สกุล', 'สถานะผู้เรียน', 'สถานศึกษา/หน่วยงาน',
-                   'ขั้นที่ทำแล้ว', 'ขั้นทั้งหมด', 'คลิปผ่าน', 'คลิปทั้งหมด', 'ใบงานส่งแล้ว', 'ใบงานทั้งหมด', 'ร้อยละ', 'เริ่มเรียน'];
+                   'ขั้นที่ทำแล้ว', 'ขั้นทั้งหมด', 'คลิปผ่าน', 'คลิปทั้งหมด', 'ใบงานส่งแล้ว', 'ใบงานทั้งหมด', 'ร้อยละ', 'เริ่มเรียน', 'ขั้นที่ทำแล้ว (JSON)'];
+const DONE_COL = 16;   // คอลัมน์ P ของแท็บ ความก้าวหน้า
 const MAX_IMAGES = 8, MAX_B64 = 4 * 1024 * 1024;   // ต่อรูป ~3 MB
 
 function setup() {
@@ -70,16 +77,16 @@ function saveProgress_(d, id, course) {
   const row = [new Date(), id, course, clean_(d.courseTitle, 120), clean_(d.fname, 60) + ' ' + clean_(d.lname, 60),
     clean_(d.kind, 60), clean_(d.dept, 120), steps, n, int_(d.v, 999), int_(d.vn, 999), int_(d.ws, 999), int_(d.wn, 999),
     n ? Math.round(steps / n * 100) : 0];
+  const done = Array.isArray(d.done) ? JSON.stringify(d.done.slice(0, 600).map(k => clean_(k, 60)).filter(String)) : '';
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = progSheet_(), vals = sh.getDataRange().getValues();
-    for (let i = 1; i < vals.length; i++) {
-      if (vals[i][1] === id && vals[i][2] === course) {
-        sh.getRange(i + 1, 1, 1, row.length).setValues([row]);
-        return out_({ok: true});
-      }
-    }
-    sh.appendRow(row.concat([new Date()]));
+    if (sh.getRange(1, DONE_COL).getValue() === '') sh.getRange(1, DONE_COL).setValue(PROG_HEAD[DONE_COL - 1]).setFontWeight('bold').setBackground('#dbeafe');
+    let r = 0;
+    for (let i = 1; i < vals.length; i++) if (vals[i][1] === id && vals[i][2] === course) { r = i + 1; break; }
+    if (r) sh.getRange(r, 1, 1, row.length).setValues([row]);
+    else { sh.appendRow(row.concat([new Date()])); r = sh.getLastRow(); }
+    if (done && done.length < 45000) sh.getRange(r, DONE_COL).setValue(done);
   } finally { lock.releaseLock(); }
   return out_({ok: true});
 }
@@ -127,6 +134,40 @@ function review_(d) {
   return out_({ok: true});
 }
 
+// ผู้เรียนเข้าสู่ระบบด้วยชื่อ-นามสกุลเดิม: POST {action:'login', fname, lname}
+// → {ok, found, id, kind, dept, courses:{<หลักสูตร>:{steps, done:[...], ws:{<ใบงาน>:{at,status,comment}}}}}
+const normName_ = s => clean_(s, 130).replace(/\s+/g, '').toLowerCase();
+function login_(d) {
+  const target = normName_(d.fname) + normName_(d.lname);
+  Utilities.sleep(400);
+  if (target.length < 4) return out_({ok: false, error: 'กรุณากรอกชื่อและนามสกุล'});
+  const score = {}, last = {}, who = {}, courses = {};
+  const C = c => courses[c] || (courses[c] = {steps: 0, done: [], ws: {}});
+  const bump = (id, n, at, kind, dept) => {
+    score[id] = (score[id] || 0) + n;
+    if (!who[id] || at >= (last[id] || 0)) who[id] = {kind: String(kind || ''), dept: String(dept || '')};
+    last[id] = Math.max(last[id] || 0, at);
+  };
+  progSheet_().getDataRange().getValues().slice(1).forEach(r => {
+    if (!r[1] || normName_(r[4]) !== target) return;
+    const c = C(r[2]), steps = Number(r[7]) || 0;
+    c.steps = Math.max(c.steps, steps);
+    try { JSON.parse(r[DONE_COL - 1] || '[]').forEach(k => { if (c.done.indexOf(k) < 0) c.done.push(k); }); } catch (e) {}
+    bump(r[1], steps, new Date(r[0]).getTime() || 0, r[5], r[6]);
+  });
+  sheet_().getDataRange().getValues().slice(1).forEach(r => {
+    const id = r[COL['รหัสผู้เรียน'] - 1];
+    if (!id || normName_(r[COL['ชื่อ-สกุล'] - 1]) !== target) return;
+    const c = C(r[COL['หลักสูตร'] - 1]), t = r[COL['รหัสงาน'] - 1], at = new Date(r[COL['เวลาส่ง'] - 1]).getTime() || 0;
+    if (!c.ws[t] || c.ws[t].at <= at) c.ws[t] = {at, status: r[COL['ผลตรวจ'] - 1] || 'รอตรวจ', comment: String(r[COL['คำแนะนำครู'] - 1] || '')};
+    bump(id, 1, at, r[COL['สถานะผู้เรียน'] - 1], r[COL['สถานศึกษา/หน่วยงาน'] - 1]);
+  });
+  const ids = Object.keys(score);
+  if (!ids.length) return out_({ok: true, found: false});
+  ids.sort((a, b) => (score[b] - score[a]) || (last[b] - last[a]));
+  return out_({ok: true, found: true, id: ids[0], kind: who[ids[0]].kind, dept: who[ids[0]].dept, courses});
+}
+
 function folder_(parent, name) {
   const it = parent.getFoldersByName(name);
   return it.hasNext() ? it.next() : parent.createFolder(name);
@@ -143,6 +184,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.action === 'board') return board_(String(d.key || ''));
     if (d.action === 'review') return review_(d);
+    if (d.action === 'login') return login_(d);
     const id = clean_(d.id, 40), course = clean_(d.course, 40), task = clean_(d.task, 20);
     if (d.action === 'progress') {
       if (!ID_RE.test(id) || !/^[a-z0-9-]+$/i.test(course)) return out_({ok: false, error: 'ข้อมูลไม่ครบ'});

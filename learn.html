@@ -120,8 +120,22 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
 
 <main class="wrap">
 
+  <div class="box hidden" id="iabWarn" style="background:#fff4e5;border:2px solid #f59e0b">
+    ⚠️ <b>กำลังเปิดในแอป (LINE / Facebook / Messenger)</b> — ข้อมูลอาจหายเมื่อปิดหรือรีเฟรชหน้า
+    แตะปุ่ม <b>⋯</b> มุมจอ แล้วเลือก <b>"เปิดในเบราว์เซอร์"</b> (Chrome / Safari) · ถ้าข้อมูลหาย ใช้ <b>"เคยลงทะเบียนแล้ว"</b> ด้านล่างดึงคืนได้
+  </div>
+
   <section class="box" id="regBox">
-    <h2>📝 ลงทะเบียนเรียน</h2>
+    <div id="loginBox" style="background:#eef6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;margin-bottom:14px">
+      <h2 style="margin-top:0">🔑 เคยลงทะเบียนแล้ว? เข้าสู่ระบบด้วยชื่อเดิม</h2>
+      <div class="row">
+        <div><label for="lfname">ชื่อ</label><input id="lfname" autocomplete="given-name" placeholder="ชื่อจริงเหมือนตอนลงทะเบียน"></div>
+        <div><label for="llname">นามสกุล</label><input id="llname" autocomplete="family-name" placeholder="นามสกุล"></div>
+      </div>
+      <button class="btn btn-navy" id="loginBtn" onclick="login()">เข้าสู่ระบบ + ดึงความก้าวหน้าคืน</button>
+      <div class="meta" id="loginMsg" style="margin-top:6px">ข้อมูลในเครื่องหาย (รีเฟรช / เปลี่ยนเครื่อง / ล้างเบราว์เซอร์) กรอกชื่อ-นามสกุลเดิม ระบบจะดึงความก้าวหน้าและงานที่ส่งแล้วคืนให้</div>
+    </div>
+    <h2>📝 ลงทะเบียนเรียน (ผู้เรียนใหม่)</h2>
     <div class="row">
       <div><label for="fname">ชื่อ</label><input id="fname" autocomplete="given-name" placeholder="ชื่อจริง (ไม่ต้องใส่คำนำหน้า)"></div>
       <div><label for="lname">นามสกุล</label><input id="lname" autocomplete="family-name" placeholder="นามสกุล"></div>
@@ -135,8 +149,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
         </select></div>
       <div><label for="dept">สถานศึกษา / หน่วยงาน / จังหวัด</label><input id="dept" placeholder="เช่น วก.บุรีรัมย์ ชช.1 หรือ ประชาชน จ.บุรีรัมย์"></div>
     </div>
-    <p class="note">ชื่อและหน่วยงานใช้พิมพ์บนเกียรติบัตร และแนบกับรูปงานที่ส่งให้ครูตรวจ · ความคืบหน้าเก็บในเครื่องนี้ (เรียนต่อด้วยเครื่องและเบราว์เซอร์เดิม)</p>
-    <button class="btn btn-or" onclick="register()">เริ่มเรียน</button>
+    <p class="note">ชื่อและหน่วยงานใช้พิมพ์บนเกียรติบัตร และแนบกับรูปงานที่ส่งให้ครูตรวจ · ความคืบหน้าสำรองไว้กับครูด้วย — ถ้าเปลี่ยนเครื่องหรือข้อมูลหาย เข้าสู่ระบบด้วยชื่อ-นามสกุลเดิมได้ (พิมพ์ให้เหมือนเดิมทุกครั้ง)</p>
+    <button class="btn btn-or" id="regBtn" onclick="register()">เริ่มเรียน</button>
   </section>
 
   <section class="box hidden" id="helloBox">
@@ -319,12 +333,68 @@ function showProfile(){
   if (has){ $('helloName').textContent = `${profile.fname} ${profile.lname}`; $('helloDept').textContent = `${profile.kind} · ${profile.dept}`; }
 }
 let pendingCourse = null;
-function register(){
+async function register(){
   const old = store.get('olcProfile', null) || {};
   const p = {id: old.id || uid(), fname: $('fname').value.trim(), lname: $('lname').value.trim(), kind: $('kind').value, dept: $('dept').value.trim()};
   if (!p.fname || !p.lname || !p.kind || !p.dept){ alert('กรุณากรอกข้อมูลให้ครบทุกช่อง'); return; }
+  // ชื่อนี้เคยเรียนไว้แล้ว (ข้อมูลในเครื่องหาย) → ใช้รหัสเดิมและดึงความก้าวหน้าคืน แทนการเริ่มใหม่
+  const btn = $('regBtn'); btn.disabled = true; btn.textContent = '⏳ กำลังตรวจสอบ...';
+  const j = await lookupName(p.fname, p.lname);
+  btn.disabled = false; btn.textContent = 'เริ่มเรียน';
+  let restored = 0;
+  if (j && j.found){ if (!old.id) p.id = j.id; restored = applyRestore(j); }
+  finishLogin(p);
+  if (restored) alert(`พบข้อมูลเดิมของ ${p.fname} ${p.lname} — ดึงความก้าวหน้าคืนแล้ว ${restored} ขั้น`);
+}
+// เข้าสู่ระบบด้วยชื่อ-นามสกุลเดิม (ข้อมูลในเครื่องหาย)
+async function login(){
+  const fname = $('lfname').value.trim(), lname = $('llname').value.trim(), msg = $('loginMsg'), btn = $('loginBtn');
+  if (!fname || !lname){ msg.textContent = 'กรุณากรอกชื่อและนามสกุล'; return; }
+  if (!SUBMIT_URL){ msg.textContent = 'ระบบยังไม่เปิด — กรุณาลงทะเบียนด้านล่าง'; return; }
+  btn.disabled = true; msg.textContent = '⏳ กำลังค้นหาข้อมูลเดิม...';
+  const j = await lookupName(fname, lname);
+  btn.disabled = false;
+  if (!j){ msg.textContent = '❌ เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'; return; }
+  if (!j.found){ msg.textContent = `ไม่พบชื่อ "${fname} ${lname}" — ตรวจตัวสะกดให้เหมือนตอนลงทะเบียน หรือถ้ายังไม่เคยดูคลิป/ส่งงาน ให้ลงทะเบียนใหม่ด้านล่าง`; return; }
+  const old = store.get('olcProfile', null) || {};
+  const n = applyRestore(j);
+  finishLogin({id: j.id, fname, lname, kind: j.kind || old.kind || 'ไม่ระบุ', dept: j.dept || old.dept || '-'});
+  alert(`ยินดีต้อนรับกลับ ${fname} ${lname} — ดึงความก้าวหน้าคืนแล้ว ${n} ขั้น`);
+}
+function finishLogin(p){
   profile = p; store.set('olcProfile', p); showProfile(); renderList(); COURSES.forEach(queueSync);
   if (pendingCourse){ openCourse(pendingCourse); pendingCourse = null; }
+}
+async function lookupName(fname, lname){
+  if (!SUBMIT_URL) return null;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+  try {
+    const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'login', fname, lname}), signal: ac.signal});
+    const j = await r.json();
+    return j.ok ? j : (j.found === undefined ? {found: false} : null);
+  } catch(e){ return null; } finally { clearTimeout(t); }
+}
+// รวมความก้าวหน้าจากเซิร์ฟเวอร์เข้ากับในเครื่อง (ไม่ลบของในเครื่อง) · ขั้นเรียนเปิดตามลำดับ → ขั้นก่อนใบงานที่ส่งแล้ว/ก่อนจำนวนขั้นที่บันทึกไว้ ถือว่าทำแล้ว
+function applyRestore(j){
+  let total = 0;
+  COURSES.forEach(c => {
+    const info = (j.courses || {})[c.id]; if (!info) return;
+    const p = prog(c), f = flatten(c), done = new Set(info.done || []), ws = info.ws || {};
+    let upto = Number(info.steps) || 0;
+    f.forEach((it, i) => { if (it.ws && ws[it.ws]) upto = Math.max(upto, i); });
+    f.forEach((it, i) => {
+      const k = keyOf(it), want = done.has(k) || i < upto;
+      if (it.ws){
+        const s = ws[it.ws];
+        if (s) p[k] = {sent: s.at, status: s.status, comment: s.comment};
+        else if (want && !(p[k] && p[k].sent)) p[k] = {sent: Date.now(), status: 'รอตรวจ', comment: ''};
+      } else if (want && !stepDone(c, it, p)) p[k] = Object.assign({}, p[k], {done: true, quiz: true});
+    });
+    store.set(progKey(c), p);
+    total += counts(c).steps;
+  });
+  return total;
 }
 function editProfile(){
   ['fname','lname','kind','dept'].forEach(k => $(k).value = profile[k] || '');
@@ -349,7 +419,8 @@ async function syncProgress(c){
   try {
     const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
       body: JSON.stringify({action: 'progress', id: profile.id, course: c.id, courseTitle: c.title, fname: profile.fname, lname: profile.lname,
-        kind: profile.kind, dept: profile.dept, steps: k.steps, n: k.n, v: k.v, vn: k.vn, ws: k.ws, wn: k.wn})});
+        kind: profile.kind, dept: profile.dept, steps: k.steps, n: k.n, v: k.v, vn: k.vn, ws: k.ws, wn: k.wn,
+        done: flatten(c).filter(x => stepDone(c, x)).map(keyOf)})});
     const j = await r.json();
     if (j.ok) store.set(sentKey, sig);
   } catch(e){}
@@ -677,6 +748,15 @@ function renderLive(){
 }
 
 if (profile && !profile.id){ profile.id = uid(); store.set('olcProfile', profile); }
+// เปิดในแอป LINE → เด้งไปเบราว์เซอร์จริง (ข้อมูลในเครื่องของเบราว์เซอร์ในแอปหายง่าย) · Facebook/Messenger/IG → แสดงคำเตือน
+(function(){
+  const ua = navigator.userAgent || '';
+  if (/\bLine\//i.test(ua) && !/openExternalBrowser=1/.test(location.search)){
+    const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.replace(u.toString()); return;
+  }
+  if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|\bLine\/|TikTok|musical_ly/i.test(ua)) $('iabWarn').classList.remove('hidden');
+})();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(e){}
 showProfile(); renderList(); renderLive();
 COURSES.forEach(queueSync);   // ผู้เรียนเดิมที่เรียนไว้ก่อนมีกระดาน → ส่งสรุปครั้งแรกตอนเปิดหน้า
 if (location.hash && profile) openCourse(location.hash.slice(1));
