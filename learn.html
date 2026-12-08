@@ -285,7 +285,8 @@ const COURSES = [{
 if (window.MICRO_COURSE){
   const m = window.MICRO_COURSE;
   m.units.forEach(u => u.items = u.items.map(it => typeof it === 'string' ? WS[it] : it).filter(Boolean));
-  COURSES.unshift(m);
+  m.hidden = true;   // ซ้ำกับ "เขียนแบบเทคนิคเบื้องต้น" → ไม่แสดงในรายการ (คนที่เรียนค้างไว้ยังเห็น/เข้าลิงก์ #id ได้)
+  COURSES.push(m);
 }
 // หลักสูตรอื่นที่อยู่ในไฟล์แยก (เช่น learn-files/20103-2004/dt-course.js, 20100-1004/wsm-course.js)
 (window.EXTRA_COURSES || []).forEach(m => {
@@ -370,7 +371,7 @@ function counts(c){
 }
 
 function renderList(){
-  $('courseList').innerHTML = COURSES.map(c => {
+  $('courseList').innerHTML = COURSES.filter(c => !c.hidden || counts(c).steps).map(c => {
     const k = counts(c);
     return `<div class="course" onclick="openCourse('${c.id}')">
       <img src="${c.thumb}" alt="">
