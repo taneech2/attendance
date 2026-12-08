@@ -356,6 +356,7 @@ async function login(){
   btn.disabled = false;
   if (!j){ msg.textContent = '❌ เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'; return; }
   if (!j.found){ msg.textContent = `ไม่พบชื่อ "${fname} ${lname}" — ตรวจตัวสะกดให้เหมือนตอนลงทะเบียน หรือถ้ายังไม่เคยดูคลิป/ส่งงาน ให้ลงทะเบียนใหม่ด้านล่าง`; return; }
+  msg.textContent = '✅ พบข้อมูลเดิมแล้ว';
   const old = store.get('olcProfile', null) || {};
   const n = applyRestore(j);
   finishLogin({id: j.id, fname, lname, kind: j.kind || old.kind || 'ไม่ระบุ', dept: j.dept || old.dept || '-'});
