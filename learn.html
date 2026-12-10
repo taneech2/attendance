@@ -52,6 +52,11 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfc7b8;bord
 @media(max-width:820px){.layout{grid-template-columns:1fr}}
 .player{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden}
 .player.wide{max-width:none;aspect-ratio:16/9}
+.seg{max-width:400px;margin:8px auto 0}
+.player.wide+.seg{max-width:none}
+.seg .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.seg .bar i{display:block;height:100%;width:0;background:var(--or);transition:width .4s linear}
+.seg .st{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;margin-top:4px}
 .player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
 .sl-wrap{background:#0c1726;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .sl-wrap img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#0c1726}
@@ -177,6 +182,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
       <div>
         <div id="videoPane">
           <div class="player" id="playerWrap"><div id="yt"></div></div>
+          <div class="seg hidden" id="segBar"><div class="bar"><i id="segFill"></i></div><div class="st"><b id="segTime">0:00 / 0:00</b><span class="meta hidden" id="segNote">⏱ เวลาของช่วงนี้ · แถบเวลาใน YouTube เป็นของคลิปรวมทั้งเรื่อง</span></div></div>
           <div id="slidePane" class="hidden"></div>
           <p class="now" id="nowTitle"></p>
           <div class="meta" id="nowWatch"></div>
@@ -713,6 +719,8 @@ setInterval(() => {
   const vd = player.getVideoData && player.getVideoData();
   if (vd && vd.video_id && vd.video_id !== vidOf(it)){ lastT = null; return; }
   const t = player.getCurrentTime();
+  if (t < it.s - 2){ player.seekTo(it.s, true); lastT = null; return; }   // กรอออกนอกช่วง → กลับมาช่วงของบทเรียนนี้
+  if (t > it.e + 2){ player.pauseVideo(); player.seekTo(it.e, true); lastT = null; return; }
   if (t < it.s - 1 || t > it.e + 1){ lastT = null; return; }
   const rate = player.getPlaybackRate ? player.getPlaybackRate() : 1;
   const p = prog(course), x = p[keyOf(it)] || {sec: []};
@@ -725,6 +733,20 @@ setInterval(() => {
   if (!was && vDone(course, it, p)){ renderSide(); renderMq(); }
   updateWatch();
 }, 1000);
+// แถบเวลาของ "ช่วงนี้" (คลิปรวมยาว ~47 นาที แถบของ YouTube จึงแทบไม่ขยับและเวลาไม่ตรงกับบทเรียน)
+function updateSeg(){
+  const box = $('segBar'), it = course && flat[cur];
+  if (!it || it.ws || !player || !player.getCurrentTime || $('playerWrap').classList.contains('hidden')){ box.classList.add('hidden'); return; }
+  const vd = player.getVideoData && player.getVideoData();
+  if (vd && vd.video_id && vd.video_id !== vidOf(it)) return;
+  const len = Math.max(1, it.e - it.s), rel = Math.max(0, Math.min(len, (player.getCurrentTime() || it.s) - it.s));
+  box.classList.remove('hidden');
+  $('segFill').style.width = (rel / len * 100).toFixed(1) + '%';
+  $('segTime').textContent = `${fmt(rel)} / ${fmt(len)}`;
+  const d = player.getDuration ? player.getDuration() : 0;
+  $('segNote').classList.toggle('hidden', !(d > len + 30));
+}
+setInterval(updateSeg, 500);
 let fellBack = false;
 (function(){
   const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api';
