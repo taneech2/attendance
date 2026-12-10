@@ -53,6 +53,22 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfc7b8;bord
 .player{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden}
 .player.wide{max-width:none;aspect-ratio:16/9}
 .seg{max-width:400px;margin:8px auto 0}
+.seg .ctl{display:flex;align-items:center;gap:8px}
+.seg .ctl button{flex:none;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}
+.seg .ctl button.bk{background:var(--line);color:var(--tx)}
+.seg .ctl .bar{flex:1;cursor:pointer}
+.cover{z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#fff;font-weight:700;cursor:pointer;padding:16px}
+.cover.idle,.cover.end{background:rgba(13,27,45,.82)}
+.cover.play{background:transparent}
+.cover.off{display:none}
+.cover .big{font-size:56px;line-height:1}
+.cover small{font-weight:400;opacity:.9}
+.cover .again{margin-top:8px;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}
+.todo{background:#fff4e5;border:2px solid var(--or);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:700;font-size:17px}
+.todo small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.todo.ok{background:#ecfdf3;border-color:var(--gr)}
+.btn.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,135,40,.7)}50%{box-shadow:0 0 0 10px rgba(240,135,40,0)}}
 .player.wide+.seg{max-width:none}
 .seg .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
 .seg .bar i{display:block;height:100%;width:0;background:var(--or);transition:width .4s linear}
@@ -181,8 +197,9 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px 14px 30px}
     <div class="layout" style="margin-top:12px">
       <div>
         <div id="videoPane">
-          <div class="player" id="playerWrap"><div id="yt"></div></div>
-          <div class="seg hidden" id="segBar"><div class="bar"><i id="segFill"></i></div><div class="st"><b id="segTime">0:00 / 0:00</b><span class="meta hidden" id="segNote">⏱ เวลาของช่วงนี้ · แถบเวลาใน YouTube เป็นของคลิปรวมทั้งเรื่อง</span></div></div>
+          <div class="todo hidden" id="todo"></div>
+          <div class="player" id="playerWrap"><div id="yt"></div><div class="cover off" id="cover" onclick="coverTap()"></div></div>
+          <div class="seg hidden" id="segBar"><div class="ctl"><button id="btnPlay" onclick="coverTap()">▶ เล่น</button><button class="bk" onclick="back10()">⏪ 10 วิ</button><div class="bar" onclick="seekBar(event)"><i id="segFill"></i></div></div><div class="st"><b id="segTime">0:00 / 0:00</b><span class="meta hidden" id="segNote">⏱ เวลาของช่วงนี้ · แถบเวลาใน YouTube เป็นของคลิปรวมทั้งเรื่อง</span></div></div>
           <div id="slidePane" class="hidden"></div>
           <p class="now" id="nowTitle"></p>
           <div class="meta" id="nowWatch"></div>
@@ -522,7 +539,7 @@ function renderSide(){
 }
 function select(i, user){
   if (!unlocked(course, i)){ if (user) alert('ต้องทำขั้นก่อนหน้าให้เสร็จก่อน'); return; }
-  cur = i; lastT = null;
+  cur = i; lastT = null; coverOff = false; coverMode = '';
   const it = flat[i];
   $('videoPane').classList.toggle('hidden', !!it.ws);
   $('wsPane').classList.toggle('hidden', !it.ws);
@@ -557,14 +574,16 @@ function nextItem(){
   select(cur + 1, true);
 }
 function updateWatch(){
-  const it = flat[cur]; if (!it || it.ws) return;
+  const it = flat[cur]; if (!it || it.ws){ $('todo').classList.add('hidden'); $('btnNext').classList.remove('pulse'); return; }
   const x = prog(course)[keyOf(it)] || {};
   const need = Math.ceil((it.e - it.s) * WATCH_RATIO), got = (x.sec || []).length;
   if (!vidOf(it) && it.slides && it.slides.length){
+    $('todo').classList.add('hidden');
     $('nowWatch').textContent = vDone(course, it) ? (qDone(course, it) ? '✅ ช่วงนี้ผ่านแล้ว' : '✅ ศึกษาสไลด์ครบแล้ว — ตอบคำถามด้านล่างให้ถูกทุกข้อเพื่อไปต่อ')
       : '📖 ศึกษาสไลด์และสรุปบทเรียนด้านบนให้ครบทุกแผ่น แล้วกดปุ่ม "✓ ดูคลิปนี้จบแล้ว" เพื่อเปิดคำถามท้ายช่วง';
     return;
   }
+  updateTodo(it, need, got);
   $('nowWatch').textContent = vDone(course, it) ? (qDone(course, it) ? '✅ คลิปนี้ผ่านแล้ว' : '✅ ดูครบแล้ว — ตอบคำถามด้านล่างให้ถูกทุกข้อเพื่อไปต่อ')
     : `ดูแล้ว ${fmt(Math.min(got, need))} / ${fmt(need)} นาที (ต้องดูอย่างน้อย ${Math.round(WATCH_RATIO*100)}% ของคลิป)`;
 }
@@ -710,7 +729,7 @@ async function refreshStatus(){
 function makePlayer(){
   if (!course || !course.video) return;
   const it = flat.find((x, i) => i === cur && !x.ws) || flat.find(x => !x.ws);
-  player = new YT.Player('yt', {videoId: vidOf(it), playerVars: {start: it.s, end: it.e, rel: 0, playsinline: 1, modestbranding: 1}});
+  player = new YT.Player('yt', {videoId: vidOf(it), playerVars: {start: it.s, end: it.e, rel: 0, playsinline: 1, modestbranding: 1, controls: 0, disablekb: 1, iv_load_policy: 3, fs: 0}});
 }
 window.onYouTubeIframeAPIReady = () => { apiOK = true; if (course && course.video && !player && !flat[cur].ws) makePlayer(); };
 setInterval(() => {
@@ -736,7 +755,7 @@ setInterval(() => {
 // แถบเวลาของ "ช่วงนี้" (คลิปรวมยาว ~47 นาที แถบของ YouTube จึงแทบไม่ขยับและเวลาไม่ตรงกับบทเรียน)
 function updateSeg(){
   const box = $('segBar'), it = course && flat[cur];
-  if (!it || it.ws || !player || !player.getCurrentTime || $('playerWrap').classList.contains('hidden')){ box.classList.add('hidden'); return; }
+  if (!it || it.ws || !player || !player.getCurrentTime || $('playerWrap').classList.contains('hidden')){ box.classList.add('hidden'); setCover(''); return; }
   const vd = player.getVideoData && player.getVideoData();
   if (vd && vd.video_id && vd.video_id !== vidOf(it)) return;
   const len = Math.max(1, it.e - it.s), rel = Math.max(0, Math.min(len, (player.getCurrentTime() || it.s) - it.s));
@@ -745,8 +764,52 @@ function updateSeg(){
   $('segTime').textContent = `${fmt(rel)} / ${fmt(len)}`;
   const d = player.getDuration ? player.getDuration() : 0;
   $('segNote').classList.toggle('hidden', !(d > len + 30));
+  const st = playState(), playing = st === 1 || st === 3;
+  if (playing) coverOff = false;
+  setCover(playing ? 'play' : (st === 0 || rel >= len - 1) ? 'end' : 'idle');
+  $('btnPlay').textContent = playing ? '⏸ หยุด' : '▶ เล่น';
 }
 setInterval(updateSeg, 500);
+// ── บอกให้ชัดว่า "ตอนนี้ต้องทำอะไร" + ปิดปุ่ม/ลิงก์ของ YouTube ด้วยแผ่นปิดของเราเอง (เด็กไม่หลงไปกดคลิปอื่น) ──
+let coverOff = false, coverMode = '';
+function primaryAction(){
+  const it = flat[cur];
+  if (it && it.q && vDone(course, it) && !qDone(course, it)) $('mqPane').scrollIntoView({behavior: 'smooth', block: 'start'});
+  else if (it && stepDone(course, it) && cur < flat.length - 1) nextItem();
+}
+function updateTodo(it, need, got){
+  const box = $('todo');
+  if (fellBack || !vidOf(it)){ box.classList.add('hidden'); return; }
+  const v = vDone(course, it), q = qDone(course, it), last = cur >= flat.length - 1;
+  box.classList.remove('hidden');
+  box.classList.toggle('ok', v && q);
+  box.innerHTML = !v ? `👉 ตอนนี้: ดูคลิปนี้ให้จบ<small>เหลืออีก ${fmt(Math.max(0, need - got))} นาที แล้วจะไปขั้นต่อไปได้ · กดปุ่ม ▶ เล่น ใต้คลิป</small>`
+    : !q ? `👉 ตอนนี้: ตอบคำถามด้านล่าง ↓<small>ตอบให้ถูกทุกข้อ แล้วกดปุ่ม "ส่งคำตอบ"</small>`
+    : last ? '✅ ผ่านช่วงนี้แล้ว<small>ดูรายการด้านข้างว่ามีขั้นไหนยังไม่เสร็จ</small>'
+    : '✅ ผ่านช่วงนี้แล้ว 👉 กดปุ่ม "ถัดไป →" ด้านล่าง';
+  $('btnNext').classList.toggle('pulse', v && q && !last);
+}
+function setCover(mode){
+  const c = $('cover');
+  if (coverOff || !mode){ c.className = 'cover off'; coverMode = ''; return; }
+  if (mode === coverMode) return;
+  coverMode = mode; c.className = 'cover ' + mode;
+  const it = flat[cur], needQ = it && it.q && !qDone(course, it);
+  c.innerHTML = mode === 'idle' ? '<div class="big">▶</div><div>แตะเพื่อดูคลิป</div>'
+    : mode === 'end' ? `<div class="big">✅</div><div>ดูจบช่วงนี้แล้ว</div><small>${needQ ? 'แตะเพื่อไปตอบคำถาม ↓' : 'แตะเพื่อไปขั้นถัดไป →'}</small>
+       <button class="again" onclick="event.stopPropagation(); replaySeg()">🔁 ดูซ้ำ</button>` : '';
+}
+function playState(){ return player && player.getPlayerState ? player.getPlayerState() : -1; }
+function coverTap(){
+  const st = playState();
+  if (st === 1 || st === 3){ player.pauseVideo(); return; }
+  if (coverMode === 'end'){ primaryAction(); return; }
+  player.playVideo();
+  setTimeout(() => { const s2 = playState(); if (s2 !== 1 && s2 !== 3){ coverOff = true; setCover(''); } }, 2500);   // มือถือบางรุ่นต้องแตะที่คลิปเองครั้งแรก
+}
+function replaySeg(){ const it = flat[cur]; player.seekTo(it.s, true); player.playVideo(); }
+function back10(){ const it = flat[cur]; if (!player || !player.getCurrentTime) return; player.seekTo(Math.max(it.s, player.getCurrentTime() - 10), true); }
+function seekBar(e){ const it = flat[cur], r = e.currentTarget.getBoundingClientRect(); if (!player || !player.seekTo) return; player.seekTo(it.s + (it.e - it.s) * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), true); }
 let fellBack = false;
 (function(){
   const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api';
