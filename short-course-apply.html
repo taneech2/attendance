@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ใบสมัครเรียนหลักสูตรวิชาชีพระยะสั้น — วิทยาลัยการอาชีพบุรีรัมย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#1d4ed8;--bg:#f1f5f9;--bd:#cbd5e1;--txt:#0f172a;--mut:#64748b}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);font-size:16px}
+header.top{background:var(--pri);color:#fff;padding:12px 16px}
+header.top h1{margin:0;font-size:20px}
+header.top p{margin:2px 0 0;font-size:14px;opacity:.9}
+.wrap{display:grid;grid-template-columns:minmax(320px,520px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
+.wrap>*{min-width:0}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px;color:var(--pri)}
+label.l{display:block;font-size:14px;color:var(--mut);margin:8px 0 2px}
+input[type=text],input[type=tel],input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid #93c5fd;border-color:var(--pri)}
+.row{display:grid;gap:8px}
+.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}.r4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:480px){.r3,.r4{grid-template-columns:1fr 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips label{border:1px solid var(--bd);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:15px;user-select:none}
+.chips input{display:none}
+.chips label:has(input:checked){background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--pri);color:#fff}
+.btn.sec{background:#e2e8f0;color:var(--txt)}
+.btn.ok{background:#16a34a}
+.btn.red{background:#fee2e2;color:#b91c1c}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.ocrbox{border:2px dashed #93c5fd;background:#eff6ff;border-radius:12px;padding:12px;text-align:center}
+.ocrbox .btns{justify-content:center}
+#ocrStatus{font-size:14px;margin-top:8px;min-height:20px}
+.prog{height:8px;background:#dbeafe;border-radius:99px;overflow:hidden;margin-top:6px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}
+details{margin-top:8px;text-align:left}
+details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid var(--bd);padding:8px;border-radius:8px;max-height:200px;overflow:auto}
+.idok{font-size:13px;margin-top:2px}
+.idok.good{color:#16a34a}.idok.bad{color:#dc2626}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.pvwrap{background:#94a3b8;border-radius:12px;padding:12px;overflow:hidden}
+.pvscale{transform-origin:top left}
+.filled{background:#fef9c3}
+
+/* ======= A4 sheet ======= */
+.sheet{width:210mm;min-height:297mm;height:297mm;background:#fff;color:#000;padding:12mm 13mm 10mm 15mm;
+  font-family:'Sarabun',sans-serif;font-size:11.5pt;line-height:1.55;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.sheet .ln{display:flex;align-items:flex-end;gap:0;white-space:nowrap;margin:1.2mm 0}
+.sheet .f{border-bottom:1px dotted #000;text-align:center;padding:0 1mm;overflow:hidden;white-space:nowrap;text-overflow:clip;min-height:1.45em;font-weight:600;color:#0a2a8a}
+.sheet .g{flex:1}
+.sheet .sp{display:inline-block;width:6mm}
+.sheet .cb{display:inline-flex;align-items:center;justify-content:center;width:4.2mm;height:4.2mm;border:1px solid #000;margin:0 2mm 0 4mm;font-size:10pt;line-height:1;font-weight:700;color:#0a2a8a;flex:none}
+.sheet .hdr{display:grid;grid-template-columns:52% 27% 21%;border:1px solid #000}
+.sheet .hdr>div{padding:1mm 2mm;border-left:1px solid #000}
+.sheet .hdr>div:first-child{border-left:0}
+.sheet .hdr .ln{margin:.4mm 0}
+.sheet h3{text-align:center;margin:3mm 0 0;font-size:15pt;line-height:1.35}
+.sheet .bold{font-weight:700}
+.sheet .titles span{padding:0 .3mm}
+.sheet .titles .on{border:1.3px solid #0a2a8a;border-radius:50%;padding:0 1.2mm;color:#0a2a8a;font-weight:700}
+.sheet .idb{display:inline-flex;align-items:center;margin-left:4mm}
+.sheet .idb b{display:inline-flex;width:7mm;height:7.5mm;border:1px solid #000;align-items:center;justify-content:center;font-size:13pt;color:#0a2a8a;margin-right:1mm}
+.sheet .idb i{font-style:normal;margin:0 1mm 0 0}
+.sheet .para{text-indent:22mm;margin:3mm 0 0;white-space:normal;line-height:1.7}
+.sheet .sign{margin:12mm 0 0 70mm}
+.sheet .boxes{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;border:1px solid #000}
+.sheet .boxes>div{padding:2mm 3mm;min-height:52mm;display:flex;flex-direction:column}
+.sheet .boxes>div+div{border-left:1px solid #000}
+.sheet .boxes .t{text-align:center;font-weight:700}
+.sheet .boxes .cb{margin-left:0}
+.sheet .boxes .end{margin-top:auto}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header.top,.wrap>.formcol,.noprint{display:none!important}
+  .wrap{display:block;padding:0;margin:0;max-width:none}
+  .pvwrap{background:none;padding:0;border-radius:0}
+  .pvscale{transform:none!important;height:auto!important}
+  .sheet{box-shadow:none;margin:0}
+  .filled{background:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📝 ใบสมัครเรียนหลักสูตรวิชาชีพระยะสั้น</h1>
+  <p>วิทยาลัยการอาชีพบุรีรัมย์ — กรอกข้อมูล (หรือถ่ายรูปบัตรประชาชน) แล้วกด “พิมพ์ใบสมัคร”</p>
+</header>
+
+<div class="wrap">
+<!-- ================= FORM ================= -->
+<div class="formcol">
+
+  <div class="card">
+    <h2>① ถ่ายรูปบัตรประชาชน / ทะเบียนบ้าน (ไม่บังคับ)</h2>
+    <div class="ocrbox">
+      <div class="btns">
+        <label class="btn">📷 ถ่ายรูป / เลือกรูป<input id="ocrFile" type="file" accept="image/*" capture="environment" hidden></label>
+      </div>
+      <div class="prog" id="ocrProg"><i></i></div>
+      <div id="ocrStatus">ระบบจะอ่านตัวหนังสือแล้วกรอกให้อัตโนมัติ — <b>ตรวจทานทุกช่องอีกครั้ง</b></div>
+      <p class="note">🔒 รูปอ่านในเครื่องของท่านเท่านั้น ไม่ถูกส่งขึ้นอินเทอร์เน็ต · ถ่ายให้บัตรเต็มกรอบ แสงพอ ไม่มีแสงสะท้อน</p>
+      <details id="ocrRawBox" hidden><summary>ข้อความที่อ่านได้</summary><pre id="ocrRaw"></pre></details>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② ข้อมูลวิชาที่สมัคร</h2>
+    <label class="l">วิชา</label><input type="text" data-k="subject">
+    <div class="row r2">
+      <div><label class="l">รหัสวิชา</label><input type="text" data-k="code"></div>
+      <div><label class="l">จำนวน (ชั่วโมง)</label><input type="text" data-k="hours" inputmode="numeric"></div>
+    </div>
+    <div class="row r2">
+      <div><label class="l">ครูผู้สอน</label><input type="text" data-k="teacher"></div>
+      <div><label class="l">ครูผู้สอน (คนที่ 2)</label><input type="text" data-k="teacher2"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>③ ข้อมูลผู้สมัคร</h2>
+    <label class="l">คำนำหน้า</label>
+    <div class="chips" data-radio="title">
+      <label><input type="radio" name="title" value="เด็กชาย">เด็กชาย</label>
+      <label><input type="radio" name="title" value="เด็กหญิง">เด็กหญิง</label>
+      <label><input type="radio" name="title" value="นาย">นาย</label>
+      <label><input type="radio" name="title" value="นาง">นาง</label>
+      <label><input type="radio" name="title" value="นางสาว">นางสาว</label>
+    </div>
+    <div class="row r2">
+      <div><label class="l">ชื่อ</label><input type="text" data-k="fname"></div>
+      <div><label class="l">นามสกุล</label><input type="text" data-k="lname"></div>
+    </div>
+    <label class="l">เลขประจำตัวประชาชน 13 หลัก</label>
+    <input type="text" data-k="idno" inputmode="numeric" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x">
+    <div class="idok" id="idok"></div>
+    <div class="row r4">
+      <div><label class="l">เชื้อชาติ</label><input type="text" data-k="race"></div>
+      <div><label class="l">สัญชาติ</label><input type="text" data-k="nation"></div>
+      <div><label class="l">ศาสนา</label><input type="text" data-k="religion"></div>
+      <div><label class="l">หมู่เลือด</label><select data-k="blood"><option></option><option>A</option><option>B</option><option>AB</option><option>O</option></select></div>
+    </div>
+    <label class="l">เพศ</label>
+    <div class="chips"><label><input type="radio" name="sex" value="ชาย">ชาย</label><label><input type="radio" name="sex" value="หญิง">หญิง</label></div>
+    <label class="l">วันเกิด</label>
+    <div class="row r3">
+      <select data-k="bd"><option value="">วันที่</option></select>
+      <select data-k="bm"><option value="">เดือน</option></select>
+      <input type="text" data-k="by" inputmode="numeric" maxlength="4" placeholder="พ.ศ. เช่น 2550">
+    </div>
+    <p class="note" id="ageNote"></p>
+  </div>
+
+  <div class="card">
+    <h2>④ อาชีพและจุดประสงค์</h2>
+    <label class="l">ปัจจุบันประกอบอาชีพ</label>
+    <div class="chips">
+      <label><input type="radio" name="job" value="รับราชการ">รับราชการ</label>
+      <label><input type="radio" name="job" value="ลูกจ้าง">ลูกจ้าง</label>
+      <label><input type="radio" name="job" value="อาชีพส่วนตัว">อาชีพส่วนตัว</label>
+      <label><input type="radio" name="job" value="กำลังศึกษา">กำลังศึกษา</label>
+      <label><input type="radio" name="job" value="อื่นๆ">อื่น ๆ</label>
+    </div>
+    <input type="text" data-k="jobOther" placeholder="อื่น ๆ (โปรดระบุ)" style="margin-top:6px">
+    <div class="row r2">
+      <div><label class="l">ชื่อสถานที่ทำงาน / สถานศึกษา</label><input type="text" data-k="workplace"></div>
+      <div><label class="l">จังหวัด</label><input type="text" data-k="workprov"></div>
+    </div>
+    <label class="l">จุดประสงค์ที่สมัครเรียน (เลือกได้หลายข้อ)</label>
+    <div class="chips">
+      <label><input type="checkbox" name="aim" value="อาชีพ">เพื่อประกอบอาชีพ</label>
+      <label><input type="checkbox" name="aim" value="ชีวิต">เพื่อใช้ในชีวิตประจำวัน</label>
+      <label><input type="checkbox" name="aim" value="ความรู้">เพื่อประดับความรู้</label>
+      <label><input type="checkbox" name="aim" value="ศึกษาต่อ">เพื่อศึกษาต่อ</label>
+      <label><input type="checkbox" name="aim" value="อื่นๆ">อื่น ๆ</label>
+    </div>
+    <input type="text" data-k="aimOther" placeholder="อื่น ๆ (โปรดระบุ)" style="margin-top:6px">
+  </div>
+
+  <div class="card">
+    <h2>⑤ ที่อยู่ตามทะเบียนบ้าน / บัตรประชาชน</h2>
+    <div class="row r3">
+      <div><label class="l">บ้านเลขที่</label><input type="text" data-k="h1"></div>
+      <div><label class="l">หมู่ที่</label><input type="text" data-k="m1" inputmode="numeric"></div>
+      <div><label class="l">ถนน</label><input type="text" data-k="r1"></div>
+    </div>
+    <div class="row r3">
+      <div><label class="l">ตำบล</label><input type="text" data-k="t1"></div>
+      <div><label class="l">อำเภอ</label><input type="text" data-k="a1"></div>
+      <div><label class="l">จังหวัด</label><input type="text" data-k="p1"></div>
+    </div>
+    <label class="l">โทรศัพท์</label><input type="tel" data-k="tel1" inputmode="tel">
+  </div>
+
+  <div class="card">
+    <h2>⑥ ที่อยู่ที่สามารถติดต่อได้</h2>
+    <div class="chips"><label><input type="checkbox" id="same">ใช้ที่อยู่เดียวกับทะเบียนบ้าน</label></div>
+    <div id="addr2">
+      <div class="row r3">
+        <div><label class="l">บ้านเลขที่</label><input type="text" data-k="h2"></div>
+        <div><label class="l">หมู่ที่</label><input type="text" data-k="m2" inputmode="numeric"></div>
+        <div><label class="l">ถนน</label><input type="text" data-k="r2"></div>
+      </div>
+      <div class="row r3">
+        <div><label class="l">ตำบล</label><input type="text" data-k="t2"></div>
+        <div><label class="l">อำเภอ</label><input type="text" data-k="a2"></div>
+        <div><label class="l">จังหวัด</label><input type="text" data-k="p2"></div>
+      </div>
+      <label class="l">โทรศัพท์</label><input type="tel" data-k="tel2" inputmode="tel">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="btns">
+      <button class="btn ok" onclick="doPrint()">🖨️ พิมพ์ใบสมัคร / บันทึก PDF</button>
+      <button class="btn red" onclick="clearAll()">🗑️ ล้างข้อมูล</button>
+    </div>
+    <p class="note">ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น (กลับมาแก้ได้) · ใช้เครื่องสาธารณะ กด “ล้างข้อมูล” หลังพิมพ์ทุกครั้ง · พิมพ์แล้ว<b>ลงลายมือชื่อด้วยปากกา</b> แนบสำเนาบัตร/ทะเบียนบ้าน</p>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary><b>👨‍🏫 สำหรับครู: สร้างลิงก์ประจำวิชา</b></summary>
+      <p class="note">กรอกข้อมูลวิชาในข้อ ② ก่อน แล้วกดปุ่ม — ผู้สมัครที่เปิดลิงก์นี้จะมีชื่อวิชา/รหัส/ชั่วโมง/ครูกรอกไว้ให้แล้ว (เอาไปทำ QR Code ติดหน้าห้องได้)</p>
+      <div class="btns"><button class="btn sec" onclick="makeLink()">🔗 สร้างลิงก์</button></div>
+      <input type="text" id="courseLink" readonly style="margin-top:8px">
+    </details>
+  </div>
+</div>
+
+<!-- ================= PREVIEW ================= -->
+<div class="pvcol">
+  <div class="sticky noprint btns"><button class="btn ok" onclick="doPrint()">🖨️ พิมพ์ใบสมัคร</button><span class="note" style="align-self:center">ตัวอย่างก่อนพิมพ์ (A4)</span></div>
+  <div class="pvwrap" id="pvwrap"><div class="pvscale" id="pvscale">
+  <div class="sheet" id="sheet">
+    <div class="hdr">
+      <div>
+        <div class="ln">วิชา<span class="f g" data-o="subject"></span></div>
+        <div class="ln">จำนวน<span class="f g" data-o="hours"></span>ชั่วโมง</div>
+        <div class="ln">รหัสวิชา<span class="f g" data-o="code"></span></div>
+      </div>
+      <div>
+        <div class="ln">ครูผู้สอน<span class="f g" data-o="teacher"></span></div>
+        <div class="ln"><span class="f g" data-o="teacher2"></span></div>
+        <div class="ln"><span class="f g"></span></div>
+      </div>
+      <div>
+        <div class="ln">รหัสประจำตัว</div>
+        <div class="ln"><span class="f g"></span></div>
+        <div class="ln"><span class="f g"></span></div>
+      </div>
+    </div>
+
+    <h3>ใบสมัครเรียนหลักสูตรวิชาชีพระยะสั้น<br>วิทยาลัยการอาชีพบุรีรัมย์</h3>
+    <div class="bold" style="margin-top:3mm;font-size:12.5pt">กรุณากรอกข้อมูลด้วยตัวบรรจงให้ชัดเจน</div>
+
+    <div class="ln">ชื่อ-สกุล&nbsp;<span class="titles">(<span data-t="เด็กชาย">เด็กชาย</span>/<span data-t="เด็กหญิง">เด็กหญิง</span>/<span data-t="นาย">นาย</span>/<span data-t="นาง">นาง</span>/<span data-t="นางสาว">นางสาว</span>)</span>
+      <span class="f" style="width:58mm" data-o="fname"></span>นามสกุล<span class="f g" data-o="lname"></span></div>
+    <div class="ln">เชื้อชาติ<span class="f" style="width:22mm" data-o="race"></span>สัญชาติ<span class="f" style="width:22mm" data-o="nation"></span>ศาสนา<span class="f" style="width:22mm" data-o="religion"></span>หมู่เลือด<span class="f g" data-o="blood"></span>เพศ<span class="cb" data-c="sex=ชาย"></span>ชาย<span class="cb" data-c="sex=หญิง"></span>หญิง</div>
+    <div class="ln">เกิดวันที่<span class="f" style="width:18mm" data-o="bd"></span>เดือน<span class="f" style="width:34mm" data-o="bmName"></span>พ.ศ.<span class="f" style="width:22mm" data-o="by"></span>อายุ<span class="f g" data-o="ageY"></span>ปี<span class="f g" data-o="ageM"></span>เดือน</div>
+    <div class="ln" style="align-items:center;margin:2mm 0">รหัสประจำตัวประชาชน<span class="idb" id="idBoxes"></span></div>
+    <div class="ln">ปัจจุบันประกอบอาชีพ<span class="cb" data-c="job=รับราชการ"></span>รับราชการ<span class="cb" data-c="job=ลูกจ้าง"></span>ลูกจ้าง<span class="cb" data-c="job=อาชีพส่วนตัว"></span>อาชีพส่วนตัว<span class="cb" data-c="job=กำลังศึกษา"></span>กำลังศึกษา</div>
+    <div class="ln" style="padding-left:30mm"><span class="cb" data-c="job=อื่นๆ"></span>อื่น ๆ<span class="f g" data-o="jobOther"></span>(โปรดระบุ)</div>
+    <div class="ln">ชื่อสถานที่ทำงานหรือสถานศึกษา<span class="f g" data-o="workplace"></span>จังหวัด<span class="f" style="width:40mm" data-o="workprov"></span></div>
+    <div class="ln">จุดประสงค์ที่สมัครเรียน<span class="cb" data-c="aim=อาชีพ"></span>เพื่อประกอบอาชีพ<span class="cb" data-c="aim=ชีวิต"></span>เพื่อใช้ในชีวิตประจำวัน<span class="cb" data-c="aim=ความรู้"></span>เพื่อประดับความรู้</div>
+    <div class="ln" style="padding-left:33mm"><span class="cb" data-c="aim=ศึกษาต่อ"></span>เพื่อศึกษาต่อ<span class="cb" data-c="aim=อื่นๆ"></span>อื่น ๆ<span class="f g" data-o="aimOther"></span>(โปรดระบุ)</div>
+    <div class="ln">ที่อยู่ตามสำเนาทะเบียนบ้านหรือบัตรประจำตัวประชาชน&nbsp; บ้านเลขที่<span class="f" style="width:20mm" data-o="h1"></span>หมู่ที่<span class="f" style="width:10mm" data-o="m1"></span>ถนน<span class="f g" data-o="r1"></span></div>
+    <div class="ln">ตำบล<span class="f g" data-o="t1"></span>อำเภอ<span class="f g" data-o="a1"></span>จังหวัด<span class="f g" data-o="p1"></span>โทรศัพท์<span class="f g" data-o="tel1"></span></div>
+    <div class="ln">ที่อยู่ที่สามารถติดต่อได้<span class="g"></span>บ้านเลขที่<span class="f" style="width:20mm" data-o="h2"></span>หมู่ที่<span class="f" style="width:10mm" data-o="m2"></span>ถนน<span class="f" style="width:50mm" data-o="r2"></span></div>
+    <div class="ln">ตำบล<span class="f g" data-o="t2"></span>อำเภอ<span class="f g" data-o="a2"></span>จังหวัด<span class="f g" data-o="p2"></span>โทรศัพท์<span class="f g" data-o="tel2"></span></div>
+
+    <div class="para">ขอรับรองว่า ข้อความข้างต้นเป็นความจริงทุกประการ และได้ทราบระเบียบของวิทยาลัยอย่างเข้าใจและจะปฏิบัติตามระเบียบข้อบังคับโดยเคร่งครัด</div>
+
+    <div class="sign">
+      <div class="ln">ลงชื่อ<span class="f" style="width:62mm"></span>ผู้สมัคร</div>
+      <div class="ln" style="padding-left:6mm">(<span class="f" style="width:62mm" data-o="fullname"></span>)</div>
+    </div>
+
+    <div class="boxes">
+      <div>
+        <div class="t">เจ้าหน้าที่ตรวจหลักฐาน</div>
+        <div class="ln"><span class="cb"></span>สำเนาบัตรประจำตัวประชาชน</div>
+        <div class="ln"><span class="cb"></span>สำเนาทะเบียนบ้าน</div>
+        <div class="ln"><span class="cb"></span>ใบรับรองผลการเรียน</div>
+        <div class="end">
+          <div class="ln"><span class="f g"></span>เจ้าหน้าที่</div>
+          <div class="ln"><span class="f g"></span>/<span class="f g"></span>/<span class="f g"></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="t">เจ้าหน้าที่งานการเงิน</div>
+        <div class="ln"><span class="cb"></span>ค่าบำรุงการศึกษา</div>
+        <div class="ln"><span class="cb"></span>ตามใบเสร็จรับเงิน เล่มที่<span class="f g"></span>เลขที่<span class="f g"></span></div>
+        <div class="end">
+          <div class="ln"><span class="f g"></span>เจ้าหน้าที่</div>
+          <div class="ln"><span class="f g"></span>/<span class="f g"></span>/<span class="f g"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div></div>
+</div>
+</div>
+
+<script>
+const LS='shortCourseApply_v1';
+const MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MABBR=['มค','กพ','มีค','เมย','พค','มิย','กค','สค','กย','ตค','พย','ธค'];
+const COURSE_KEYS=['subject','code','hours','teacher','teacher2'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+// fill selects
+const bdSel=$('[data-k=bd]'), bmSel=$('[data-k=bm]');
+for(let i=1;i<=31;i++) bdSel.add(new Option(i,i));
+MONTHS.forEach((m,i)=>bmSel.add(new Option(m,i+1)));
+
+// ---------- state ----------
+function getData(){
+  const d={};
+  $$('[data-k]').forEach(el=>d[el.dataset.k]=el.value.trim());
+  d.title=($('input[name=title]:checked')||{}).value||'';
+  d.sex=($('input[name=sex]:checked')||{}).value||'';
+  d.job=($('input[name=job]:checked')||{}).value||'';
+  d.aim=$$('input[name=aim]:checked').map(x=>x.value);
+  d.same=$('#same').checked;
+  return d;
+}
+function setData(d){
+  $$('[data-k]').forEach(el=>{ if(d[el.dataset.k]!=null) el.value=d[el.dataset.k]; });
+  ['title','sex','job'].forEach(n=>$$(`input[name=${n}]`).forEach(x=>x.checked=(x.value===d[n])));
+  if(d.aim) $$('input[name=aim]').forEach(x=>x.checked=d.aim.includes(x.value));
+  if(d.same!=null) $('#same').checked=d.same;
+}
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(getData())); }catch(e){} }
+
+// ---------- ID ----------
+const idDigits=s=>(s||'').replace(/\D/g,'');
+function idValid(s){ const n=idDigits(s); if(n.length!==13) return false;
+  let sum=0; for(let i=0;i<12;i++) sum+=+n[i]*(13-i); return (11-sum%11)%10===+n[12]; }
+function fmtId(n){ n=idDigits(n).slice(0,13); const p=[1,4,5,2,1]; let o=[],i=0;
+  for(const L of p){ if(i>=n.length) break; o.push(n.slice(i,i+L)); i+=L; } return o.join('-'); }
+
+// ---------- age ----------
+function calcAge(d,m,yBE){
+  if(!d||!m||!yBE||yBE<2400) return null;
+  const b=new Date(yBE-543,m-1,d), t=new Date();
+  let mo=(t.getFullYear()-b.getFullYear())*12+(t.getMonth()-b.getMonth());
+  if(t.getDate()<b.getDate()) mo--;
+  if(mo<0||mo>1500) return null;
+  return {y:Math.floor(mo/12),m:mo%12};
+}
+
+// ---------- render preview ----------
+function render(){
+  const d=getData();
+  if(d.same){ ['h','m','r','t','a','p'].forEach(k=>d[k+'2']=d[k+'1']); d.tel2=d.tel1; }
+  $('#addr2').style.display=d.same?'none':'';
+  d.bmName=d.bm?MONTHS[d.bm-1]:'';
+  const age=calcAge(+d.bd,+d.bm,+d.by);
+  d.ageY=age?age.y:''; d.ageM=age?age.m:'';
+  $('#ageNote').textContent=age?`อายุ ${age.y} ปี ${age.m} เดือน (คำนวณอัตโนมัติ)`:'';
+  d.fullname=[d.title+d.fname,d.lname].filter(Boolean).join(' ').trim();
+  if(d.job!=='อื่นๆ') d.jobOther=d.jobOther||'';
+  $$('#sheet [data-o]').forEach(el=>{ const v=d[el.dataset.o]; el.textContent=(v===undefined||v===null)?'':v; fit(el); });
+  $$('#sheet [data-t]').forEach(el=>el.classList.toggle('on',el.dataset.t===d.title));
+  $$('#sheet [data-c]').forEach(el=>{ const [k,v]=el.dataset.c.split('=');
+    const on=Array.isArray(d[k])?d[k].includes(v):d[k]===v; el.textContent=on?'✓':''; });
+  // ID boxes
+  const n=idDigits(d.idno), grp=[1,4,5,2,1]; let h='',i=0;
+  grp.forEach((L,gi)=>{ for(let j=0;j<L;j++,i++) h+=`<b>${n[i]||''}</b>`; if(gi<4) h+='<i>-</i>'; });
+  $('#idBoxes').innerHTML=h;
+  const ok=$('#idok');
+  if(!n){ ok.textContent=''; } else if(n.length<13){ ok.textContent=`กรอกแล้ว ${n.length}/13 หลัก`; ok.className='idok bad'; }
+  else if(idValid(n)){ ok.textContent='✓ เลขบัตรถูกต้อง'; ok.className='idok good'; }
+  else { ok.textContent='✗ เลขบัตรไม่ถูกต้อง กรุณาตรวจสอบ'; ok.className='idok bad'; }
+  save();
+}
+// shrink text to fit its dotted line
+function fit(el){
+  el.style.fontSize='';
+  if(!el.textContent) return;
+  let fs=100; while(el.scrollWidth>el.clientWidth+1 && fs>55){ fs-=5; el.style.fontSize=fs+'%'; }
+}
+
+// scale preview to column width
+function scalePreview(){
+  const wrap=$('#pvwrap'), sc=$('#pvscale'), sh=$('#sheet');
+  const s=Math.min(1,(wrap.clientWidth-24)/sh.offsetWidth);
+  sc.style.transform=`scale(${s})`; sc.style.height=(sh.offsetHeight*s)+'px';
+}
+
+function doPrint(){
+  const d=getData(), miss=[];
+  if(!d.fname||!d.lname) miss.push('ชื่อ-นามสกุล');
+  if(!d.title) miss.push('คำนำหน้า');
+  if(idDigits(d.idno).length&&!idValid(d.idno)) miss.push('เลขบัตรประชาชน (ไม่ถูกต้อง)');
+  if(miss.length && !confirm('ยังไม่ได้กรอก: '+miss.join(', ')+'\nต้องการพิมพ์เลยหรือไม่?')) return;
+  window.print();
+}
+function clearAll(){
+  if(!confirm('ล้างข้อมูลผู้สมัครทั้งหมดในเครื่องนี้? (ข้อมูลวิชายังอยู่)')) return;
+  const d=getData(), keep={}; COURSE_KEYS.forEach(k=>keep[k]=d[k]);
+  $$('[data-k]').forEach(el=>el.value=''); $$('input[type=radio],input[type=checkbox]').forEach(x=>x.checked=false);
+  setData(keep); $('#ocrRawBox').hidden=true; $('#ocrRaw').textContent=''; render();
+}
+function makeLink(){
+  const d=getData(), u=new URL(location.href.split('?')[0]);
+  COURSE_KEYS.forEach(k=>{ if(d[k]) u.searchParams.set(k,d[k]); });
+  const inp=$('#courseLink'); inp.value=u.toString(); inp.select();
+  navigator.clipboard?.writeText(u.toString()).then(()=>alert('คัดลอกลิงก์แล้ว'));
+}
+
+// ---------- events ----------
+document.addEventListener('input',e=>{
+  if(e.target.dataset.k==='idno'){ const pos=e.target.value; e.target.value=fmtId(pos); }
+  render();
+});
+document.addEventListener('change',render);
+window.addEventListener('resize',scalePreview);
+window.addEventListener('beforeprint',()=>$$('.filled').forEach(x=>x.classList.remove('filled')));
+
+// ---------- OCR (Tesseract.js, runs in browser) ----------
+let tessLoading=null;
+function loadTess(){
+  if(window.Tesseract) return Promise.resolve();
+  return tessLoading||(tessLoading=new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload=ok; s.onerror=()=>{tessLoading=null;no(new Error('โหลดตัวอ่านไม่ได้ ตรวจสอบอินเทอร์เน็ต'));};
+    document.head.appendChild(s);
+  }));
+}
+function prepImage(file){
+  return new Promise((ok,no)=>{
+    const img=new Image(); img.onload=()=>{
+      const W=Math.min(2200,Math.max(1600,img.width)), sc=W/img.width;
+      const c=document.createElement('canvas'); c.width=W; c.height=Math.round(img.height*sc);
+      const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
+      const id=x.getImageData(0,0,c.width,c.height), p=id.data;
+      for(let i=0;i<p.length;i+=4){ let g=.299*p[i]+.587*p[i+1]+.114*p[i+2]; g=(g-128)*1.5+128; g=g<0?0:g>255?255:g; p[i]=p[i+1]=p[i+2]=g; }
+      x.putImageData(id,0,0); URL.revokeObjectURL(img.src); ok(c);
+    }; img.onerror=()=>no(new Error('เปิดรูปไม่ได้')); img.src=URL.createObjectURL(file);
+  });
+}
+$('#ocrFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const st=$('#ocrStatus'), pg=$('#ocrProg'), bar=pg.querySelector('i');
+  pg.style.display='block'; bar.style.width='3%';
+  try{
+    st.textContent='⏳ กำลังเตรียมตัวอ่าน (ครั้งแรกอาจใช้เวลา 10–30 วินาที)…';
+    await loadTess();
+    const canvas=await prepImage(f);
+    const r=await Tesseract.recognize(canvas,'tha+eng',{logger:m=>{
+      if(m.status==='recognizing text'){ bar.style.width=(10+m.progress*90)+'%'; st.textContent=`🔎 กำลังอ่านตัวหนังสือ ${Math.round(m.progress*100)}%`; }
+      else if(m.progress!=null){ bar.style.width=(m.progress*10)+'%'; }
+    }});
+    const text=r.data.text||'';
+    $('#ocrRaw').textContent=text; $('#ocrRawBox').hidden=false;
+    const got=parseThai(text), n=applyParsed(got);
+    bar.style.width='100%';
+    st.innerHTML=n?`✅ กรอกให้แล้ว ${n} ช่อง (ช่องสีเหลือง) — <b>กรุณาตรวจทานให้ถูกต้อง</b>`:'⚠️ อ่านข้อมูลไม่ได้ ลองถ่ายใหม่ให้ชัดขึ้น หรือกรอกเอง';
+  }catch(err){ st.textContent='❌ '+err.message; }
+  e.target.value='';
+  setTimeout(()=>pg.style.display='none',1500);
+});
+
+function parseThai(raw){
+  const g={};
+  const T=raw.replace(/[|‘’“”"]/g,' ').replace(/[ \t]+/g,' ');
+  const flat=T.replace(/\n/g,' ');
+  // 13-digit ID (allow spaces/dashes between digits)
+  const cands=(flat.match(/\d(?:[\s\-.]*\d){12}/g)||[]).map(idDigits).filter(x=>x.length===13);
+  g.idno=cands.find(idValid)||cands[0];
+  // title + name
+  const tm=flat.match(/(นางสาว|น\.?\s?ส\.?|เด็กชาย|ด\.?\s?ช\.?|เด็กหญิง|ด\.?\s?ญ\.?|นาย|นาง)\s*([ก-๙]{2,})\s+([ก-๙]{2,})/);
+  if(tm){
+    let t=tm[1].replace(/[\s.]/g,'');
+    t={'นส':'นางสาว','ดช':'เด็กชาย','ดญ':'เด็กหญิง'}[t]||t;
+    g.title=t; g.fname=tm[2]; g.lname=tm[3];
+    g.sex=/^(นาย|เด็กชาย)$/.test(t)?'ชาย':'หญิง';
+  }
+  // birth date: prefer the one after "เกิด"
+  const dateRe=/(\d{1,2})\s*([ก-๙]{1,4}\.?\s?[ก-๙]{0,3}\.?|[ก-๙]{4,12})\s*(2[45]\d\d)/g;
+  const after=flat.split(/เกิด/)[1]||flat;
+  let dm, best=null;
+  while((dm=dateRe.exec(after))){ const mi=monthIdx(dm[2]); if(mi>=0){ best={d:+dm[1],m:mi+1,y:+dm[3]}; break; } }
+  if(best&&best.d<=31){ g.bd=String(best.d); g.bm=String(best.m); g.by=String(best.y); }
+  // religion
+  const rm=flat.match(/ศาสนา\s*([ก-๙]{2,})/); if(rm) g.religion=rm[1];
+  // address
+  const am=T.match(/(?:ที่อยู่|บ้านเลขที่)\s*([\s\S]{5,160}?)(?:วันออกบัตร|ออกบัตร|Date|$)/);
+  const A=(am?am[1]:flat).replace(/\n/g,' ');
+  const hn=A.match(/^\s*(\d+(?:\/\d+)?)/)||A.match(/บ้านเลขที่\s*(\d+(?:\/\d+)?)/); if(hn) g.h1=hn[1];
+  const mo=A.match(/(?:หมู่ที่|หมู่|ม\.)\s*(\d{1,2})/); if(mo) g.m1=mo[1];
+  const rd=A.match(/(?:ถนน|ถ\.)\s*([ก-๙0-9]{2,})/); if(rd) g.r1=rd[1];
+  const tb=A.match(/(?:ตำบล|แขวง|ต\.)\s*([ก-๙]{2,})/); if(tb) g.t1=tb[1];
+  const ap=A.match(/(?:อำเภอ|เขต|อ\.)\s*([ก-๙]{2,})/); if(ap) g.a1=ap[1];
+  const pv=A.match(/(?:จังหวัด|จ\.)\s*([ก-๙]{2,})/); if(pv) g.p1=pv[1];
+  if(g.idno){ g.race=g.race||'ไทย'; g.nation=g.nation||'ไทย'; }
+  return g;
+}
+function monthIdx(s){
+  const k=s.replace(/[\s.]/g,'');
+  let i=MABBR.indexOf(k); if(i>=0) return i;
+  i=MONTHS.findIndex(m=>m===k||m.startsWith(k)&&k.length>=4); return i;
+}
+function applyParsed(g){
+  let n=0;
+  for(const [k,v] of Object.entries(g)){
+    if(!v) continue;
+    if(['title','sex'].includes(k)){
+      const r=$(`input[name=${k}][value="${v}"]`); if(r&&!$(`input[name=${k}]:checked`)){ r.checked=true; n++; }
+      continue;
+    }
+    const el=$(`[data-k=${k}]`); if(!el||el.value.trim()) continue; // don't overwrite typed data
+    el.value=k==='idno'?fmtId(v):v;
+    if(el.value){ el.classList.add('filled'); n++; }
+  }
+  render(); return n;
+}
+document.addEventListener('focusin',e=>e.target.classList?.remove('filled'));
+
+// ---------- init ----------
+try{ const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s) setData(s); }catch(e){}
+const qp=new URLSearchParams(location.search);
+COURSE_KEYS.forEach(k=>{ if(qp.get(k)) $(`[data-k=${k}]`).value=qp.get(k); });
+render();
+document.fonts?.ready.then(()=>{ render(); scalePreview(); });
+scalePreview();
+</script>
+</body>
+</html>
