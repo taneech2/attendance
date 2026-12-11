@@ -198,7 +198,7 @@ function render(){
   $$('#sheet [data-c]').forEach(el=>{ const [k,v]=el.dataset.c.split('='); const on=d[k]===v;
     el.classList.toggle('on',on); if(!el.classList.contains('r')) el.textContent=on?'✓':''; });
   $$('#sheet [data-boxes]').forEach(el=>{ const n=digits(d[el.dataset.boxes]), g=el.dataset.g.split(',').map(Number); let h='',i=0;
-    g.forEach((L,gi)=>{ for(let j=0;j<L;j++,i++) h+=`<b>${n[i]||''}</b>`; if(gi<g.length-1) h+='<i>-</i>'; }); el.innerHTML=h; });
+    g.forEach((L,gi)=>{ for(let j=0;j<L;j++,i++) h+=`<b><em>${n[i]||''}</em></b>`; if(gi<g.length-1) h+='<i>-</i>'; }); el.innerHTML=h; });
   const pb=$('#photoBox'); pb.innerHTML=photo?`<img src="${photo}" alt="">`:'รูปถ่าย';
   $('#photoPv').innerHTML=photo?`<img src="${photo}" alt="">`:'ไม่มีรูป';
   const n=digits(d.idno), ok=$('#idok');

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ใบสมัครเรียนหลักสูตรวิชาชีพระยะสั้น — วิทยาลัยการอาชีพบุรีรัมย์</title>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Sriracha&display=swap" rel="stylesheet">
 <style>
-:root{--pri:#1d4ed8;--bg:#f1f5f9;--bd:#cbd5e1;--txt:#0f172a;--mut:#64748b}
+:root{--ink:#13246e;--pri:#1d4ed8;--bg:#f1f5f9;--bd:#cbd5e1;--txt:#0f172a;--mut:#64748b}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);font-size:16px}
 header.top{background:var(--pri);color:#fff;padding:12px 16px}
@@ -51,10 +51,10 @@ details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid
 .sheet{width:210mm;min-height:297mm;height:297mm;background:#fff;color:#000;padding:12mm 13mm 10mm 15mm;
   font-family:'Sarabun',sans-serif;font-size:11.5pt;line-height:1.55;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .sheet .ln{display:flex;align-items:flex-end;gap:0;white-space:nowrap;margin:1.2mm 0}
-.sheet .f{border-bottom:1px dotted #000;text-align:center;padding:0 1mm;overflow:hidden;white-space:nowrap;text-overflow:clip;min-height:1.45em;font-weight:600;color:#0a2a8a}
+.sheet .f{border-bottom:1px dotted #000;text-align:center;padding:0 1mm;overflow:hidden;white-space:nowrap;text-overflow:clip;min-height:1.45em;font-weight:600;color:var(--ink)}
 .sheet .g{flex:1}
 .sheet .sp{display:inline-block;width:6mm}
-.sheet .cb{display:inline-flex;align-items:center;justify-content:center;width:4.2mm;height:4.2mm;border:1px solid #000;margin:0 2mm 0 4mm;font-size:10pt;line-height:1;font-weight:700;color:#0a2a8a;flex:none}
+.sheet .cb{display:inline-flex;align-items:center;justify-content:center;width:4.2mm;height:4.2mm;border:1px solid #000;margin:0 2mm 0 4mm;font-size:10pt;line-height:1;font-weight:700;color:var(--ink);flex:none}
 .sheet .hdr{display:grid;grid-template-columns:52% 27% 21%;border:1px solid #000}
 .sheet .hdr>div{padding:1mm 2mm;border-left:1px solid #000}
 .sheet .hdr>div:first-child{border-left:0}
@@ -62,9 +62,9 @@ details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid
 .sheet h3{text-align:center;margin:3mm 0 0;font-size:15pt;line-height:1.35}
 .sheet .bold{font-weight:700}
 .sheet .titles span{padding:0 .3mm}
-.sheet .titles .on{border:1.3px solid #0a2a8a;border-radius:50%;padding:0 1.2mm;color:#0a2a8a;font-weight:700}
+.sheet .titles .on{border:1.3px solid var(--ink);border-radius:50%;padding:0 1.2mm;color:var(--ink);font-weight:700}
 .sheet .idb{display:inline-flex;align-items:center;margin-left:4mm}
-.sheet .idb b{display:inline-flex;width:7mm;height:7.5mm;border:1px solid #000;align-items:center;justify-content:center;font-size:13pt;color:#0a2a8a;margin-right:1mm}
+.sheet .idb b{display:inline-flex;width:7mm;height:7.5mm;border:1px solid #000;align-items:center;justify-content:center;font-size:13pt;color:var(--ink);margin-right:1mm}
 .sheet .idb i{font-style:normal;margin:0 1mm 0 0}
 .sheet .para{text-indent:22mm;margin:3mm 0 0;white-space:normal;line-height:1.7}
 .sheet .sign{margin:12mm 0 0 70mm}
@@ -74,6 +74,12 @@ details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid
 .sheet .boxes .t{text-align:center;font-weight:700}
 .sheet .boxes .cb{margin-left:0}
 .sheet .boxes .end{margin-top:auto}
+
+/* ตัวหนังสือที่กรอก: ลายมือปากกาลูกลื่นสีน้ำเงินเข้ม เอียงขวาเล็กน้อย */
+.sheet .f,.sheet .idb b,.sheet .cb,.sheet .titles .on{font-family:'Sriracha','Sarabun',cursive;color:var(--ink);font-weight:400}
+.sheet .f{transform:skewX(-9deg);transform-origin:bottom;font-size:108%}
+.sheet .idb b em{display:inline-block;font-style:normal;transform:skewX(-9deg)}
+.sheet .titles .on{font-family:inherit;font-weight:600}
 
 @media print{
   @page{size:A4;margin:0}
@@ -373,7 +379,7 @@ function render(){
     const on=Array.isArray(d[k])?d[k].includes(v):d[k]===v; el.textContent=on?'✓':''; });
   // ID boxes
   const n=idDigits(d.idno), grp=[1,4,5,2,1]; let h='',i=0;
-  grp.forEach((L,gi)=>{ for(let j=0;j<L;j++,i++) h+=`<b>${n[i]||''}</b>`; if(gi<4) h+='<i>-</i>'; });
+  grp.forEach((L,gi)=>{ for(let j=0;j<L;j++,i++) h+=`<b><em>${n[i]||''}</em></b>`; if(gi<4) h+='<i>-</i>'; });
   $('#idBoxes').innerHTML=h;
   const ok=$('#idok');
   if(!n){ ok.textContent=''; } else if(n.length<13){ ok.textContent=`กรอกแล้ว ${n.length}/13 หลัก`; ok.className='idok bad'; }

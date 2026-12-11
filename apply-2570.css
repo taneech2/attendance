@@ -1,5 +1,5 @@
 /* ใช้ร่วมกัน: apply-pvc-2570.html (ปวช.) และ apply-pvs-2570.html (ปวส.) */
-:root{--pri:#1d4ed8;--bg:#f1f5f9;--bd:#cbd5e1;--txt:#0f172a;--mut:#64748b;--ink:#0a2a8a}
+:root{--pri:#1d4ed8;--bg:#f1f5f9;--bd:#cbd5e1;--txt:#0f172a;--mut:#64748b;--ink:#13246e}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);font-size:16px}
 header.top{background:var(--pri);color:#fff;padding:12px 16px}
@@ -75,6 +75,12 @@ details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid
 .sheet .fbox .hd{display:flex;justify-content:space-between;font-weight:700}
 .sheet .fbox .f{min-height:1.2em}
 .sheet .sign .ln{margin:1.3mm 0}
+
+/* ตัวหนังสือที่กรอก: ลายมือปากกาลูกลื่นสีน้ำเงินเข้ม เอียงขวาเล็กน้อย */
+.sheet .f,.sheet .idb b,.sheet .cb,.sheet .titles .on{font-family:'Sriracha','Sarabun',cursive;color:var(--ink);font-weight:400}
+.sheet .f{transform:skewX(-9deg);transform-origin:bottom;font-size:108%}
+.sheet .idb b em{display:inline-block;font-style:normal;transform:skewX(-9deg)}
+.sheet .titles .on{font-family:inherit;font-weight:600}
 
 @media print{
   @page{size:A4;margin:0}
