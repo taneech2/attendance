@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ใบสมัคร ปวช. ปีการศึกษา 2570 — วิทยาลัยการอาชีพบุรีรัมย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="apply-2570.css">
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 52mm 52mm;align-items:end;flex:1;margin-top:.5mm}
+.lower>.left{align-self:stretch;display:flex;flex-direction:column}
+.lower>.left .sign{margin-top:auto!important}
+.lower .maj{margin-left:6mm}.lower .mgrp{margin-left:3mm;white-space:nowrap}
+.lower .stack .fbox+.fbox{border-top:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📝 ใบสมัคร/มอบตัว ปวช. รอบปกติ (รับตรง) ปีการศึกษา 2570</h1>
+  <p>วิทยาลัยการอาชีพบุรีรัมย์ — กรอกข้อมูล (หรือถ่ายรูปบัตรประชาชน/ทะเบียนบ้าน) แล้วกด “พิมพ์ใบสมัคร”</p>
+</header>
+
+<div class="wrap">
+<div class="formcol" id="formcol"></div>
+
+<div class="pvcol">
+  <div class="sticky noprint btns"><button class="btn ok" id="printBtn2" type="button">🖨️ พิมพ์ใบสมัคร</button><span class="note" style="align-self:center">ตัวอย่างก่อนพิมพ์ (A4)</span></div>
+  <div class="pvwrap" id="pvwrap"><div class="pvscale" id="pvscale">
+  <div class="sheet" id="sheet">
+    <div class="shead">
+      <img class="logo" src="logo_circle.png" alt="">
+      <div class="photo" id="photoBox">รูปถ่าย</div>
+      <div class="ttl">วิทยาลัยการอาชีพบุรีรัมย์<br>ใบสมัคร/มอบตัวเข้าศึกษาต่อระดับประกาศนียบัตรวิชาชีพ (ปวช.) รอบปกติ (รับตรง)<br>ประจำปีการศึกษา 2570</div>
+    </div>
+
+    <div id="sheetCommon"></div>
+
+    <div class="lower">
+      <div class="left">
+        <div class="mgrp">ประเภทวิชาอุตสาหกรรม</div>
+        <div class="maj" data-v="สาขาวิชาช่างยนต์">สาขาวิชาช่างยนต์</div>
+        <div class="maj" data-v="สาขาวิชาช่างกลโรงงาน">สาขาวิชาช่างกลโรงงาน</div>
+        <div class="maj" data-v="สาขาวิชาช่างเชื่อมโลหะ">สาขาวิชาช่างเชื่อมโลหะ</div>
+        <div class="maj" data-v="สาขาวิชาช่างไฟฟ้า">สาขาวิชาช่างไฟฟ้า</div>
+        <div class="maj" data-v="สาขาวิชาอิเล็กทรอนิกส์">สาขาวิชาอิเล็กทรอนิกส์</div>
+        <div class="mgrp">ประเภทวิชาบริหารธุรกิจ</div>
+        <div class="maj" data-v="สาขาวิชาการบัญชี">สาขาวิชาการบัญชี</div>
+        <div class="mgrp">ประเภทวิชาอุตสาหกรรมอาหาร</div>
+        <div class="maj" data-v="สาขาวิชาอาหารและโภชนาการ">สาขาวิชาอาหารและโภชนาการ</div>
+        <div class="mgrp">ประเภทวิชาอุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ</div>
+        <div class="maj" data-v="สาขาวิชาเทคโนโลยีธุรกิจดิจิทัล (คอมพิวเตอร์)">สาขาวิชาเทคโนโลยีธุรกิจดิจิทัล (คอมพิวเตอร์)</div>
+        <div class="sign" style="margin-top:3mm">
+          <div class="ln">ลงชื่อ<span class="f" style="width:62mm"></span>ผู้สมัคร</div>
+          <div class="ln" style="padding-left:2mm">(<span class="f" style="width:62mm" data-o="fullname"></span>)</div>
+          <div class="ln" style="padding-left:4mm">วันที่<span class="f" style="width:12mm" data-o="sdD"></span>/<span class="f" style="width:24mm" data-o="sdM"></span>/<span class="f" style="width:16mm" data-o="sdY"></span></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="fbox">
+          <div class="hd"><span>การมอบตัว</span><span>ผ่อน / งวด 1</span></div>
+          <div class="ln"><span class="cb"></span><b>630 บาท</b>&nbsp; ตามใบเสร็จ</div>
+          <div class="ln">เล่มที่<span class="f g"></span>เลขที่<span class="f g"></span></div>
+          <div class="ln"><span class="f g"></span>ผู้รับเงิน</div>
+          <div class="ln"><span class="f g"></span>/<span class="f g"></span>/<span class="f g"></span></div>
+        </div>
+        <div class="fbox">
+          <div class="hd"><span></span><span>ผ่อน / งวด 2</span></div>
+          <div class="ln"><span class="cb"></span><b>300 บาท</b>&nbsp; ตามใบเสร็จ</div>
+          <div class="ln">เล่มที่<span class="f g"></span>เลขที่<span class="f g"></span></div>
+          <div class="ln"><span class="f g"></span>ผู้รับเงิน</div>
+          <div class="ln"><span class="f g"></span>/<span class="f g"></span>/<span class="f g"></span></div>
+        </div>
+      </div>
+      <div class="fbox" style="border-left:0">
+        <div class="hd"><span>การมอบตัว / ชำระครั้งเดียว</span></div>
+        <div class="ln"><span class="cb"></span><b>930 บาท</b>&nbsp; ตามใบเสร็จ</div>
+        <div class="ln">เล่มที่<span class="f g"></span>เลขที่<span class="f g"></span></div>
+        <div class="ln"><span class="f g"></span>ผู้รับเงิน</div>
+        <div class="ln"><span class="f g"></span>/<span class="f g"></span>/<span class="f g"></span></div>
+      </div>
+    </div>
+  </div>
+  </div></div>
+</div>
+</div>
+
+<script>window.CFG={key:'applyPVC2570_v1',levelFull:'ประกาศนียบัตรวิชาชีพ (ปวช.)'};</script>
+<script src="apply-2570.js"></script>
+</body>
+</html>

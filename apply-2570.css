@@ -1,0 +1,87 @@
+/* ใช้ร่วมกัน: apply-pvc-2570.html (ปวช.) และ apply-pvs-2570.html (ปวส.) */
+:root{--pri:#1d4ed8;--bg:#f1f5f9;--bd:#cbd5e1;--txt:#0f172a;--mut:#64748b;--ink:#0a2a8a}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);font-size:16px}
+header.top{background:var(--pri);color:#fff;padding:12px 16px}
+header.top h1{margin:0;font-size:20px}
+header.top p{margin:2px 0 0;font-size:14px;opacity:.9}
+.wrap{display:grid;grid-template-columns:minmax(320px,520px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
+.wrap>*{min-width:0}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px;color:var(--pri)}
+.card h3{font-size:15px;margin:12px 0 0;color:var(--txt)}
+label.l{display:block;font-size:14px;color:var(--mut);margin:8px 0 2px}
+input[type=text],input[type=tel],select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid #93c5fd;border-color:var(--pri)}
+.row{display:grid;gap:8px}
+.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}.r4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:480px){.r3,.r4{grid-template-columns:1fr 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips label{border:1px solid var(--bd);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:15px;user-select:none}
+.chips input{display:none}
+.chips label:has(input:checked){background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--pri);color:#fff}
+.btn.sec{background:#e2e8f0;color:var(--txt)}
+.btn.ok{background:#16a34a}
+.btn.red{background:#fee2e2;color:#b91c1c}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.ocrbox{border:2px dashed #93c5fd;background:#eff6ff;border-radius:12px;padding:12px;text-align:center}
+.ocrbox .btns,.ocrbox .chips{justify-content:center}
+#ocrStatus{font-size:14px;margin-top:8px;min-height:20px}
+.prog{height:8px;background:#dbeafe;border-radius:99px;overflow:hidden;margin-top:6px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}
+details{margin-top:8px;text-align:left}
+details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid var(--bd);padding:8px;border-radius:8px;max-height:200px;overflow:auto}
+.chk{font-size:13px;margin-top:2px}
+.chk.good{color:#16a34a}.chk.bad{color:#dc2626}
+.photoRow{display:flex;gap:12px;align-items:center}
+.photoRow .pv{width:75px;height:100px;border:1px dashed var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;overflow:hidden;background:#f8fafc;flex:none}
+.photoRow .pv img{width:100%;height:100%;object-fit:cover}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.pvwrap{background:#94a3b8;border-radius:12px;padding:12px;overflow:hidden}
+.pvscale{transform-origin:top left}
+.filled{background:#fef9c3}
+
+/* ======= A4 sheet ======= */
+.sheet{position:relative;width:210mm;height:297mm;background:#fff;color:#000;padding:8mm 11mm 7mm 13mm;
+  font-family:'Sarabun',sans-serif;font-size:10.3pt;line-height:1.36;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.3);overflow:hidden}
+.sheet .ln{display:flex;align-items:flex-end;white-space:nowrap;margin:.25mm 0}
+.sheet .f{border-bottom:1px dotted #000;text-align:center;padding:0 .8mm;overflow:hidden;white-space:nowrap;min-height:1.36em;font-weight:600;color:var(--ink)}
+.sheet .g{flex:1}
+.sheet b{font-weight:700}
+.sheet .cb{display:inline-flex;align-items:center;justify-content:center;width:3.8mm;height:3.8mm;border:1px solid #000;margin:0 1.6mm 0 3mm;font-size:9.5pt;line-height:1;font-weight:700;color:var(--ink);flex:none;align-self:center}
+.sheet .cb.r{border-radius:50%}
+.sheet .cb.r.on::after{content:'';width:2.1mm;height:2.1mm;border-radius:50%;background:var(--ink)}
+.sheet .titles span{padding:0 .2mm}
+.sheet .titles .on{border:1.3px solid var(--ink);border-radius:50%;padding:0 1mm;color:var(--ink);font-weight:700}
+.sheet .idb{display:inline-flex;align-items:center;margin-left:2mm;align-self:center}
+.sheet .idb b{display:inline-flex;width:5.6mm;height:6mm;border:1px solid #000;align-items:center;justify-content:center;font-size:11pt;color:var(--ink);margin-right:.6mm}
+.sheet .idb i{font-style:normal;margin:0 .8mm 0 .2mm}
+.sheet .shead{position:relative;text-align:center}
+.sheet .logo{width:15mm;height:15mm;display:block;margin:0 auto}
+.sheet .ttl{font-weight:700;font-size:11.8pt;line-height:1.38;margin-top:.5mm}
+.sheet .photo{position:absolute;right:1mm;top:-3.5mm;width:20mm;height:24mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;font-size:10pt;font-weight:600;overflow:hidden}
+.sheet .photo img{width:100%;height:100%;object-fit:cover}
+.sheet .mgrp{font-weight:700;margin:.5mm 0 0 7mm}
+.sheet .maj{display:flex;align-items:center;margin:.2mm 0 .2mm 9mm;white-space:nowrap}
+.sheet .maj .cb{margin-left:0;margin-right:2.5mm}
+.sheet .mn{display:inline-block;width:47mm}
+.sheet .mnote{font-size:9.6pt}
+.sheet .fbox{border:1px solid #000;padding:1.2mm 2.2mm;font-size:8.6pt;line-height:1.36}
+.sheet .fbox .ln{margin:.2mm 0}
+.sheet .fbox .cb{margin:0 1.5mm 0 0;width:3.2mm;height:3.2mm}
+.sheet .fbox .hd{display:flex;justify-content:space-between;font-weight:700}
+.sheet .fbox .f{min-height:1.2em}
+.sheet .sign .ln{margin:1.3mm 0}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header.top,.wrap>.formcol,.noprint{display:none!important}
+  .wrap{display:block;padding:0;margin:0;max-width:none}
+  .pvwrap{background:none;padding:0;border-radius:0}
+  .pvscale{transform:none!important;height:auto!important}
+  .sheet{box-shadow:none;margin:0}
+}
