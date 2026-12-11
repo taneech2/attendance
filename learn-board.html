@@ -190,6 +190,9 @@ function build(j){
     r.tasks = r.tasks || {};
     if (!r.tasks[x.task] || r.tasks[x.task].at <= at) r.tasks[x.task] = {at, status: x.status, row: x.row};
   });
+  // แถว "registered" = ลงทะเบียนแล้วแต่ยังไม่เริ่มวิชา → ซ่อนเมื่อคนนั้นเริ่มเรียนวิชาใดแล้ว
+  const started = new Set(Object.values(map).filter(r => r.course !== 'registered').map(r => r.id));
+  Object.keys(map).forEach(k => { if (map[k].course === 'registered' && started.has(map[k].id)) delete map[k]; });
   const rows = Object.values(map).map(r => {
     const t = Object.values(r.tasks || {});
     r.pass = t.filter(x => x.status === 'ผ่าน').length;
@@ -261,7 +264,7 @@ function render(){
       <td class="rk">${medal(i)}</td>
       <td><div class="nm">${esc(r.name)} ${status}</div><div class="dp">${esc(r.kind)} · ${esc(r.dept)}${$('course').value ? '' : '<br>📘 ' + esc(r.courseTitle)}</div></td>
       <td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${r.pct}%"></i></div><span class="pct">${r.synced ? r.pct + '%' : '–'}</span></div>
-        <div class="dp">${r.synced ? `ทำแล้ว ${r.steps}/${r.n} ขั้น` : ''}</div></td>
+        <div class="dp">${r.course === 'registered' ? '🆕 ลงทะเบียนแล้ว ยังไม่เริ่มวิชา' : r.synced ? `ทำแล้ว ${r.steps}/${r.n} ขั้น` : ''}</div></td>
       <td><span class="mob dp">คลิป </span>${r.synced ? `${r.v}/${r.vn}` : '–'}</td>
       <td><span class="mob dp">ใบงาน </span>${ws}</td>
       <td class="last"><span class="mob dp">ล่าสุด </span>${ago(r.days)}</td></tr>`;

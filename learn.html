@@ -387,7 +387,7 @@ async function login(){
   alert(`ยินดีต้อนรับกลับ ${fname} ${lname} — ดึงความก้าวหน้าคืนแล้ว ${n} ขั้น`);
 }
 function finishLogin(p){
-  profile = p; store.set('olcProfile', p); showProfile(); renderList(); COURSES.forEach(queueSync);
+  profile = p; store.set('olcProfile', p); showProfile(); renderList(); COURSES.forEach(queueSync); syncReg();
   if (pendingCourse){ openCourse(pendingCourse); pendingCourse = null; }
 }
 async function lookupName(fname, lname){
@@ -448,6 +448,19 @@ async function syncProgress(c){
         done: flatten(c).filter(x => stepDone(c, x)).map(keyOf)})});
     const j = await r.json();
     if (j.ok) store.set(sentKey, sig);
+  } catch(e){}
+}
+// ลงทะเบียนแล้วแต่ยังไม่ได้เริ่มวิชาใด → ส่งแถว "registered" ให้ครูเห็นชื่อในกระดาน (ส่งครั้งเดียวต่อข้อมูลผู้เรียนชุดหนึ่ง)
+async function syncReg(){
+  if (!SUBMIT_URL || !profile) return;
+  const sig = [profile.id, profile.fname, profile.lname, profile.kind, profile.dept].join('|');
+  if (store.get('olcSyncReg', '') === sig) return;
+  try {
+    const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'progress', id: profile.id, course: 'registered', courseTitle: 'ลงทะเบียนแล้ว (ยังไม่เริ่มวิชา)',
+        fname: profile.fname, lname: profile.lname, kind: profile.kind, dept: profile.dept, steps: 0, n: 0, v: 0, vn: 0, ws: 0, wn: 0, done: []})});
+    const j = await r.json();
+    if (j.ok) store.set('olcSyncReg', sig);
   } catch(e){}
 }
 const keyOf = it => it.ws || it.k || ('v' + (it.vid ? it.vid + '@' : '') + it.s);   // k = คีย์เดิม (ย้ายไปคลิปย่อยแล้วความคืบหน้าไม่หาย)
@@ -844,7 +857,7 @@ if (profile && !profile.id){ profile.id = uid(); store.set('olcProfile', profile
   if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|\bLine\/|TikTok|musical_ly/i.test(ua)) $('iabWarn').classList.remove('hidden');
 })();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(e){}
-showProfile(); renderList(); renderLive();
+showProfile(); renderList(); renderLive(); syncReg();
 COURSES.forEach(queueSync);   // ผู้เรียนเดิมที่เรียนไว้ก่อนมีกระดาน → ส่งสรุปครั้งแรกตอนเปิดหน้า
 if (location.hash && profile) openCourse(location.hash.slice(1));
 </script>
