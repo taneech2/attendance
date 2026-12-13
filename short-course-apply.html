@@ -222,12 +222,12 @@ details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="sendCard">
     <div class="btns">
       <button class="btn ok" onclick="doPrint()">🖨️ พิมพ์ใบสมัคร / บันทึก PDF</button>
       <button class="btn red" onclick="clearAll()">🗑️ ล้างข้อมูล</button>
     </div>
-    <p class="note">ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น (กลับมาแก้ได้) · ใช้เครื่องสาธารณะ กด “ล้างข้อมูล” หลังพิมพ์ทุกครั้ง · พิมพ์แล้ว<b>ลงลายมือชื่อด้วยปากกา</b> แนบสำเนาบัตร/ทะเบียนบ้าน</p>
+    <p class="note">ข้อมูลเก็บไว้ในเครื่องนี้ (กลับมาแก้ได้) จนกว่าจะกด “ส่งใบสมัคร” ด้านล่าง · ใช้เครื่องสาธารณะ กด “ล้างข้อมูล” หลังพิมพ์/ส่งทุกครั้ง · พิมพ์แล้ว<b>ลงลายมือชื่อด้วยปากกา</b> แนบสำเนาบัตร/ทะเบียนบ้าน</p>
   </div>
 
   <div class="card">
@@ -314,6 +314,7 @@ details pre{white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid
 </div>
 </div>
 
+<script src="apply-send.js"></script>
 <script>
 const LS='shortCourseApply_v1';
 const MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -538,6 +539,20 @@ const qp=new URLSearchParams(location.search);
 COURSE_KEYS.forEach(k=>{ if(qp.get(k)) $(`[data-k=${k}]`).value=qp.get(k); });
 render();
 document.fonts?.ready.then(()=>{ render(); scalePreview(); });
+
+// ---------- ส่งใบสมัครถึงครู (apply-send.js) ----------
+if(window.ApplySend) ApplySend.mount($('#sendCard'),{level:'short',getData,
+  check:d=>{ const m=[]; if(!d.title) m.push('คำนำหน้า'); if(!d.fname||!d.lname) m.push('ชื่อ-นามสกุล');
+    if(!idValid(d.idno)) m.push('เลขบัตรประชาชน 13 หลักที่ถูกต้อง'); if(!d.subject) m.push('วิชาที่สมัคร');
+    if(idDigits(d.tel1).length<9 && idDigits(d.tel2).length<9) m.push('เบอร์โทรศัพท์'); return m; },
+  summary:d=>{ const x=d.same?'1':'2';
+    const addr=n=>[d['h'+n]&&'บ้านเลขที่ '+d['h'+n],d['m'+n]&&'ม.'+d['m'+n],d['r'+n],d['t'+n]&&'ต.'+d['t'+n],d['a'+n]&&'อ.'+d['a'+n],d['p'+n]&&'จ.'+d['p'+n]].filter(Boolean).join(' ');
+    return {title:d.title,fname:d.fname,lname:d.lname,idno:d.idno,tel:d.tel1||d.tel2,
+      choice:[d.subject,d.code&&'('+d.code+')',d.hours&&d.hours+' ชม.'].filter(Boolean).join(' '),
+      birth:d.bd&&d.bm&&d.by?`${d.bd} ${MONTHS[d.bm-1]} ${d.by}`:'', addr:addr('1'),
+      contact:x==='2'&&addr('2')?'ที่อยู่ติดต่อ: '+addr('2'):'', contactTel:d.tel2,
+      from:[d.job,d.workplace,d.workprov&&'จ.'+d.workprov].filter(Boolean).join(' ')};
+  }});
 scalePreview();
 </script>
 </body>

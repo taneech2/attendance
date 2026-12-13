@@ -115,7 +115,7 @@ $('#formcol').innerHTML=`
     <button class="btn ok" type="button" id="printBtn1">🖨️ พิมพ์ใบสมัคร / บันทึก PDF</button>
     <button class="btn red" type="button" id="clearBtn">🗑️ ล้างข้อมูล</button>
   </div>
-  <p class="note">ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น (กลับมาแก้ได้) · ใช้เครื่องสาธารณะ กด “ล้างข้อมูล” หลังพิมพ์ · พิมพ์แล้ว<b>ลงลายมือชื่อด้วยปากกา</b> แล้วนำมายื่นพร้อมหลักฐานที่วิทยาลัย</p>
+  <p class="note">ข้อมูลเก็บไว้ในเครื่องนี้ (กลับมาแก้ได้) จนกว่าจะกด “ส่งใบสมัคร” ด้านล่าง · ใช้เครื่องสาธารณะ กด “ล้างข้อมูล” หลังพิมพ์/ส่ง · พิมพ์แล้ว<b>ลงลายมือชื่อด้วยปากกา</b> แล้วนำมายื่นพร้อมหลักฐานที่วิทยาลัย</p>
 </div>`;
 // ช่องที่อยู่ของผู้ปกครองใช้ key ขึ้นต้นด้วย g: gHouseId, gh, gm, gsoi, gt, ga, gp
 $$('#gAddr [data-k]').forEach(el=>{ if(el.dataset.k==='ghouseId') el.dataset.k='gHouseId'; });
@@ -320,6 +320,19 @@ document.addEventListener('input',e=>{ const el=e.target; if(el.dataset&&el.data
 document.addEventListener('change',render);
 document.addEventListener('focusin',e=>e.target.classList&&e.target.classList.remove('filled'));
 window.addEventListener('resize',scalePreview);
+/* ---------------- ส่งใบสมัครถึงครู (apply-send.js) ---------------- */
+if(window.ApplySend) ApplySend.mount($('#printBtn1').closest('.card'),{level:C.level,getData,
+  check:d=>{ const m=[]; if(!d.title) m.push('คำนำหน้า'); if(!d.fname||!d.lname) m.push('ชื่อ-นามสกุล');
+    if(!idValid(d.idno)) m.push('เลขบัตรประชาชน 13 หลักที่ถูกต้อง'); if(!d.major) m.push('สาขาวิชา');
+    if(digits(d.tel).length<9 && digits(d.gTel).length<9) m.push('เบอร์โทรนักเรียนหรือผู้ปกครอง'); return m; },
+  summary:d=>{
+    const addr=(f)=>[f('h')&&'บ้านเลขที่ '+f('h'),f('m')&&'ม.'+f('m'),f('soi'),f('t')&&'ต.'+f('t'),f('a')&&'อ.'+f('a'),f('p')&&'จ.'+f('p')].filter(Boolean).join(' ');
+    return {title:d.title,fname:d.fname,lname:d.lname,idno:d.idno,tel:d.tel,choice:d.major,
+      birth:d.bd&&d.bm&&d.by?`${d.bd} ${MONTHS[d.bm-1]} ${d.by}`:'', addr:addr(k=>d[k]),
+      contact:[d.gName,d.gRel&&'('+d.gRel+')'].filter(Boolean).join(' '), contactTel:d.gTel||d.faTel||d.moTel,
+      from:[d.school,d.sp&&'จ.'+d.sp,d.gpa&&'GPA '+d.gpa].filter(Boolean).join(' '),
+      };
+  }});
 $('#printBtn1').onclick=doPrint; $('#printBtn2').onclick=doPrint; $('#clearBtn').onclick=clearAll;
 try{ const s=JSON.parse(localStorage.getItem(C.key)||'null'); if(s) setData(s); }catch(e){}
 render(); scalePreview();

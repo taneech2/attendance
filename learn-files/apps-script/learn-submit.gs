@@ -22,6 +22,14 @@
  *    → POST {action:'login', fname, lname} → คืนรหัสผู้เรียนเดิม + ความก้าวหน้าทุกหลักสูตร (จากแท็บ ความก้าวหน้า + งานที่ส่ง)
  *  - learn.html ส่งรายการขั้นที่ทำแล้ว (done) มาเก็บในคอลัมน์ "ขั้นที่ทำแล้ว (JSON)" ของแท็บ ความก้าวหน้า
  *  - อัปเดตโค้ดแล้วต้อง: ทำให้ใช้งานได้ → จัดการ → แก้ไข → เวอร์ชันใหม่ (URL เดิม)
+ *
+ * ใบสมัครเรียนออนไลน์ ปวช./ปวส. 2570 + ระยะสั้น — เพิ่ม 14 ธ.ค. 69 (ดูท้ายไฟล์ apply_):
+ *  - apply-pvc-2570.html / apply-pvs-2570.html / short-course-apply.html กด "ส่งใบสมัครถึงครู"
+ *    → POST {action:'apply', level:'pvc'|'pvs'|'short', sum:{...}, data:{...}, photo}
+ *  - เก็บในชีตแยก "ใบสมัครเรียนออนไลน์ (ข้อมูลส่วนบุคคล)" แท็บละระดับ + รูปถ่ายในโฟลเดอร์แยก (สร้างเองครั้งแรกที่มีคนส่ง)
+ *    ⚠️ มีเลขบัตรประชาชน/ที่อยู่ — ห้ามแชร์ชีต/โฟลเดอร์นี้ (PDPA) · เว็บส่งเข้าได้อย่างเดียว อ่านกลับไม่ได้
+ *  - ส่งซ้ำด้วยเลขบัตรเดิม = แทนที่แถวเดิม (คอลัมน์ สถานะ/หมายเหตุครู ไม่ถูกทับ)
+ *  - ดูลิงก์ชีต: เลือกฟังก์ชัน applyLinks → เรียกใช้ → ดูบันทึกการดำเนินการ
  */
 const STATUS = ['รอตรวจ', 'ผ่าน', 'แก้ไข'];
 const HEAD = ['เวลาส่ง', 'รหัสผู้เรียน', 'หลักสูตร', 'รหัสงาน', 'ชื่องาน', 'ชื่อ-สกุล', 'สถานะผู้เรียน',
@@ -182,6 +190,7 @@ const ID_RE = /^[a-z0-9-]{8,40}$/i;
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.action === 'apply') return apply_(d);
     if (d.action === 'board') return board_(String(d.key || ''));
     if (d.action === 'review') return review_(d);
     if (d.action === 'login') return login_(d);
@@ -229,4 +238,99 @@ function doGet(e) {
     }
   });
   return out_({ok: true, tasks});
+}
+
+// ===================== ใบสมัครเรียนออนไลน์ (ปวช./ปวส. 2570 + ระยะสั้น) — 14 ธ.ค. 69 =====================
+const APPLY_LEVELS = {pvc: ['ปวช. 2570', 'PVC'], pvs: ['ปวส. 2570', 'PVS'], short: ['ระยะสั้น', 'SC']};
+const APPLY_HEAD = ['ส่งล่าสุด', 'เลขอ้างอิง', 'คำนำหน้า', 'ชื่อ', 'นามสกุล', 'เลขบัตรประชาชน', 'โทรศัพท์', 'สาขา/วิชาที่สมัคร',
+                    'วันเกิด', 'ที่อยู่', 'ผู้ปกครอง/ผู้ติดต่อ', 'โทรผู้ปกครอง', 'สถานศึกษาเดิม/ที่ทำงาน', 'รูปถ่าย',
+                    'สถานะ', 'หมายเหตุครู', 'ส่ง (ครั้ง)', 'ส่งครั้งแรก', 'ข้อมูลทั้งหมด (JSON)'];
+const APPLY_STATUS = ['ใหม่', 'ติดต่อแล้ว', 'ยื่นเอกสารแล้ว', 'มอบตัวแล้ว', 'ยกเลิก'];
+const AC = Object.fromEntries(APPLY_HEAD.map((h, i) => [h, i + 1]));
+const MAX_PHOTO = 1.5 * 1024 * 1024;
+
+// ข้อความลงชีตเป็นตัวหนังสือเสมอ (กันเลข 0 หน้าเบอร์โทรหาย และกันสูตรที่ขึ้นต้นด้วย = + - @)
+const txt_ = (s, n) => { const v = clean_(s, n); return v ? "'" + v : ''; };
+
+function applyBook_() {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty('APPLY_SHEET');
+  if (id) return SpreadsheetApp.openById(id);
+  const dir = DriveApp.createFolder('ใบสมัครเรียนออนไลน์ (ข้อมูลส่วนบุคคล — ห้ามแชร์)');
+  const ss = SpreadsheetApp.create('ใบสมัครเรียนออนไลน์ (ข้อมูลส่วนบุคคล)');
+  DriveApp.getFileById(ss.getId()).moveTo(dir);
+  p.setProperty('APPLY_DIR', dir.getId());
+  p.setProperty('APPLY_SHEET', ss.getId());
+  return ss;
+}
+function applySheet_(ss, title) {
+  let sh = ss.getSheetByName(title);
+  if (sh) return sh;
+  sh = ss.insertSheet(title);
+  sh.appendRow(APPLY_HEAD);
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, APPLY_HEAD.length).setFontWeight('bold').setBackground('#dcfce7');
+  sh.getRange(2, AC['สถานะ'], 2000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(APPLY_STATUS, true).build());
+  sh.setColumnWidth(AC['ที่อยู่'], 280);
+  sh.setColumnWidth(AC['ข้อมูลทั้งหมด (JSON)'], 120);
+  // ลบแผ่นงานว่างที่ติดมากับไฟล์ใหม่
+  ss.getSheets().forEach(s => { if (s.getSheetId() !== sh.getSheetId() && !APPLY_HEAD_SHEETS_().includes(s.getName()) && s.getLastRow() === 0) ss.deleteSheet(s); });
+  return sh;
+}
+const APPLY_HEAD_SHEETS_ = () => Object.values(APPLY_LEVELS).map(v => v[0]);
+
+function apply_(d) {
+  const lv = APPLY_LEVELS[d.level];
+  const s = d.sum || {};
+  if (!lv) return out_({ok: false, error: 'ไม่รู้จักประเภทใบสมัคร'});
+  const fname = clean_(s.fname, 60), lname = clean_(s.lname, 60);
+  const idno = String(s.idno || '').replace(/\D/g, '').slice(0, 13);
+  if (!fname || !lname) return out_({ok: false, error: 'กรุณากรอกชื่อ-นามสกุล'});
+  if (idno.length !== 13) return out_({ok: false, error: 'กรุณากรอกเลขบัตรประชาชน 13 หลัก'});
+  const full = Object.assign({}, d.data || {}); delete full.photo;
+  let json = JSON.stringify(full); if (json.length > 45000) json = json.slice(0, 45000);
+
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const ss = applyBook_();
+    const sh = applySheet_(ss, lv[0]);
+    const now = new Date();
+    // หาแถวเดิมจากเลขบัตร (ส่งซ้ำ = แก้ไขข้อมูล)
+    const last = sh.getLastRow();
+    let row = 0, prev = null;
+    if (last > 1) {
+      const ids = sh.getRange(2, AC['เลขบัตรประชาชน'], last - 1, 1).getValues();
+      for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]).replace(/\D/g, '') === idno) { row = i + 2; break; }
+      if (row) prev = sh.getRange(row, 1, 1, APPLY_HEAD.length).getValues()[0];
+    }
+    const ref = row ? String(prev[AC['เลขอ้างอิง'] - 1]) : lv[1] + '-' + ('000' + (row || last)).slice(-4);
+
+    let photoUrl = prev ? String(prev[AC['รูปถ่าย'] - 1] || '') : '';
+    const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(d.photo || '');
+    if (m && m[2].length <= MAX_PHOTO) {
+      const root = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('APPLY_DIR'));
+      const dir = folder_(root, lv[0]);
+      const stamp = Utilities.formatDate(now, 'Asia/Bangkok', 'yyyyMMdd-HHmm');
+      const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], `${ref}_${fname}_${lname}_${stamp}.${m[1] === 'png' ? 'png' : 'jpg'}`);
+      photoUrl = dir.createFile(blob).getUrl();
+    }
+
+    const vals = [now, ref, txt_(s.title, 20), txt_(fname, 60), txt_(lname, 60),
+      "'" + idno.replace(/^(\d)(\d{4})(\d{5})(\d{2})(\d)$/, '$1-$2-$3-$4-$5'),
+      txt_(s.tel, 40), txt_(s.choice, 200), txt_(s.birth, 40), txt_(s.addr, 300),
+      txt_(s.contact, 120), txt_(s.contactTel, 40), txt_(s.from, 200), photoUrl,
+      prev ? prev[AC['สถานะ'] - 1] : 'ใหม่', prev ? prev[AC['หมายเหตุครู'] - 1] : '',
+      prev ? (Number(prev[AC['ส่ง (ครั้ง)'] - 1]) || 1) + 1 : 1, prev ? prev[AC['ส่งครั้งแรก'] - 1] : now, "'" + json];
+    if (row) sh.getRange(row, 1, 1, vals.length).setValues([vals]);
+    else sh.appendRow(vals);
+    return out_({ok: true, ref: ref, updated: !!row});
+  } finally { lock.releaseLock(); }
+}
+
+// ครูเรียกใช้เองในตัวแก้ไขสคริปต์ เพื่อดูลิงก์ชีต/โฟลเดอร์ใบสมัคร
+function applyLinks() {
+  const ss = applyBook_();
+  Logger.log('ชีตใบสมัคร: ' + ss.getUrl());
+  Logger.log('โฟลเดอร์รูปถ่าย: https://drive.google.com/drive/folders/' + PropertiesService.getScriptProperties().getProperty('APPLY_DIR'));
 }
