@@ -12,6 +12,10 @@ const css=`.asend{margin-top:12px;padding:12px;border:2px solid #16a34a;border-r
 .asend .st{margin-top:8px;font-size:14px;line-height:1.5}
 .asend .st.ok{color:#166534;font-weight:600}.asend .st.err{color:#b91c1c;font-weight:600}
 .asend button[disabled]{opacity:.55}`;
+// ผู้แนะนำ/ทูต: ลิงก์ ...?src=ชื่อทูต — จำไว้ในเครื่อง แม้เปิดใหม่ไม่มี ?src ก็ยังนับให้ทูตคนเดิม
+let SRC='';
+try{ const q=(new URLSearchParams(location.search).get('src')||'').trim().slice(0,60);
+  if(q){ SRC=q; localStorage.setItem('applySrc',q); } else SRC=localStorage.getItem('applySrc')||''; }catch(e){}
 function mount(box,o){
   if(!document.getElementById('asendCss')){ const s=document.createElement('style'); s.id='asendCss'; s.textContent=css; document.head.appendChild(s); }
   const sentKey='applySent_'+o.level;
@@ -33,7 +37,7 @@ function mount(box,o){
     btn.disabled=true; show('⏳ กำลังส่ง… (ถ้ามีรูปถ่ายอาจใช้เวลาสักครู่)');
     const ac=new AbortController(), t=setTimeout(()=>ac.abort(),45000);
     try{
-      const data=Object.assign({},d); const photo=data.photo||''; delete data.photo;
+      const data=Object.assign({},d); const photo=data.photo||''; delete data.photo; if(SRC) data.src=SRC;
       const r=await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ac.signal,
         body:JSON.stringify({action:'apply',level:o.level,sum:o.summary(d),data,photo})});
       const j=await r.json();
