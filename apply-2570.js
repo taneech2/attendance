@@ -335,6 +335,13 @@ if(window.ApplySend) ApplySend.mount($('#printBtn1').closest('.card'),{level:C.l
   }});
 $('#printBtn1').onclick=doPrint; $('#printBtn2').onclick=doPrint; $('#clearBtn').onclick=clearAll;
 try{ const s=JSON.parse(localStorage.getItem(C.key)||'null'); if(s) setData(s); }catch(e){}
+/* ลิงก์/QR ประชาสัมพันธ์ ?m=weld (หรือ ?major=ชื่อสาขาเต็ม) → เลือกสาขาไว้ให้ ถ้ายังไม่ได้เลือกเอง
+   ใช้รหัสสั้นเพื่อให้ QR ไม่แน่น: weld = ช่างเชื่อมโลหะ (ปวช.) / เทคนิคโลหะ (ปวส.) */
+try{ const q=new URLSearchParams(location.search), sel=$('#majorSel'), opts=[...sel.options].map(o=>o.value);
+  const ALIAS={weld:/เชื่อม|เทคนิคโลหะ/};
+  const mj=q.get('major')||'', re=ALIAS[q.get('m')];
+  const hit=opts.find(v=>v&&(v===mj||(re&&re.test(v))));
+  if(hit && !sel.value) sel.value=hit; }catch(e){}
 render(); scalePreview();
 if(document.fonts) document.fonts.ready.then(()=>{ render(); scalePreview(); });
 window.__apply={parseThai,applyParsed,render,setData,getData}; // ใช้ทดสอบ

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>บัตร QR ทูตรับสมัคร ช่างเชื่อมโลหะ 2570</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Sarabun,sans-serif;background:#f1f5f9;color:#0f172a}
+.ctl{max-width:900px;margin:0 auto;padding:16px}
+.ctl h1{font-size:22px;margin:0 0 4px}
+.ctl p{margin:4px 0 10px;color:#475569;line-height:1.5}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:8px;border:1px solid #cbd5e1;border-radius:8px}
+select,button{font:inherit;font-size:16px;padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff}
+button.go{background:#ea580c;border-color:#ea580c;color:#fff;font-weight:700;cursor:pointer}
+.links{font-size:13px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:10px;max-height:180px;overflow:auto;word-break:break-all}
+.links div{padding:2px 0;border-bottom:1px dashed #e2e8f0}
+/* ---- กระดาษ A4: บัตร 8 ใบ (2×4) ---- */
+.page{width:210mm;height:297mm;margin:12px auto;background:#fff;display:grid;grid-template-columns:105mm 105mm;grid-template-rows:repeat(4,74.25mm);box-shadow:0 2px 10px #0002}
+.card{position:relative;border:0.3mm dashed #94a3b8;padding:4mm 4.5mm;display:flex;flex-direction:column;overflow:hidden}
+.band{display:flex;align-items:center;gap:2mm;background:#1e293b;color:#fff;margin:-4mm -4.5mm 2.5mm;padding:2mm 4.5mm;font-size:9.5pt;font-weight:600;border-bottom:1.2mm solid #f97316}
+.band img{width:7mm;height:7mm;border-radius:50%;background:#fff}
+.body{display:flex;gap:3mm;flex:1;min-height:0}
+.txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.ttl{font-size:17pt;font-weight:800;line-height:1.1;color:#c2410c}
+.sub{font-size:10pt;font-weight:700;margin:.5mm 0 1.5mm}
+.pts{margin:0;padding-left:4mm;font-size:9.5pt;line-height:1.35}
+.amb{margin-top:auto;font-size:9.5pt;background:#fff7ed;border:0.3mm solid #fdba74;border-radius:1.5mm;padding:1mm 2mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amb b{font-size:11pt}
+.qr{width:36mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.qr img,.qr svg{width:35mm;height:35mm}
+.qr span{font-size:8.5pt;font-weight:700;text-align:center;line-height:1.2;margin-top:.5mm}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .ctl{display:none}
+  .page{margin:0;box-shadow:none;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <h1>🎫 บัตร QR ทูตรับสมัคร — ช่างเชื่อมโลหะ 2570</h1>
+  <p>พิมพ์ชื่อทูต บรรทัดละ 1 คน (แนะนำ <b>ชื่อเล่น+ห้อง</b> เช่น <i>บอส ชช.1</i>) แล้วกด “พิมพ์บัตร” ได้ A4 หน้าละ 8 ใบ ตัดตามเส้นประ<br>
+  ใครสแกน QR ของทูตแล้วสมัคร ระบบจะนับให้ทูตคนนั้นในแท็บ <b>“สรุปทูต”</b> ของชีตใบสมัคร · บรรทัดว่างทั้งหมด = บัตรกลาง (ไม่ระบุทูต) ใช้ติดบอร์ด/แจกในงาน</p>
+  <div class="row">
+    <div style="flex:1;min-width:260px"><textarea id="names" placeholder="บอส ชช.1&#10;ต้น ชช.2&#10;..."></textarea></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label>ระดับ<br><select id="lv">
+        <option value="pvc">ปวช. (ชวนน้อง ม.3)</option>
+        <option value="pvs">ปวส. (ชวน ม.6 / ปวช.)</option>
+        <option value="both">ทั้ง 2 แบบ (คนละ 2 ใบ)</option>
+      </select></label>
+      <label>ใบละชื่อ<br><select id="copies">
+        <option value="1">1 ใบ</option><option value="2">2 ใบ</option><option value="4">4 ใบ</option><option value="8">8 ใบ (เต็มหน้า)</option>
+      </select></label>
+      <button class="go" id="printBtn" type="button">🖨️ พิมพ์บัตร</button>
+    </div>
+  </div>
+  <div class="links" id="links"></div>
+</div>
+<div id="pages"></div>
+
+<script>
+const BASE='https://taneech2.github.io/attendance/';
+const LV={
+  pvc:{file:'apply-pvc-2570.html',ttl:'มาเป็นช่างเชื่อม!',sub:'สมัครเรียน ปวช. ช่างเชื่อมโลหะ 2570',
+       pts:['จบ ม.3 สมัครได้','ฝึกเชื่อมของจริงตั้งแต่ปี 1','มีหุ่นยนต์เชื่อมให้เรียนรู้','ครูดูแลใกล้ชิด อบอุ่น']},
+  pvs:{file:'apply-pvs-2570.html',ttl:'ต่อ ปวส. สายเชื่อม',sub:'สมัครเรียน ปวส. เทคนิคโลหะ 2570',
+       pts:['รับ ม.6 และ ปวช. ทุกสาขา','ทวิภาคี ฝึกงานกับสถานประกอบการ','หุ่นยนต์เชื่อม + งานเชื่อมจริง','ต่อ ป.ตรี ได้']}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function url(lv,name){
+  let u=BASE+LV[lv].file+'?m=weld';
+  if(name) u+='&src='+encodeURIComponent(name);
+  return u;
+}
+function qrSvg(text){ const q=qrcode(0,'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize:4,margin:0,scalable:true}); }
+function card(lv,name){
+  const L=LV[lv];
+  return `<div class="card"><div class="band"><img src="logo_circle.png" alt="">วิทยาลัยการอาชีพบุรีรัมย์ · แผนกช่างเชื่อมโลหะ</div>
+  <div class="body"><div class="txt"><div class="ttl">${L.ttl}</div><div class="sub">${L.sub}</div>
+  <ul class="pts">${L.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+  <div class="amb">${name?`ชวนโดยรุ่นพี่ <b>${esc(name)}</b>`:'สมัครออนไลน์ได้ทันที ไม่ต้องเดินทาง'}</div></div>
+  <div class="qr">${qrSvg(url(lv,name))}<span>สแกนสมัครเรียน<br>ออนไลน์</span></div></div></div>`;
+}
+function build(){
+  const names=$('#names').value.split('\n').map(s=>s.trim().slice(0,40)).filter(Boolean);
+  const list=names.length?names:[''];
+  const lvs=$('#lv').value==='both'?['pvc','pvs']:[$('#lv').value];
+  const n=+$('#copies').value, cards=[], links=[];
+  list.forEach(nm=>lvs.forEach(lv=>{ links.push(`<div>${nm?esc(nm):'(บัตรกลาง)'} · ${lv==='pvc'?'ปวช.':'ปวส.'} → ${esc(url(lv,nm))}</div>`);
+    for(let i=0;i<n;i++) cards.push(card(lv,nm)); }));
+  let html=''; for(let i=0;i<cards.length;i+=8) html+=`<div class="page">${cards.slice(i,i+8).join('')}</div>`;
+  $('#pages').innerHTML=html; $('#links').innerHTML='<b>ลิงก์ (คัดลอกส่งทาง LINE ได้)</b>'+links.join('');
+  try{ localStorage.setItem('ambQR_v1',JSON.stringify({names:$('#names').value,lv:$('#lv').value,copies:$('#copies').value})); }catch(e){}
+}
+try{ const s=JSON.parse(localStorage.getItem('ambQR_v1')||'null'); if(s){ $('#names').value=s.names; $('#lv').value=s.lv; $('#copies').value=s.copies; } }catch(e){}
+['#names','#lv','#copies'].forEach(s=>$(s).addEventListener('input',build));
+$('#printBtn').onclick=()=>{ build(); window.print(); };
+build();
+</script>
+</body>
+</html>
