@@ -326,7 +326,7 @@ document.addEventListener('focusin',e=>e.target.classList&&e.target.classList.re
 window.addEventListener('resize',scalePreview);
 /* ---------------- ส่งใบสมัครถึงครู (apply-send.js) ---------------- */
 if(window.ApplySend) ApplySend.mount($('#printBtn1').closest('.card'),{level:C.level,getData,
-  doneMsg:'<b>ไม่ต้องพิมพ์ใบสมัคร</b> แผนกพิมพ์รอไว้ให้แล้ว เพียงนำหลักฐานมายื่น ลงลายมือชื่อ และชำระเงินที่วิทยาลัย',
+  doneMsg:'<b>ไม่ต้องพิมพ์ใบสมัคร</b> แผนกพิมพ์รอไว้ให้แล้ว เพียงนำหลักฐานมายื่น ลงลายมือชื่อ และชำระเงินที่วิทยาลัย<br>💬 แอด LINE แผนก <a href="https://line.me/R/ti/p/@weldbric" target="_blank" rel="noopener"><b>@weldbric</b></a> รับข่าวและถามครูได้ทุกเรื่อง',
   check:d=>{ const m=[]; if(!d.title) m.push('คำนำหน้า'); if(!d.fname||!d.lname) m.push('ชื่อ-นามสกุล');
     if(!idValid(d.idno)) m.push('เลขบัตรประชาชน 13 หลักที่ถูกต้อง'); if(!d.major) m.push('สาขาวิชา');
     if(digits(d.tel).length<9 && digits(d.gTel).length<9) m.push('เบอร์โทรนักเรียนหรือผู้ปกครอง'); return m; },

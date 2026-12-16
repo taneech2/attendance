@@ -30,6 +30,7 @@ button.go{background:#ea580c;border-color:#ea580c;color:#fff;font-weight:700;cur
 .pts{margin:0;padding-left:4mm;font-size:9.5pt;line-height:1.35}
 .amb{margin-top:auto;font-size:9.5pt;background:#fff7ed;border:0.3mm solid #fdba74;border-radius:1.5mm;padding:1mm 2mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .amb b{font-size:11pt}
+.lineid{font-size:8.8pt;margin-top:1mm;color:#15803d;font-weight:700}
 .qr{width:36mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .qr img,.qr svg{width:35mm;height:35mm}
 .qr span{font-size:8.5pt;font-weight:700;text-align:center;line-height:1.2;margin-top:.5mm}
@@ -85,6 +86,7 @@ function card(lv,name){
   return `<div class="card"><div class="band"><img src="logo_circle.png" alt=""><span>แผนกช่างเชื่อมและตรวจสอบโลหะสากล · วิทยาลัยการอาชีพบุรีรัมย์</span></div>
   <div class="body"><div class="txt"><div class="ttl">${L.ttl}</div><div class="sub">${L.sub}</div>
   <ul class="pts">${L.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+  <div class="lineid">💬 ถามครู LINE @weldbric</div>
   <div class="amb">${name?`ชวนโดยรุ่นพี่ <b>${esc(name)}</b>`:'สมัครออนไลน์ได้ทันที ในมือถือ'}</div></div>
   <div class="qr">${qrSvg(url(lv,name))}<span>สแกนสมัครเรียน<br>ออนไลน์</span></div></div></div>`;
 }
