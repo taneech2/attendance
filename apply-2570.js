@@ -115,7 +115,7 @@ $('#formcol').innerHTML=`
     <button class="btn ok" type="button" id="printBtn1">🖨️ พิมพ์ใบสมัคร / บันทึก PDF</button>
     <button class="btn red" type="button" id="clearBtn">🗑️ ล้างข้อมูล</button>
   </div>
-  <p class="note">ข้อมูลเก็บไว้ในเครื่องนี้ (กลับมาแก้ได้) จนกว่าจะกด “ส่งใบสมัคร” ด้านล่าง · ใช้เครื่องสาธารณะ กด “ล้างข้อมูล” หลังพิมพ์/ส่ง · พิมพ์แล้ว<b>ลงลายมือชื่อด้วยปากกา</b> แล้วนำมายื่นพร้อมหลักฐานที่วิทยาลัย</p>
+  <p class="note">ข้อมูลเก็บไว้ในเครื่องนี้ (กลับมาแก้ได้) จนกว่าจะกด “ส่งใบสมัคร” ด้านล่าง · ใช้เครื่องสาธารณะ กด “ล้างข้อมูล” หลังพิมพ์/ส่ง · <b>กดส่งใบสมัครด้านล่างแล้ว ไม่ต้องพิมพ์</b> — แผนกพิมพ์ใบสมัครรอไว้ให้ลงลายมือชื่อที่วิทยาลัย (ถ้าจะพิมพ์มาเอง พิมพ์แล้วลงลายมือชื่อด้วยปากกา)</p>
 </div>`;
 // ช่องที่อยู่ของผู้ปกครองใช้ key ขึ้นต้นด้วย g: gHouseId, gh, gm, gsoi, gt, ga, gp
 $$('#gAddr [data-k]').forEach(el=>{ if(el.dataset.k==='ghouseId') el.dataset.k='gHouseId'; });
@@ -174,7 +174,8 @@ function setData(d){
   if(d.gSame!=null) $('#gSame').checked=d.gSame;
   if(d.photo!=null) photo=d.photo;
 }
-function save(){ try{ localStorage.setItem(C.key,JSON.stringify(getData())); }catch(e){} }
+const TEACHER=location.hash==='#teacher';   // โหมดครู: ไม่เก็บข้อมูลผู้สมัครไว้ในเครื่องครู
+function save(){ if(TEACHER) return; try{ localStorage.setItem(C.key,JSON.stringify(getData())); }catch(e){} }
 
 const digits=s=>(s||'').replace(/\D/g,'');
 function idValid(s){ const n=digits(s); if(n.length!==13) return false;
@@ -223,6 +224,9 @@ function doPrint(){
 }
 function clearAll(){
   if(!confirm('ล้างข้อมูลผู้สมัครทั้งหมดในเครื่องนี้?')) return;
+  wipe();
+}
+function wipe(){
   $$('#formcol [data-k]').forEach(el=>el.value=''); $$('#formcol input[type=radio]:not([name=ocrWho]),#gSame').forEach(x=>x.checked=false);
   photo=''; $('#ocrRawBox').hidden=true; $('#ocrRaw').textContent=''; render();
 }
@@ -322,6 +326,7 @@ document.addEventListener('focusin',e=>e.target.classList&&e.target.classList.re
 window.addEventListener('resize',scalePreview);
 /* ---------------- ส่งใบสมัครถึงครู (apply-send.js) ---------------- */
 if(window.ApplySend) ApplySend.mount($('#printBtn1').closest('.card'),{level:C.level,getData,
+  doneMsg:'<b>ไม่ต้องพิมพ์ใบสมัคร</b> แผนกพิมพ์รอไว้ให้แล้ว เพียงนำหลักฐานมายื่น ลงลายมือชื่อ และชำระเงินที่วิทยาลัย',
   check:d=>{ const m=[]; if(!d.title) m.push('คำนำหน้า'); if(!d.fname||!d.lname) m.push('ชื่อ-นามสกุล');
     if(!idValid(d.idno)) m.push('เลขบัตรประชาชน 13 หลักที่ถูกต้อง'); if(!d.major) m.push('สาขาวิชา');
     if(digits(d.tel).length<9 && digits(d.gTel).length<9) m.push('เบอร์โทรนักเรียนหรือผู้ปกครอง'); return m; },
@@ -334,7 +339,26 @@ if(window.ApplySend) ApplySend.mount($('#printBtn1').closest('.card'),{level:C.l
       };
   }});
 $('#printBtn1').onclick=doPrint; $('#printBtn2').onclick=doPrint; $('#clearBtn').onclick=clearAll;
-try{ const s=JSON.parse(localStorage.getItem(C.key)||'null'); if(s) setData(s); }catch(e){}
+if(!TEACHER) try{ const s=JSON.parse(localStorage.getItem(C.key)||'null'); if(s) setData(s); }catch(e){}
+/* โหมดครู (เปิด ...html#teacher): แผนกพิมพ์ใบสมัครรอไว้ให้ผู้สมัครที่ส่งออนไลน์มาแล้ว
+   คัดลอกช่องคอลัมน์ "ข้อมูลทั้งหมด (JSON)" จากชีตใบสมัคร → วาง → โหลด → พิมพ์ · ข้อมูลอยู่ในหน้านี้เท่านั้น ไม่ส่งออก ไม่เก็บในเครื่อง */
+if(TEACHER){
+  const box=$('#printBtn1').closest('.card');
+  box.querySelectorAll('.asend').forEach(e=>e.remove());
+  box.insertAdjacentHTML('afterbegin',`<div class="noprint" style="padding:12px;border:2px solid #2563eb;border-radius:10px;background:#eff6ff;margin-bottom:12px">
+    <h3 style="margin:0 0 6px;font-size:16px;color:#1e3a8a">👨‍🏫 โหมดครู — พิมพ์ใบสมัครรอไว้ให้ผู้สมัคร</h3>
+    <p class="note" style="margin:0 0 8px">ชีตใบสมัคร → คลิกช่องคอลัมน์ <b>“ข้อมูลทั้งหมด (JSON)”</b> ของผู้สมัคร → Ctrl+C → วางในช่องนี้ → กด “โหลดข้อมูล” → กด “พิมพ์ใบสมัคร” · รูปถ่าย: ดาวน์โหลดจากลิงก์ในชีต แล้วกดเลือกรูปในข้อ ①</p>
+    <textarea id="tJson" rows="3" style="width:100%;box-sizing:border-box;font-size:13px" placeholder='วาง {"title":"นาย","fname":...} ที่นี่'></textarea>
+    <div style="margin-top:6px"><button class="btn ok" type="button" id="tLoad">📥 โหลดข้อมูล</button> <span id="tSt" style="font-weight:600"></span></div></div>`);
+  $('#tLoad').onclick=()=>{
+    let t=$('#tJson').value.trim(), d=null;
+    if(/^"[\s\S]*"$/.test(t)) t=t.slice(1,-1).replace(/""/g,'"');   // กรณีชีตครอบด้วยเครื่องหมายคำพูด
+    try{ d=JSON.parse(t.replace(/^'/,'')); }catch(e){}
+    if(!d||typeof d!=='object'){ $('#tSt').textContent='✗ ข้อมูลไม่ถูกต้อง — คัดลอกทั้งช่องคอลัมน์ JSON มาใหม่'; $('#tSt').style.color='#b91c1c'; return; }
+    wipe(); setData(d); photo=''; render(); scalePreview(); $('#tJson').value='';
+    $('#tSt').style.color='#166534'; $('#tSt').textContent=`✓ โหลดแล้ว: ${d.title||''}${d.fname||''} ${d.lname||''} — กดพิมพ์ได้เลย`;
+  };
+}
 /* ลิงก์/QR ประชาสัมพันธ์ ?m=weld (หรือ ?major=ชื่อสาขาเต็ม) → เลือกสาขาไว้ให้ ถ้ายังไม่ได้เลือกเอง
    ใช้รหัสสั้นเพื่อให้ QR ไม่แน่น: weld = ช่างเชื่อมโลหะ (ปวช.) / เทคนิคโลหะ (ปวส.) */
 try{ const q=new URLSearchParams(location.search), sel=$('#majorSel'), opts=[...sel.options].map(o=>o.value);

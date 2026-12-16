@@ -2,7 +2,7 @@
    ปลายทาง = Apps Script ตัวเดียวกับ learn.html (learn-files/apps-script/learn-submit.gs, action 'apply')
    ข้อมูลไปลงชีต "ใบสมัครเรียนออนไลน์ (ข้อมูลส่วนบุคคล)" ใน Drive ครู — ส่งเข้าได้อย่างเดียว อ่านกลับจากเว็บไม่ได้
 
-   ใช้: ApplySend.mount(กล่อง, {level:'pvc'|'pvs'|'short', getData:()=>{...}, summary:d=>({...}), check:d=>[ช่องที่ขาด]}) */
+   ใช้: ApplySend.mount(กล่อง, {level:'pvc'|'pvs'|'short', getData:()=>{...}, summary:d=>({...}), check:d=>[ช่องที่ขาด], doneMsg?:'ข้อความหลังส่งสำเร็จ'}) */
 (function(){
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbwwLqKx67q-43fusVP27Tq1OBA-9ijO_2tOo_-9wsWKydFYsWtAU-v9kUzMCyl1pN8n/exec';
 const css=`.asend{margin-top:12px;padding:12px;border:2px solid #16a34a;border-radius:10px;background:#f0fdf4}
@@ -43,7 +43,7 @@ function mount(box,o){
       const j=await r.json();
       if(!j.ok) throw new Error(j.error||'ส่งไม่สำเร็จ');
       localStorage.setItem(sentKey,JSON.stringify({ref:j.ref,at:Date.now()}));
-      show(`✓ ${j.updated?'แก้ไขใบสมัครเดิม':'ส่งใบสมัคร'}เรียบร้อย เลขอ้างอิง <b>${j.ref}</b> — ครูจะติดต่อกลับทางโทรศัพท์ · กรุณาพิมพ์ใบสมัครลงลายมือชื่อแล้วนำมายื่นพร้อมหลักฐานที่วิทยาลัย`,'ok');
+      show(`✓ ${j.updated?'แก้ไขใบสมัครเดิม':'ส่งใบสมัคร'}เรียบร้อย เลขอ้างอิง <b>${j.ref}</b> — ครูจะติดต่อกลับทางโทรศัพท์ · ${o.doneMsg||'กรุณาพิมพ์ใบสมัครลงลายมือชื่อแล้วนำมายื่นพร้อมหลักฐานที่วิทยาลัย'}`,'ok');
     }catch(e){
       show('✗ ส่งไม่สำเร็จ: '+(e.name==='AbortError'?'อินเทอร์เน็ตช้าหรือหลุด':e.message)+' — ข้อมูลยังอยู่ในเครื่อง ลองกดส่งอีกครั้ง','err');
     }finally{ clearTimeout(t); btn.disabled=false; }
