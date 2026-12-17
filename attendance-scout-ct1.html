@@ -166,7 +166,7 @@ td.num{color:#c9a84c;font-weight:600;}
 /* DATE COLUMN — vertical header */
 .th-date{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;width:28px;min-width:28px!important;max-width:36px;padding:10px 4px!important;text-align:left;vertical-align:bottom;font-size:11px;}
 .th-date .btn-del-date{display:block;writing-mode:horizontal-tb;transform:none;margin:6px auto 0;}
-.td-date{width:28px;max-width:36px;padding:6px 2px!important;}
+.td-date{width:28px;max-width:36px;padding:6px 2px!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
 /* GROUP HEADER ROW */
 .dept-row-header td{font-weight:800;font-size:13px;padding:8px 14px;letter-spacing:.8px;text-align:left;border-left:none!important;border-right:none!important;}
 .chip-group-header{background:#1a2540;border:1px dashed #c9a84c44;color:#c9a84c;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;}
@@ -552,7 +552,10 @@ body.hide-names .student-chip span{color:transparent!important;background:#1e2d4
       <span><span class="check">✓</span> นักเรียนที่เข้าร่วมกิจกรรม</span>
       <span><span class="cross">✗</span> นักเรียนที่ไม่เข้าร่วมกิจกรรม</span>
       <span><span class="slash">/</span> ยังไม่บันทึก</span>
+      <span>🤒 ลาป่วย</span>
+      <span>📋 ลากิจ</span>
     </div>
+    <p style="color:#c9a84c;">💡 ลาป่วย / ลากิจ: <b>กดค้างที่ช่อง</b> (มือถือ) หรือ <b>คลิกขวา</b> (คอมพิวเตอร์) แล้วเลือก 🤒 หรือ 📋</p>
     <p>2. ให้ครูที่ปรึกษาส่งแบบบันทึกการเข้าร่วมกิจกรรมฯ ห้อง อวท. ทุกวัน เพื่อทำการตรวจสอบ</p>
   </div>
 </div>
@@ -5154,6 +5157,46 @@ function hideStatusPopup() {
   document.getElementById('status-popup').style.display = 'none';
   _popCtx = null;
 }
+
+// ── กดค้าง (long-press) บนมือถือ → เปิดเมนู ลาป่วย/ลากิจ ─────────────
+// iPhone ไม่ส่ง contextmenu ตอนกดค้าง จึงจับเวลาเอง แล้วเรียก oncontextmenu ของช่องนั้น
+(function(){
+  let lpTimer = null, lpFiredAt = 0, sx = 0, sy = 0;
+  const cancel = () => { if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } };
+  document.addEventListener('touchstart', e => {
+    const td = e.target.closest && e.target.closest('td.td-date');
+    if(!td || !td.oncontextmenu || e.touches.length !== 1) return;
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+    cancel();
+    lpTimer = setTimeout(() => {
+      lpTimer = null; lpFiredAt = Date.now();
+      if(navigator.vibrate) try{ navigator.vibrate(30); }catch(_){}
+      td.oncontextmenu({ preventDefault(){}, stopPropagation(){}, clientX: sx, clientY: sy, target: td });
+    }, 500);
+  }, {passive:true});
+  document.addEventListener('touchmove', e => {
+    if(!lpTimer) return;
+    const t = e.touches[0];
+    if(Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) cancel();
+  }, {passive:true});
+  document.addEventListener('touchcancel', cancel, {passive:true});
+  document.addEventListener('touchend', e => {
+    cancel();
+    if(Date.now() - lpFiredAt < 800) e.preventDefault(); // ไม่ให้นับเป็นแตะ (ไม่วนสถานะ)
+  }, {passive:false});
+  // Android ส่ง contextmenu เองด้วย → กันเปิดซ้ำ
+  document.addEventListener('contextmenu', e => {
+    if(Date.now() - lpFiredAt < 800 && e.target.closest && e.target.closest('td.td-date')){
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+  // กันแตะที่ตามมาหลังกดค้าง ไปปิด popup / วนสถานะ
+  document.addEventListener('click', e => {
+    if(Date.now() - lpFiredAt < 800 && e.target.closest && e.target.closest('td.td-date')){
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+})();
 
 function applyStatus(val) {
   if(!_popCtx) return;
