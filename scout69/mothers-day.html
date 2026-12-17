@@ -979,9 +979,11 @@ let overviewHeatLayer = null;
 function ensureOverviewMap(){
   if (overviewMap) return overviewMap;
   overviewMap = L.map('mapOverview');
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19
+  // OSM บล็อก tile เมื่อไม่มี Referer (เปิดแบบ file://) → ใช้ CARTO ซึ่งเปิดได้ทั้ง file:// และเว็บ
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 20
   }).addTo(overviewMap);
   return overviewMap;
 }
