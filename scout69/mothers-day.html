@@ -979,11 +979,10 @@ let overviewHeatLayer = null;
 function ensureOverviewMap(){
   if (overviewMap) return overviewMap;
   overviewMap = L.map('mapOverview');
-  // OSM บล็อก tile เมื่อไม่มี Referer (เปิดแบบ file://) → ใช้ CARTO ซึ่งเปิดได้ทั้ง file:// และเว็บ
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    subdomains: 'abcd',
-    maxZoom: 20
+  // OSM และ CARTO บล็อก tile เมื่อไม่มี Referer (เปิดแบบ file://) → ใช้ Esri ซึ่งเปิดได้ทั้ง file:// และเว็บ
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
   }).addTo(overviewMap);
   return overviewMap;
 }
