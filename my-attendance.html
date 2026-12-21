@@ -96,7 +96,7 @@ table.ov{width:100%;border-collapse:collapse;min-width:720px;font-size:13.5px;}
 .kv span{font-size:11.5px;color:var(--muted);}
 .dl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .dl span{font-size:12.5px;padding:3px 9px;border-radius:8px;background:#ffffff0d;}
-.dl .s2{background:#e0555526;color:#ff9a9a;} .dl .s3{background:#5b8def26;color:#9fbcff;} .dl .s4{background:#e6b23c26;color:#f2c75c;} .dl .s1{background:#4caf8a1f;color:#7fdcb5;}
+.dl .s2{background:#e0555526;color:#ff9a9a;} .dl .s3{background:#5b8def26;color:#9fbcff;} .dl .s4{background:#e6b23c26;color:#f2c75c;} .dl .s5{background:#ffd60026;color:#ffd600;} .dl .s1{background:#4caf8a1f;color:#7fdcb5;}
 .sec{font-size:13.5px;color:var(--gold);font-weight:600;margin-top:12px;}
 .foot{text-align:center;color:#3a4860;font-size:12px;margin:22px 0 8px;}
 #app{display:none;}
@@ -151,7 +151,7 @@ table.ov{width:100%;border-collapse:collapse;min-width:720px;font-size:13.5px;}
     <div class="card">
       <div class="tt-title"><h3>📊 สรุปภาพรวมทุกวิชา ณ ปัจจุบัน</h3><span class="hint" id="asof"></span></div>
       <div class="ov-scroll"><table class="ov" id="ov"></table></div>
-      <div class="note">• นับเฉพาะวันที่ครูเช็คชื่อแล้ว · "ขาดได้อีก" = เวลาที่ขาด/ลาได้อีกก่อนเวลาเรียนต่ำกว่า 80% ของทั้งภาคเรียน (18 สัปดาห์) ซึ่งจะไม่มีสิทธิ์สอบ<br>• ลาป่วย/ลากิจ นับเป็นเวลาที่ไม่ได้เข้าเรียนด้วย แต่แยกแสดงจากการขาด</div>
+      <div class="note">• นับเฉพาะวันที่ครูเช็คชื่อแล้ว · "ขาดได้อีก" = เวลาที่ขาด/ลาได้อีกก่อนเวลาเรียนต่ำกว่า 80% ของทั้งภาคเรียน (18 สัปดาห์) ซึ่งจะไม่มีสิทธิ์สอบ<br>• ลาป่วย/ลากิจ นับเป็นเวลาที่ไม่ได้เข้าเรียนด้วย แต่แยกแสดงจากการขาด<br>• มาสาย <span style="color:#ffd600">✓</span> นับเป็นมาเรียน แต่แสดงจำนวนครั้งให้เห็น</div>
     </div>
   </div>
 
@@ -223,7 +223,7 @@ const PERIODS = [['08.15','09.15'],['09.15','10.15'],['10.15','11.15'],['11.15',
                  ['13.00','14.00'],['14.00','15.00'],['15.00','16.00'],['16.00','17.00'],['17.00','18.00'],['18.00','19.00'],['19.00','20.00']];
 const TH_MON = ['มค','กพ','มีค','เมย','พค','มิย','กค','สค','กย','ตค','พย','ธค'];
 const TH_MON_DOT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const ST_LABEL = {1:'มา', 2:'ขาด', 3:'ลาป่วย', 4:'ลากิจ'};
+const ST_LABEL = {1:'มา', 2:'ขาด', 3:'ลาป่วย', 4:'ลากิจ', 5:'มาสาย'};
 
 // ── helpers ─────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -270,21 +270,21 @@ function subjectStats(cls, sid, cd, idx, hmap){
   const avg = weekly / Math.max(1, Object.keys(perDay).length);
   const total = weekly * TERM_WEEKS, allow = Math.floor(total * 0.2);
   const src = cd[sid] || {}; const rec = asObj(src.attendance)[idx] || {};
-  const r = {sid, weekly, total, allow, checked:0, c:{1:0,2:0,3:0,4:0}, hrs:{1:0,2:0,3:0,4:0}, list:[]};
+  const r = {sid, weekly, total, allow, checked:0, c:{1:0,2:0,3:0,4:0,5:0}, hrs:{1:0,2:0,3:0,4:0,5:0}, list:[]};
   (src.dates || []).forEach(d => {
     const s = Number(rec[d] || 0); if(!s) return;
     const h = perDay[weekdayIdx(d)] || avg;
     r.checked++; r.c[s] = (r.c[s]||0) + 1; r.hrs[s] = (r.hrs[s]||0) + h; r.list.push([d, s, h]);
   });
   r.missed = r.hrs[2] + r.hrs[3] + r.hrs[4];
-  r.attHrs = r.hrs[1];
+  r.attHrs = r.hrs[1] + r.hrs[5]; // มาสาย (5) นับเป็นมา
   r.pct = (r.attHrs + r.missed) ? Math.round(r.attHrs * 100 / (r.attHrs + r.missed)) : null;
   r.left = Math.max(0, r.allow - r.missed);
   r.st = judge(r.missed, r.allow, r.checked);
   return r;
 }
 function flagStats(wd, idx){
-  const r = {checked:0, c:{1:0,2:0,3:0,4:0}, list:[]};
+  const r = {checked:0, c:{1:0,2:0,3:0,4:0,5:0}, list:[]};
   for(let w=1; w<=TERM_WEEKS; w++){
     const src = wd[w] || wd[String(w)]; if(!src) continue;
     const rec = asObj(src.attendance)[idx] || {};
@@ -292,7 +292,7 @@ function flagStats(wd, idx){
   }
   const total = TERM_WEEKS * 5, allow = Math.floor(total * 0.2), missed = r.c[2] + r.c[3] + r.c[4];
   r.total = total; r.allow = allow; r.missed = missed; r.left = Math.max(0, allow - missed);
-  r.pct = r.checked ? Math.round(r.c[1] * 100 / r.checked) : null;
+  r.pct = r.checked ? Math.round((r.c[1] + r.c[5]) * 100 / r.checked) : null;
   r.st = judge(missed, allow, r.checked);
   return r;
 }
@@ -356,7 +356,7 @@ function render(){
   $('stats').innerHTML = [
     [pct===null ? '—' : pct+'%', 'เข้าเรียนรวม (ชั่วโมงที่เช็คแล้ว)', pct===null ? 'var(--muted)' : pct>=80 ? 'var(--ok)' : 'var(--bad)'],
     [absHrs, 'ชั่วโมงที่ขาดเรียนรวม', absHrs ? 'var(--bad)' : 'var(--ok)'],
-    [flag.pct===null ? '—' : `${flag.c[1]}/${flag.checked}`, 'เข้าแถวหน้าเสาธง (ครั้ง)', 'var(--gold2)'],
+    [flag.pct===null ? '—' : `${flag.c[1]+flag.c[5]}/${flag.checked}`, 'เข้าแถวหน้าเสาธง (ครั้ง)', 'var(--gold2)'],
     [risk, 'วิชาที่ต้องระวัง', risk ? 'var(--warn)' : 'var(--ok)'],
   ].map(([v,k,c]) => `<div class="stat"><div class="v" style="color:${c}">${v}</div><div class="k">${k}</div></div>`).join('');
 
@@ -404,13 +404,14 @@ function barHTML(r){
   const c = r.st.k==='bad' ? 'var(--bad)' : r.st.k==='warn' ? 'var(--warn)' : 'var(--ok)';
   return `<div class="bar" title="ใช้สิทธิ์ขาด/ลาไปแล้ว ${used}%"><i style="width:${Math.max(4,used)}%;background:${c}"></i></div>`;
 }
+const maCell = r => `${r.c[1]+r.c[5]}${r.c[5] ? ` <span style="color:#ffd600;font-size:11px;white-space:nowrap">(สาย ${r.c[5]})</span>` : ''}`;
 function renderOverview(cls, subs, flag){
   let h = `<tr><th>วิชา</th><th>ชม./สัปดาห์</th><th>เช็คแล้ว (ครั้ง)</th><th>มา</th><th>ขาด</th><th>ลา</th><th>ขาด/ลา (ชม.)</th><th>ขาดได้อีก (ชม.)</th><th>ใช้สิทธิ์ขาดไป</th><th>สถานะ</th></tr>`;
-  h += `<tr onclick="openDetail('@flag')"><td><div class="sn">🚩 เข้าแถวหน้าเสาธง</div><div class="sc">ทุกวันจันทร์–ศุกร์ 07.50 น.</div></td><td>5 วัน</td><td>${flag.checked}</td><td>${flag.c[1]}</td><td>${flag.c[2]}</td><td>${flag.c[3]+flag.c[4]}</td><td>${flag.missed} ครั้ง</td><td>${flag.left} ครั้ง</td><td>${barHTML(flag)}</td><td><span class="pill p-${flag.st.k}">${flag.st.t}</span></td></tr>`;
+  h += `<tr onclick="openDetail('@flag')"><td><div class="sn">🚩 เข้าแถวหน้าเสาธง</div><div class="sc">ทุกวันจันทร์–ศุกร์ 07.50 น.</div></td><td>5 วัน</td><td>${flag.checked}</td><td>${maCell(flag)}</td><td>${flag.c[2]}</td><td>${flag.c[3]+flag.c[4]}</td><td>${flag.missed} ครั้ง</td><td>${flag.left} ครั้ง</td><td>${barHTML(flag)}</td><td><span class="pill p-${flag.st.k}">${flag.st.t}</span></td></tr>`;
   subs.forEach((r,i) => {
     const s = cls.subjects[r.sid];
     h += `<tr onclick="openDetail('${r.sid}')"><td><div class="sn">${i+1}. ${esc(s.name)}</div><div class="sc">${esc(s.code)} · ${esc(s.teacher||'-')}</div></td>
-      <td>${r.weekly}</td><td>${r.checked}</td><td>${r.c[1]}</td><td>${r.c[2]}</td><td>${r.c[3]+r.c[4]}</td>
+      <td>${r.weekly}</td><td>${r.checked}</td><td>${maCell(r)}</td><td>${r.c[2]}</td><td>${r.c[3]+r.c[4]}</td>
       <td>${r.missed}</td><td>${r.left}</td><td>${barHTML(r)}</td><td><span class="pill p-${r.st.k}">${r.st.t}</span></td></tr>`;
   });
   $('ov').innerHTML = h;
@@ -419,17 +420,17 @@ function openDetail(sid){
   const isFlag = sid === '@flag';
   const r = isFlag ? S.flag : S.subs[sid], s = isFlag ? null : S.cls.subjects[sid];
   const unit = isFlag ? 'ครั้ง' : 'ชม.';
-  const groups = [2,3,4,1].map(st => {
+  const groups = [2,5,3,4,1].map(st => {
     const ds = r.list.filter(x => x[1]===st);
     if(!ds.length) return '';
-    return `<div class="sec">${{1:'✅ วันที่มา',2:'❌ วันที่ขาด',3:'🤒 วันที่ลาป่วย',4:'📋 วันที่ลากิจ'}[st]} (${ds.length} ครั้ง)</div>
+    return `<div class="sec">${{1:'✅ วันที่มา',2:'❌ วันที่ขาด',3:'🤒 วันที่ลาป่วย',4:'📋 วันที่ลากิจ',5:'<span style="color:#ffd600">✓</span> วันที่มาสาย'}[st]} (${ds.length} ครั้ง)</div>
       <div class="dl">${ds.map(([d,,h]) => `<span class="s${st}">${fmtDate(d)}${!isFlag && h ? ' · '+h+' ชม.' : ''}</span>`).join('')}</div>`;
   }).join('');
   $('sheet').innerHTML = `<button class="x" onclick="closeDetail()" aria-label="ปิด">×</button>
     <h4>${isFlag ? '🚩 เข้าแถวหน้าเสาธง' : esc(s.name)}</h4>
     <div class="pmeta">${isFlag ? 'จันทร์–ศุกร์ 07.50–08.15 น. · ทั้งภาคเรียน ' + r.total + ' ครั้ง' : esc(s.code) + ' · ' + esc(s.teacher||'-') + ' · ' + r.weekly + ' ชม./สัปดาห์ · ทั้งภาคเรียน ' + r.total + ' ชม.'}</div>
     <div class="kv">
-      <div><b style="color:var(--ok)">${r.c[1]}</b><span>มา (ครั้ง)</span></div>
+      <div><b style="color:var(--ok)">${r.c[1]+r.c[5]}</b><span>มา (ครั้ง)${r.c[5] ? ` <i style="color:#ffd600;font-style:normal">สาย ${r.c[5]}</i>` : ''}</span></div>
       <div><b style="color:var(--bad)">${r.c[2]}</b><span>ขาด (ครั้ง)</span></div>
       <div><b style="color:#9fbcff">${r.c[3]+r.c[4]}</b><span>ลา (ครั้ง)</span></div>
       <div><b>${r.pct===null ? '—' : r.pct+'%'}</b><span>เข้าเรียน</span></div>
