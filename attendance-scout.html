@@ -146,12 +146,15 @@ td.name{text-align:left;padding-left:12px;color:#e8dfc0;}
 td.num{color:#c9a84c;font-weight:600;}
 .check{color:#4caf8a;font-size:17px;font-weight:700;}
 .cross{color:#e05555;font-size:17px;font-weight:700;}
+.late{color:#ffd600;font-size:17px;font-weight:700;}
+.badge-late{background:#3a3208;color:#ffd600;padding:2px 6px;border-radius:10px;font-size:10px;margin-left:3px;white-space:nowrap;}
+.pop-late{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:4px;background:#ffd600;color:#222;font-size:21px;font-weight:900;line-height:1;vertical-align:top;}
 .slash{color:#2a3550;font-size:12px;}
 .sick{font-size:16px;cursor:default;}
 .leave{font-size:16px;cursor:default;}
 /* ── Status Popup ── */
-#status-popup{position:fixed;z-index:8500;background:#0d1530;border:2px solid #c9a84c66;border-radius:14px;padding:10px 12px;box-shadow:0 8px 32px rgba(0,0,0,.7);display:none;flex-direction:column;gap:8px;min-width:180px;}
-#status-popup .pop-row{display:flex;gap:6px;justify-content:center;}
+#status-popup{position:fixed;z-index:8500;background:#0d1530;border:2px solid #c9a84c66;border-radius:14px;padding:10px 12px;box-shadow:0 8px 32px rgba(0,0,0,.7);display:none;flex-direction:column;gap:8px;min-width:180px;max-width:calc(100vw - 16px);box-sizing:border-box;}
+#status-popup .pop-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
 .pop-btn{font-size:26px;background:none;border:2px solid transparent;border-radius:10px;cursor:pointer;padding:4px 6px;line-height:1;transition:.15s;}
 .pop-btn:hover{background:#c9a84c22;border-color:#c9a84c55;}
 .pop-btn.active-state{border-color:#c9a84c;background:#c9a84c18;}
@@ -554,12 +557,13 @@ body.hide-names .student-chip span{color:transparent!important;background:#1e2d4
     <p>1. ให้ครูที่ปรึกษาตรวจสอบการเข้าร่วมกิจกรรมหน้าเสาธงของนักเรียน นักศึกษา โดยทำเครื่องหมาย</p>
     <div class="legend">
       <span><span class="check">✓</span> นักเรียนที่เข้าร่วมกิจกรรม</span>
+      <span><span class="late" style="color:#ffd600">✓</span> มาสาย (นับเป็นมา)</span>
       <span><span class="cross">✗</span> นักเรียนที่ไม่เข้าร่วมกิจกรรม</span>
       <span><span class="slash">/</span> ยังไม่บันทึก</span>
       <span>🤒 ลาป่วย</span>
       <span>📋 ลากิจ</span>
     </div>
-    <p style="color:#c9a84c;">💡 ลาป่วย / ลากิจ: <b>กดค้างที่ช่อง</b> (มือถือ) หรือ <b>คลิกขวา</b> (คอมพิวเตอร์) แล้วเลือก 🤒 หรือ 📋</p>
+    <p style="color:#c9a84c;">💡 มาสาย / ลาป่วย / ลากิจ: <b>กดค้างที่ช่อง</b> (มือถือ) หรือ <b>คลิกขวา</b> (คอมพิวเตอร์) แล้วเลือก <span class="late">✓</span> สีเหลือง, 🤒 หรือ 📋</p>
     <p>2. ให้ครูที่ปรึกษาส่งแบบบันทึกการเข้าร่วมกิจกรรมฯ ห้อง อวท. ทุกวัน เพื่อทำการตรวจสอบ</p>
   </div>
 </div>
@@ -738,8 +742,8 @@ function renderWeek(w){
     }
 
     studentSeq++;
-    let ma=0,noma=0;
-    wd.dates.forEach(d=>{ const s=wd.attendance[i]&&wd.attendance[i][d]||0; if(s===1)ma++; if(s===2)noma++; });
+    let ma=0,noma=0,late=0;
+    wd.dates.forEach(d=>{ const s=wd.attendance[i]&&wd.attendance[i][d]||0; if(isMa(s))ma++; if(s===ST_LATE)late++; if(s===2)noma++; });
     const tr = document.createElement('tr');
     const recorded=ma+noma;
     const pct=recorded>0?Math.round(ma/recorded*100):null;
@@ -754,7 +758,7 @@ function renderWeek(w){
     } else {
       cells+=`<td style="color:#555">—</td>`;
     }
-    cells+=`<td><span class="badge-ma">${ma}</span></td><td><span class="badge-noma">${noma}</span></td>`;
+    cells+=`<td><span class="badge-ma">${ma}</span>${lateBadge(late)}</td><td><span class="badge-noma">${noma}</span></td>`;
     cells+=`<td style="font-weight:800;color:${pctColor};font-size:14px;white-space:nowrap">${pct!==null?pct+'%':'—'}</td>`;
     cells+=`<td class="no-print"></td>`;
     tr.innerHTML=cells;
@@ -767,7 +771,7 @@ function renderWeek(w){
     tab.classList.toggle('has-data', wd.dates.length>0);
     // คำนวณ % รวมสัปดาห์นี้เพื่อแสดงบน tab
     let tMa=0,tRec=0;
-    students.forEach((_,i)=>{ if(hiddenStudents.has(i)) return; wd.dates.forEach(d=>{ const s=wd.attendance[i]?.[d]||0; if(s===1)tMa++; if(s===1||s===2)tRec++; }); });
+    students.forEach((_,i)=>{ if(hiddenStudents.has(i)) return; wd.dates.forEach(d=>{ const s=wd.attendance[i]?.[d]||0; if(isMa(s))tMa++; if(isMa(s)||s===2)tRec++; }); });
     const tPct = tRec>0 ? Math.round(tMa/tRec*100) : null;
     const tColor = tPct===null?'':tPct>=80?'#4caf8a':tPct>=60?'#e8c84a':'#e05555';
     tab.innerHTML = tPct!==null
@@ -782,12 +786,12 @@ function renderWeek(w){
 
   // per-day stats
   const dayStats = wd.dates.map(d=>{
-    let dMa=0, dNoma=0;
-    students.forEach((_,i)=>{ if(hiddenStudents.has(i)) return; const s=wd.attendance[i]?.[d]||0; if(s===1)dMa++; else if(s===2)dNoma++; });
-    return {d, ma:dMa, noma:dNoma, recorded:dMa+dNoma};
+    let dMa=0, dNoma=0, dLate=0;
+    students.forEach((_,i)=>{ if(hiddenStudents.has(i)) return; const s=wd.attendance[i]?.[d]||0; if(isMa(s)){ dMa++; if(s===ST_LATE)dLate++; } else if(s===2)dNoma++; });
+    return {d, ma:dMa, noma:dNoma, late:dLate, recorded:dMa+dNoma};
   });
-  let totalMa=0, totalNoma=0, totalRec=0;
-  dayStats.forEach(ds=>{ totalMa+=ds.ma; totalNoma+=ds.noma; totalRec+=ds.recorded; });
+  let totalMa=0, totalNoma=0, totalRec=0, totalLate=0;
+  dayStats.forEach(ds=>{ totalMa+=ds.ma; totalNoma+=ds.noma; totalRec+=ds.recorded; totalLate+=ds.late; });
   const pct = totalRec>0 ? Math.round(totalMa/totalRec*100) : null;
   const pctColor = pct===null?'#a89060':pct>=80?'#4caf8a':pct>=60?'#e8c84a':'#e05555';
 
@@ -808,6 +812,7 @@ function renderWeek(w){
       <span class="week-stat-pct" style="color:${pctColor}">${pct!==null?pct+'%':'—'}</span>
       <div class="week-stat-chips">
         <span class="stat-chip" style="color:#4caf8a">✓ มา ${totalMa} ครั้ง</span>
+        ${totalLate?`<span class="stat-chip" style="color:#ffd600">✓ ในนี้มาสาย ${totalLate} ครั้ง</span>`:''}
         <span class="stat-chip" style="color:#e05555">✗ ไม่มา ${totalNoma} ครั้ง</span>
         <span class="stat-chip" style="color:#a89060">📅 ${wd.dates.length} วัน</span>
       </div>
@@ -817,14 +822,20 @@ function renderWeek(w){
   </div>`;
 }
 
+// สถานะ: 0=ว่าง 1=มา 2=ขาด 3=ลาป่วย 4=ลากิจ 5=มาสาย (นับเป็น "มา" ในทุกสรุป)
+const ST_LATE = 5;
+function isMa(s){ return s===1 || s===ST_LATE; }
+function lateBadge(n){ return n>0 ? `<span class="badge-late" title="มาสาย ${n} ครั้ง (รวมอยู่ในช่องมาแล้ว)">สาย ${n}</span>` : ''; }
+
 function sym(s, ts){
-  if(s===1){
-    if(!ts) return `<span class="check">✓</span>`;
+  if(isMa(s)){
+    const mk = s===ST_LATE ? 'late' : 'check', pre = s===ST_LATE ? 'มาสาย — ' : '';
+    if(!ts) return `<span class="${mk}" title="${s===ST_LATE?'มาสาย':'มา'}">✓</span>`;
     const isFace = ts[0]==='f';
     const raw = (ts[0]==='f'||ts[0]==='m') ? ts.slice(1) : ts;
     const cls = isFace ? 'ts-face' : 'ts-manual';
-    const tip = (isFace ? '🤖 สแกนหน้า ' : '✋ กดมือครู ') + raw;
-    return `<span class="check" title="${tip}">✓</span><span class="ts-label ${cls}" title="${tip}">${raw.slice(0,5)}</span>`;
+    const tip = pre + (isFace ? '🤖 สแกนหน้า ' : '✋ กดมือครู ') + raw;
+    return `<span class="${mk}" title="${tip}">✓</span><span class="ts-label ${cls}" title="${tip}">${raw.slice(0,5)}</span>`;
   }
   if(s===2) return `<span class="cross">✗</span>`;
   if(s===3) return `<span class="sick" title="🤒 ลาป่วย">🤒</span>`;
@@ -848,10 +859,11 @@ function editTime(e, w, i, d){
   if(!wd.attendance[i]) wd.attendance[i]={};
   if(!wd.timestamps) wd.timestamps={};
   if(!wd.timestamps[i]) wd.timestamps[i]={};
-  wd.attendance[i][d] = 1;
+  const st = wd.attendance[i][d]===ST_LATE ? ST_LATE : 1; // แก้เวลาแล้วต้องไม่ลบสถานะมาสาย
+  wd.attendance[i][d] = st;
   wd.timestamps[i][d] = `m${h}:${m}:00`;
   renderWeek(w);
-  saveAttendanceCell(w, i, d, 1, `m${h}:${m}:00`); // PATCH เฉพาะ cell ✅
+  saveAttendanceCell(w, i, d, st, `m${h}:${m}:00`); // PATCH เฉพาะ cell ✅
   showStatus(`✅ แก้เวลาเป็น ${h}:${m} ให้ ${students[i]} แล้ว`, '#4caf8a');
 }
 
@@ -1031,8 +1043,8 @@ function renderClass(sid) {
       }
       classSeq++;
       const att = cd.attendance[idx] || {};
-      let ma = 0, noma = 0;
-      cd.dates.forEach(d => { if(att[d]===1) ma++; else if(att[d]===2) noma++; });
+      let ma = 0, noma = 0, late = 0;
+      cd.dates.forEach(d => { if(isMa(att[d])){ ma++; if(att[d]===ST_LATE) late++; } else if(att[d]===2) noma++; });
       const recorded = ma + noma;
       const pct = recorded > 0 ? Math.round(ma / recorded * 100) : null;
       const pctColor = pct === null ? '#a89060' : pct >= 80 ? '#4caf8a' : pct >= 60 ? '#e6a817' : '#e05555';
@@ -1043,7 +1055,7 @@ function renderClass(sid) {
         const ts = cd.timestamps?.[idx]?.[d] || '';
         html += '<td class="td-date" onclick="cycleClass(\'' + sid + '\',' + idx + ',\'' + d + '\')" oncontextmenu="showStatusPopup(event,\'class\',\'' + sid + '\',' + idx + ',\'' + d + '\');return false;" style="cursor:pointer">' + classSymbol(s, ts) + '</td>';
       });
-      html += '<td><span class="badge-ma">' + ma + '</span></td>';
+      html += '<td><span class="badge-ma">' + ma + '</span>' + lateBadge(late) + '</td>';
       html += '<td><span class="badge-noma">' + noma + '</span></td>';
       html += '<td style="font-weight:700;color:' + pctColor + ';text-align:center;">' + pctText + '</td>';
       html += '</tr>';
@@ -1104,7 +1116,7 @@ async function exportClassToExcel(sid){
     curDept.students++;
     const att=cd.attendance[idx]||{};
     cd.dates.forEach(d=>{
-      if(att[d]===1){ curDept.ma++; curDept.activeDates.add(d); }
+      if(isMa(att[d])){ curDept.ma++; curDept.activeDates.add(d); }
       else if(att[d]===2){ curDept.noma++; curDept.activeDates.add(d); }
     });
   });
@@ -1189,6 +1201,7 @@ async function exportClassToExcel(sid){
     const dateCells=cd.dates.map(d=>{
       const v=att[d]||0;
       if(v===1){ma++;return'มา';}
+      if(v===ST_LATE){ma++;return'สาย';} // ✓ เหลือง = มาสาย นับเป็นมา
       if(v===2){noma++;return'ขาด';}    // ✗ = ขาด (teacher-recorded absent)
       if(v===3){noma++;return'ลาป่วย';} // 🤒 sick leave
       if(v===4){noma++;return'ลากิจ';} // 📋 personal leave
@@ -1214,7 +1227,8 @@ async function exportClassToExcel(sid){
       const c=r.getCell(4+di);
       c.alignment={horizontal:'center'};
       if(v===1) c.font={color:{argb:'FF4CAF8A'}};
-      else if(v===2) c.font={color:{argb:'FFE8C84A'}};
+      else if(v===ST_LATE) c.font={bold:true,color:{argb:'FFFFD600'}};
+      else if(v===2) c.font={color:{argb:'FFE05555'}};
       else if(!v) c.font={color:{argb:'FF555555'}};
     });
     [nc-2,nc-1].forEach(ci=>{ r.getCell(ci).alignment={horizontal:'center'}; });
@@ -1363,13 +1377,14 @@ async function exportClassToExcel(sid){
 }
 
 function classSymbol(s, ts) {
-  if(s===1){
-    if(!ts) return '<span class="check">✓</span>';
+  if(isMa(s)){
+    const mk = s===ST_LATE ? 'late' : 'check', pre = s===ST_LATE ? 'มาสาย — ' : '';
+    if(!ts) return '<span class="'+mk+'" title="'+(s===ST_LATE?'มาสาย':'มา')+'">✓</span>';
     const isFace = ts[0]==='f';
     const raw = (ts[0]==='f'||ts[0]==='m') ? ts.slice(1) : ts;
     const cls = isFace ? 'ts-face' : 'ts-manual';
-    const tip = (isFace ? '🤖 สแกนหน้า ' : '✋ กดมือครู ') + raw;
-    return '<span class="check" title="'+tip+'">✓</span><span class="ts-label '+cls+'" title="'+tip+'">'+raw.slice(0,5)+'</span>';
+    const tip = pre + (isFace ? '🤖 สแกนหน้า ' : '✋ กดมือครู ') + raw;
+    return '<span class="'+mk+'" title="'+tip+'">✓</span><span class="ts-label '+cls+'" title="'+tip+'">'+raw.slice(0,5)+'</span>';
   }
   if(s===2) return '<span class="cross">✗</span>';
   if(s===3) return '<span class="sick" title="🤒 ลาป่วย">🤒</span>';
@@ -2125,7 +2140,7 @@ function refreshAllTabPct(){
     const tab=document.getElementById(`tab-${w}`); if(!tab) continue;
     if(wd.dates.length===0){ tab.innerHTML=`ส.${w}`; continue; }
     let tMa=0,tRec=0;
-    students.forEach((_,i)=>{ if(hiddenStudents.has(i)) return; wd.dates.forEach(d=>{ const s=wd.attendance[i]?.[d]||0; if(s===1)tMa++; if(s===1||s===2)tRec++; }); });
+    students.forEach((_,i)=>{ if(hiddenStudents.has(i)) return; wd.dates.forEach(d=>{ const s=wd.attendance[i]?.[d]||0; if(isMa(s))tMa++; if(isMa(s)||s===2)tRec++; }); });
     const tPct=tRec>0?Math.round(tMa/tRec*100):null;
     const tColor=tPct===null?'':tPct>=80?'#4caf8a':tPct>=60?'#e8c84a':'#e05555';
     tab.innerHTML=tPct!==null?`ส.${w}<br><span style="font-size:10px;color:${tColor};font-weight:800">${tPct}%</span>`:`ส.${w}`;
@@ -2270,7 +2285,7 @@ function renderLeaderboard(){
         const cd = classData[s.id];
         return cd?.dates?.includes(d) && cd?.attendance?.[i]?.[d]===2;
       });
-      if(att===1){
+      if(isMa(att)){
         ma++;
         const sc = absentAnySubject ? 0 : calcScore(ts);
         pts += sc;
@@ -2283,7 +2298,7 @@ function renderLeaderboard(){
         }
         // ฟอร์ม: g=ก่อนเพลง(20pt), y=เข้าแถวทัน(10pt), r=สาย/ขาด(0pt)
         const score = calcScore(ts);
-        form.push(absentAnySubject?'r': score===0?'r': score===10?'y':'g');
+        form.push(absentAnySubject?'r': att===ST_LATE?'y': score===0?'r': score===10?'y':'g');
       } else if(att===2){ absent++; form.push('r'); }
       else form.push('n');
     });
@@ -2387,7 +2402,7 @@ function renderSummary(){
     for(let w=1;w<=TOTAL_WEEKS;w++){
       const wd=weekData[w];
       let ma=0,noma=0;
-      wd.dates.forEach(d=>{ const s=wd.attendance[i]&&wd.attendance[i][d]||0; if(s===1)ma++; if(s===2)noma++; });
+      wd.dates.forEach(d=>{ const s=wd.attendance[i]&&wd.attendance[i][d]||0; if(isMa(s))ma++; if(s===2)noma++; });
       totalMa+=ma; totalNoma+=noma; totalDays+=(ma+noma);
       if(wd.dates.length===0){
         cells+=`<td style="color:#555">—</td>`;
@@ -2417,7 +2432,7 @@ function exportToExcel() {
     teacher: document.getElementById('inp-teacher')?.value || '',
   };
 
-  const SYM = (s) => s===1?'✓' : s===2?'✗' : '';
+  const SYM = (s) => s===1?'✓' : s===ST_LATE?'✓ สาย' : s===2?'✗' : '';
 
   // ── Sheet 1: สรุปรวม ──
   const sumHeader = ['ลำดับ','ชื่อ – สกุล',
@@ -2431,7 +2446,7 @@ function exportToExcel() {
       const wd=weekData[w]; if(!wd) continue;
       wd.dates.forEach(d=>{
         const v=wd.attendance[idx]?.[d]||0;
-        if(v===1){sMa++;sDays++;}
+        if(isMa(v)){sMa++;sDays++;}
         else if(v===2){sNoma++;sDays++;}
       });
     }
@@ -2441,7 +2456,7 @@ function exportToExcel() {
       const cd=classData[s.id]; let ma=0,noma=0,days=0;
       cd.dates.forEach(d=>{
         const v=cd.attendance[idx]?.[d]||0;
-        if(v===1){ma++;days++;} else if(v===2){noma++;days++;}
+        if(isMa(v)){ma++;days++;} else if(v===2){noma++;days++;}
       });
       const pct=days>0?(ma/days*100).toFixed(1)+'%':'-';
       return [ma,noma,pct];
@@ -2463,7 +2478,7 @@ function exportToExcel() {
       }
       return '/';
     });
-    const ma=cells.filter(c=>c==='✓').length;
+    const ma=cells.filter(c=>c.startsWith('✓')).length;
     const noma=cells.filter(c=>c==='✗').length;
     return [idx+1, name, ...cells, ma, noma];
   });
@@ -2477,7 +2492,7 @@ function exportToExcel() {
     const header=['ลำดับ','ชื่อ – สกุล',...cd.dates,'รวมมา','รวมขาด','% มาเรียน'];
     const rows=students.map((name,idx)=>{
       const cells=cd.dates.map(d=>SYM(cd.attendance[idx]?.[d]||0));
-      const ma=cells.filter(c=>c==='✓').length;
+      const ma=cells.filter(c=>c.startsWith('✓')).length;
       const noma=cells.filter(c=>c==='✗').length;
       const pct=cd.dates.length>0?(ma/cd.dates.length*100).toFixed(1)+'%':'-';
       return [idx+1,name,...cells,ma,noma,pct];
@@ -2528,7 +2543,7 @@ function exportSingleSheet() {
       const wd=weekData[w]; if(!wd) continue;
       wd.dates.forEach(d=>{
         const v=wd.attendance[idx]?.[d]||0;
-        if(v===1){sMa++;sDays++;} else if(v===2){sNoma++;sDays++;}
+        if(isMa(v)){sMa++;sDays++;} else if(v===2){sNoma++;sDays++;}
       });
     }
     const sPct = sDays>0 ? parseFloat((sMa/sDays*100).toFixed(1)) : '-';
@@ -2539,7 +2554,7 @@ function exportSingleSheet() {
       const cd=classData[s.id]; let ma=0,noma=0,days=0;
       cd.dates.forEach(d=>{
         const v=cd.attendance[idx]?.[d]||0;
-        if(v===1){ma++;days++;} else if(v===2){noma++;days++;}
+        if(isMa(v)){ma++;days++;} else if(v===2){noma++;days++;}
       });
       totalMa+=ma; totalNoma+=noma;
       if(days>0){ pctSum+=ma/days*100; pctCount++; }
@@ -2554,7 +2569,7 @@ function exportSingleSheet() {
   rows.push([]); // เว้นบรรทัด
 
   // ── หมายเหตุ ──
-  rows.push(['หมายเหตุ: ✓ = มาเรียน  ✗ = ขาดเรียน  / = ยังไม่บันทึก']);
+  rows.push(['หมายเหตุ: ✓ = มาเรียน (รวมมาสาย)  ✗ = ขาดเรียน  / = ยังไม่บันทึก']);
   rows.push([`ส่งออกเมื่อ: ${new Date().toLocaleString('th-TH')}`]);
 
   const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -3904,7 +3919,7 @@ async function markFaceAttend(idx, date) {
     const cd = classData[faceSubject];
     if(!cd || !cd.dates.includes(date)) { addFaceLog('⚠️ ไม่พบวันที่: ' + date, 'log-dup'); return; }
     if(!cd.attendance[idx]) cd.attendance[idx] = {};
-    if(cd.attendance[idx][date] === 1) {
+    if(isMa(cd.attendance[idx][date])) {
       const existTs = cd.timestamps?.[idx]?.[date] || '';
       addFaceLog('⏭ เช็คแล้ว: ' + students[idx] + (existTs?' ('+existTs+')':''), 'log-dup'); return;
     }
@@ -3930,7 +3945,7 @@ async function markFaceAttend(idx, date) {
     addFaceLog('⚠️ ไม่พบวันที่: ' + date, 'log-dup'); return;
   }
   if(!weekData[faceWeek].attendance[idx]) weekData[faceWeek].attendance[idx] = {};
-  if(weekData[faceWeek].attendance[idx][date] === 1) {
+  if(isMa(weekData[faceWeek].attendance[idx][date])) {
     const existTs = weekData[faceWeek].timestamps?.[idx]?.[date] || '';
     addFaceLog('⏭ เช็คแล้ว: ' + students[idx] + (existTs?' ('+existTs+')':''), 'log-dup'); return;
   }
@@ -4236,7 +4251,7 @@ function handleBarcodeDetected(val, sid){
     if(isGroupHeader(students[idx])) return;
     if(!cd||!today){ addBarcodeLog('⚠️ ยังไม่มีวันที่ในวิชานี้','barcode-log-err'); return; }
     if(!cd.attendance[idx]) cd.attendance[idx]={};
-    if(cd.attendance[idx][today]===1){
+    if(isMa(cd.attendance[idx][today])){
       addBarcodeLog('⏭ เช็คแล้ว: '+students[idx],'barcode-log-dup'); return;
     }
     cd.attendance[idx][today]=1;
@@ -4273,7 +4288,7 @@ function handleBarcodeWeek(val, w){
     if(isGroupHeader(students[idx])) return;
     if(!today){ addBarcodeLog('⚠️ ยังไม่มีวันที่ในสัปดาห์นี้','barcode-log-err'); return; }
     if(!wd.attendance[idx]) wd.attendance[idx]={};
-    if(wd.attendance[idx][today]===1){
+    if(isMa(wd.attendance[idx][today])){
       addBarcodeLog('⏭ เช็คแล้ว: '+students[idx],'barcode-log-dup'); return;
     }
     wd.attendance[idx][today] = 1;
@@ -5123,6 +5138,7 @@ init();
   <div class="pop-row">
     <button class="pop-btn" id="pop-0" onclick="applyStatus(0)" title="ว่าง (ลบออก)">⬜</button>
     <button class="pop-btn" id="pop-1" onclick="applyStatus(1)" title="มา">✅</button>
+    <button class="pop-btn" id="pop-5" onclick="applyStatus(5)" title="มาสาย"><span class="pop-late">✓</span></button>
     <button class="pop-btn" id="pop-2" onclick="applyStatus(2)" title="ขาด">❌</button>
     <button class="pop-btn" id="pop-3" onclick="applyStatus(3)" title="ลาป่วย">🤒</button>
     <button class="pop-btn" id="pop-4" onclick="applyStatus(4)" title="ลากิจ">📋</button>
@@ -5153,13 +5169,13 @@ function showStatusPopup(e, type) {
   } else {
     cur = classData[_popCtx.sid]?.attendance?.[_popCtx.idx]?.[_popCtx.d] || 0;
   }
-  [0,1,2,3,4].forEach(v => {
+  [0,1,2,3,4,5].forEach(v => {
     document.getElementById('pop-'+v).classList.toggle('active-state', v === cur);
   });
   // วาง popup ใกล้ตำแหน่งที่กด
   const pop = document.getElementById('status-popup');
   pop.style.display = 'flex';
-  const pw = 200, ph = 100;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
   const x = Math.min(e.clientX, window.innerWidth  - pw - 8);
   const y = Math.min(e.clientY, window.innerHeight - ph - 8);
   pop.style.left = Math.max(8, x) + 'px';
@@ -5223,7 +5239,7 @@ function applyStatus(val) {
     if(!wd.timestamps) wd.timestamps = {};
     if(!wd.timestamps[ctx.i]) wd.timestamps[ctx.i] = {};
     wd.attendance[ctx.i][ctx.d] = val;
-    if(val === 1 && !wd.timestamps[ctx.i][ctx.d]) {
+    if(isMa(val) && !wd.timestamps[ctx.i][ctx.d]) {
       wd.timestamps[ctx.i][ctx.d] = 'm' + nowHHMM();
     } else if(val === 0) {
       delete wd.timestamps[ctx.i][ctx.d];
