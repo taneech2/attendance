@@ -296,13 +296,12 @@ const COURSES = [{
       {v: 'เรขาคณิตแบบมาตรฐาน 6 เรื่อง', vid: 'Ui5Ee6A1szE', s: 0, e: 281, k: 'v1105'},
       WS.ws2,
     ]},
-    {title: 'หน่วยที่ 3 วัดและสเกตช์ชิ้นงานจริง', items: [WS.ws3]},
-    {title: 'หน่วยที่ 4 ภาพฉายและวีบล็อก', items: [
+    {title: 'หน่วยที่ 3 ภาพฉายและวีบล็อก', items: [
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 1', vid: 'V791blA_bH0', s: 0, e: 206, k: 'v0'},
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 3', vid: 'zLXdAbS_Ojk', s: 0, e: 211, k: 'v206'},
       WS.ws4,
     ]},
-    {title: 'หน่วยที่ 5 ภาพสามมิติ ภาพตัด และฉากยึดงานเชื่อม', items: [
+    {title: 'หน่วยที่ 4 ภาพสามมิติ ภาพตัด และฉากยึดงานเชื่อม', items: [
       {v: 'ขั้นตอนเขียนภาพไอโซเมตริก', s: 599, e: 723},
       {v: 'ขั้นตอนเขียนภาพออบลิค', s: 723, e: 849},
       {v: 'ภาพตัดชนิดต่าง ๆ ISO', vid: 'VrP_dX37AFU', s: 0, e: 266, k: 'v1727'},
@@ -310,12 +309,14 @@ const COURSES = [{
       {v: 'สัญลักษณ์งานเชื่อม ISO 2553', vid: '6l7V8zcEnas', s: 0, e: 213, k: 'v2148'},
       WS.ws5,
     ]},
-    {title: 'หน่วยที่ 6 แบบงานจริงและงานสุดท้าย', items: [
+    {title: 'หน่วยที่ 5 แบบงานจริงและงานสุดท้าย', items: [
       {v: 'การเขียนแบบเกลียว ISO 6410', s: 2361, e: 2528},
       {v: 'แบบประกอบและตารางรายการ', s: 2528, e: 2665},
       {v: 'พิกัดความเผื่อและความหยาบผิว', vid: 'TY-FMokgqZY', s: 0, e: 194, k: 'v2665'},
       WS.final,
     ]},
+    // เดิมเป็นหน่วยที่ 3 — ย้ายมาท้ายสุด 21 ธ.ค. 69 (moved = ห้ามใช้ใบงานนี้เดาว่าขั้นก่อนหน้าทำแล้ว ดู applyRestore)
+    {title: 'หน่วยที่ 6 วัดและสเกตช์ชิ้นงานจริง', items: [Object.assign({moved: true}, WS.ws3)]},
   ],
   quiz: 'drawing-video-quiz.html',
   quizNote: 'แบบทดสอบ 30 ข้อ 40 นาที · ได้ 50% ขึ้นไปรับเกียรติบัตร',
@@ -407,7 +408,9 @@ function applyRestore(j){
     const info = (j.courses || {})[c.id]; if (!info) return;
     const p = prog(c), f = flatten(c), done = new Set(info.done || []), ws = info.ws || {};
     let upto = Number(info.steps) || 0;
-    f.forEach((it, i) => { if (it.ws && ws[it.ws]) upto = Math.max(upto, i); });
+    if (f.filter(it => done.has(keyOf(it))).length >= upto) upto = 0;   // มีรายการขั้นที่ทำแล้วครบ → ไม่ต้องเดาจากจำนวน
+    else if (f.some(it => it.moved && ws[it.ws])) upto--;               // ใบงานที่ย้ายไปท้ายถูกนับรวมในจำนวนขั้นเดิม
+    f.forEach((it, i) => { if (it.ws && ws[it.ws] && !it.moved) upto = Math.max(upto, i); });
     f.forEach((it, i) => {
       const k = keyOf(it), want = done.has(k) || i < upto;
       if (it.ws){
