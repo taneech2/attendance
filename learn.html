@@ -282,7 +282,7 @@ const COURSES = [{
   id: 'drawing-20100-1001',
   title: 'เขียนแบบเทคนิคเบื้องต้น (20100-1001 · ปวช. ช่างเชื่อม ปี 1)',
   desc: 'เรียนจากคลิป แล้วลงมือเขียนแบบจริงตามใบงาน ถ่ายรูปส่งให้ครูตรวจ — เส้นและเครื่องมือ เรขาคณิต สเกตช์ ภาพฉาย ไอโซเมตริก ภาพตัด สัญลักษณ์งานเชื่อม',
-  hours: 'คลิป 47 นาที · ใบงานปฏิบัติ 6 ใบ · แบบทดสอบ 30 ข้อ',
+  hours: 'คลิป 47 นาที + คลิปเขียนจริง 26 นาที · ใบงานปฏิบัติ 6 ใบ · แบบทดสอบ 30 ข้อ',
   thumb: 'https://i.ytimg.com/vi/qBpZ18BqvFg/hqdefault.jpg',
   video: 'qBpZ18BqvFg',
   units: [
@@ -298,7 +298,9 @@ const COURSES = [{
     ]},
     {title: 'หน่วยที่ 3 ภาพฉายและวีบล็อก', items: [
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 1', vid: 'V791blA_bH0', s: 0, e: 206, k: 'v0'},
+      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 1 (ไม้ที เซต ดินสอ)', vid: 'kX2PTW0Bs3k', s: 0, e: 770, opt: 1, wide: 1},
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 3', vid: 'zLXdAbS_Ojk', s: 0, e: 211, k: 'v206'},
+      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 3 (ไม้ที เซต ดินสอ)', vid: 'yGHIs_c2-98', s: 0, e: 769, opt: 1, wide: 1},
       WS.ws4,
     ]},
     {title: 'หน่วยที่ 4 ภาพสามมิติ ภาพตัด และฉากยึดงานเชื่อม', items: [
@@ -406,7 +408,7 @@ function applyRestore(j){
   let total = 0;
   COURSES.forEach(c => {
     const info = (j.courses || {})[c.id]; if (!info) return;
-    const p = prog(c), f = flatten(c), done = new Set(info.done || []), ws = info.ws || {};
+    const p = prog(c), f = flatten(c).filter(x => !x.opt), done = new Set(info.done || []), ws = info.ws || {};
     let upto = Number(info.steps) || 0;
     if (f.filter(it => done.has(keyOf(it))).length >= upto) upto = 0;   // มีรายการขั้นที่ทำแล้วครบ → ไม่ต้องเดาจากจำนวน
     else if (f.some(it => it.moved && ws[it.ws])) upto--;               // ใบงานที่ย้ายไปท้ายถูกนับรวมในจำนวนขั้นเดิม
@@ -448,7 +450,7 @@ async function syncProgress(c){
     const r = await fetch(SUBMIT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
       body: JSON.stringify({action: 'progress', id: profile.id, course: c.id, courseTitle: c.title, fname: profile.fname, lname: profile.lname,
         kind: profile.kind, dept: profile.dept, steps: k.steps, n: k.n, v: k.v, vn: k.vn, ws: k.ws, wn: k.wn,
-        done: flatten(c).filter(x => stepDone(c, x)).map(keyOf)})});
+        done: flatten(c).filter(x => !x.opt && stepDone(c, x)).map(keyOf)})});
     const j = await r.json();
     if (j.ok) store.set(sentKey, sig);
   } catch(e){}
@@ -475,9 +477,11 @@ function wsState(c, it, p){ const x = (p || prog(c))[it.ws]; if (!x || !x.sent) 
 function qDone(c, it, p){ return !it.q || !!((p || prog(c))[keyOf(it)] || {}).quiz; }
 // คลิปที่มีคำถาม: ต้องดูครบ + ตอบถูกทุกข้อ จึงไปต่อได้
 function stepDone(c, it, p){ return it.ws ? wsState(c, it, p) !== 'none' : vDone(c, it, p) && qDone(c, it, p); }
-function unlocked(c, i){ const p = prog(c), f = flatten(c); for (let k = 0; k < i; k++) if (!stepDone(c, f[k], p)) return false; return true; }
+// opt = คลิปดูเพิ่ม: เปิดดูในหน้าเรียนได้ แต่ไม่กั้นขั้นถัดไป ไม่นับเป็นขั้น (คนที่เรียนผ่านไปแล้วไม่ถูกดึงกลับ)
+function canPass(c, it, p){ return !!it.opt || stepDone(c, it, p); }
+function unlocked(c, i){ const p = prog(c), f = flatten(c); for (let k = 0; k < i; k++) if (!canPass(c, f[k], p)) return false; return true; }
 function counts(c){
-  const p = prog(c), f = flatten(c);
+  const p = prog(c), f = flatten(c).filter(x => !x.opt);
   const vids = f.filter(x => !x.ws), wss = f.filter(x => x.ws);
   return {v: vids.filter(x => stepDone(c, x, p)).length, q: vids.some(x => x.q), vn: vids.length, w: wss.filter(x => wsState(c, x, p) === 'pass').length,
           ws: wss.filter(x => wsState(c, x, p) !== 'none').length, wn: wss.length, steps: f.filter(x => stepDone(c, x, p)).length, n: f.length};
@@ -510,7 +514,7 @@ function openCourse(id){
   $('cMeta').textContent = course.hours;
   location.hash = id;
   const p = prog(course);
-  const first = flat.findIndex(it => !stepDone(course, it, p));
+  const first = flat.findIndex(it => !canPass(course, it, p));
   select(first < 0 ? flat.length - 1 : first, false);
   $('courseBox').scrollIntoView({behavior:'smooth'});
   refreshStatus();
@@ -536,7 +540,7 @@ function renderSide(){
       else if (st === 'wait'){ cls = 'wait'; sub = 'ส่งแล้ว รอครูตรวจ'; }
       else if (st === 'redo'){ cls = 'redo'; sub = 'ครูให้แก้ไข ส่งใหม่'; }
     } else {
-      sub = `คลิป ${fmt(it.e - it.s)} นาที` + (it.q ? ` · คำถาม ${it.q.length} ข้อ` : '');
+      sub = `คลิป ${fmt(it.e - it.s)} นาที` + (it.opt ? ' · ดูเพิ่ม ข้ามได้' : '') + (it.q ? ` · คำถาม ${it.q.length} ข้อ` : '');
       if (stepDone(c, it, p)){ cls = 'done'; icon = '✓'; }
       else if (vDone(c, it, p)){ cls = 'wait'; icon = '?'; sub = 'ดูครบแล้ว · ตอบคำถามเพื่อไปต่อ'; }
     }
@@ -565,7 +569,8 @@ function select(i, user){
     $('dlLinks').innerHTML = (it.dl || []).map(([t, u]) => `<a class="btn btn-ghost" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');   // ใบปฏิบัติงานของช่วงนี้
     $('btnNext').classList.toggle('hidden', i >= flat.length - 1);
     const useSlide = !vidOf(it) && it.slides && it.slides.length;
-    $('playerWrap').classList.toggle('wide', !!course.wide);
+    $('playerWrap').classList.toggle('wide', !!(course.wide || it.wide));
+    document.querySelector('.player').classList.toggle('wide', !!(course.wide || it.wide));
     $('playerWrap').classList.toggle('hidden', !!useSlide);
     $('slidePane').classList.toggle('hidden', !useSlide);
     $('btnManual').classList.toggle('hidden', !useSlide && !fellBack);
@@ -601,7 +606,7 @@ function updateWatch(){
   }
   updateTodo(it, need, got);
   $('nowWatch').textContent = vDone(course, it) ? (qDone(course, it) ? '✅ คลิปนี้ผ่านแล้ว' : '✅ ดูครบแล้ว — ตอบคำถามด้านล่างให้ถูกทุกข้อเพื่อไปต่อ')
-    : `ดูแล้ว ${fmt(Math.min(got, need))} / ${fmt(need)} นาที (ต้องดูอย่างน้อย ${Math.round(WATCH_RATIO*100)}% ของคลิป)`;
+    : `ดูแล้ว ${fmt(Math.min(got, need))} / ${fmt(need)} นาที ${it.opt ? '(คลิปดูเพิ่ม ข้ามได้)' : `(ต้องดูอย่างน้อย ${Math.round(WATCH_RATIO*100)}% ของคลิป)`}`;
 }
 let slIdx = 0;
 function renderSlideMode(it){
@@ -791,7 +796,7 @@ let coverOff = false, coverMode = '';
 function primaryAction(){
   const it = flat[cur];
   if (it && it.q && vDone(course, it) && !qDone(course, it)) $('mqPane').scrollIntoView({behavior: 'smooth', block: 'start'});
-  else if (it && stepDone(course, it) && cur < flat.length - 1) nextItem();
+  else if (it && canPass(course, it) && cur < flat.length - 1) nextItem();
 }
 function updateTodo(it, need, got){
   const box = $('todo');
@@ -799,7 +804,8 @@ function updateTodo(it, need, got){
   const v = vDone(course, it), q = qDone(course, it), last = cur >= flat.length - 1;
   box.classList.remove('hidden');
   box.classList.toggle('ok', v && q);
-  box.innerHTML = !v ? `👉 ตอนนี้: ดูคลิปนี้ให้จบ<small>เหลืออีก ${fmt(Math.max(0, need - got))} นาที แล้วจะไปขั้นต่อไปได้ · กดปุ่ม ▶ เล่น ใต้คลิป</small>`
+  box.innerHTML = !v && it.opt ? '✍️ คลิปดูเพิ่ม: เปิดเขียนตามทีละขั้นได้เลย<small>ถ้ายังไม่ดูตอนนี้ กดปุ่ม "ถัดไป →" ข้ามไปก่อนได้</small>'
+    : !v ? `👉 ตอนนี้: ดูคลิปนี้ให้จบ<small>เหลืออีก ${fmt(Math.max(0, need - got))} นาที แล้วจะไปขั้นต่อไปได้ · กดปุ่ม ▶ เล่น ใต้คลิป</small>`
     : !q ? `👉 ตอนนี้: ตอบคำถามด้านล่าง ↓<small>ตอบให้ถูกทุกข้อ แล้วกดปุ่ม "ส่งคำตอบ"</small>`
     : last ? '✅ ผ่านช่วงนี้แล้ว<small>ดูรายการด้านข้างว่ามีขั้นไหนยังไม่เสร็จ</small>'
     : '✅ ผ่านช่วงนี้แล้ว 👉 กดปุ่ม "ถัดไป →" ด้านล่าง';
