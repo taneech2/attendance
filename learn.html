@@ -61,6 +61,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfc7b8;bord
 .cover.idle,.cover.end{background:rgba(13,27,45,.82)}
 .cover.play{background:transparent}
 .cover.pause{background:transparent;justify-content:flex-end;align-items:flex-end;padding:8px}   /* หยุดดูแบบ: ห้ามบังภาพ นักเรียนต้องเห็นเส้นเพื่อเขียนตาม */
+.wspic img{display:block;width:100%;max-width:620px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:#fff}
 .still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1}
 .cover .pz{font-size:11px;font-weight:700;background:rgba(0,0,0,.5);border-radius:99px;padding:2px 8px}
 .cover.off{display:none}
@@ -256,6 +257,16 @@ const WS = {
         subs: ['4.1 สเกตช์ภาพฉายจากหุ่นจำลอง', '4.2 เขียนภาพฉาย 3 ด้านระบบมุมที่ 1', '4.3 เขียนภาพฉาย 3 ด้านระบบมุมที่ 3', '4.4 เขียนแบบภาพฉายวีบล็อกพร้อมกำหนดขนาด'],
         papers: [['กระดาษภาพฉาย (ซ้ายตารางไอโซ ขวาตารางภาพฉาย)', F + 'paper-projection.pdf']],
         examples: [['ตัวอย่างงานครู: ไอโซเมตริก → ภาพฉายมุมที่ 1', F + 'example-projection-1st.jpg', F + 'example-projection-1st.pdf']]},
+  // ใบงานที่ 4 แยกเป็น 4 ช่วง (22 ธ.ค. 69) โจทย์มีเฉพาะภาพสามมิติ สร้างด้วย make_ws4.py · was = คนที่ส่งใบงานที่ 4 แบบเดิมไปแล้วใช้ผลเดิม ไม่ต้องทำซ้ำ
+  ws41: {ws: 'ws4-1', was: 'ws4', title: 'ใบงานที่ 4.1 สเกตช์ภาพฉายจากหุ่นจำลอง', pdf: F + 'ws4-1.pdf', pic: F + 'ws4-1.png',
+        subs: ['แปลงภาพสามมิติฉากยึดรูปตัว L เป็นภาพฉาย 3 ด้าน ระบบมุมที่ 1', 'สเกตช์ด้วยมือเปล่าบนกระดาษตาราง ให้สัดส่วนใกล้เคียงของจริง (ยังไม่ต้องบอกขนาด)'],
+        papers: [['กระดาษภาพฉาย (ซ้ายตารางไอโซ ขวาตารางภาพฉาย)', F + 'paper-projection.pdf']]},
+  ws42: {ws: 'ws4-2', was: 'ws4', title: 'ใบงานที่ 4.2 เขียนภาพฉาย 3 ด้าน ระบบมุมที่ 1', pdf: F + 'ws4-2.pdf', pic: F + 'ws4-2.png',
+        subs: ['แปลงภาพสามมิติบล็อกขั้นบันได เป็นภาพฉาย 3 ด้าน ระบบมุมที่ 1', 'เขียนด้วยไม้ที เซต ดินสอ 2H และ HB บนกระดาษ A4 มาตราส่วน 1:1']},
+  ws43: {ws: 'ws4-3', was: 'ws4', title: 'ใบงานที่ 4.3 เขียนภาพฉาย 3 ด้าน ระบบมุมที่ 3', pdf: F + 'ws4-3.pdf', pic: F + 'ws4-3.png',
+        subs: ['แปลงภาพสามมิติข้อต่อตัวยู เป็นภาพฉาย 3 ด้าน ระบบมุมที่ 3', 'เขียนด้วยไม้ที เซต วงเวียน ดินสอ 2H และ HB บนกระดาษ A4 มาตราส่วน 1:1']},
+  ws44: {ws: 'ws4-4', was: 'ws4', title: 'ใบงานที่ 4.4 เขียนแบบภาพฉายวีบล็อกพร้อมกำหนดขนาด', pdf: F + 'ws4-4.pdf', pic: F + 'ws4-4.png',
+        subs: ['แปลงภาพสามมิติวีบล็อก เป็นภาพฉาย 3 ด้าน ระบบมุมที่ 1 มาตราส่วน 1:1', 'กำหนดขนาดให้ครบ ไม่ซ้ำ และกรอกตารางรายการ']},
   ws5: {ws: 'ws5', title: 'ใบงานที่ 5 ฉากยึดงานเชื่อม', pdf: F + 'ws5.pdf',
         subs: ['5.1 เขียนภาพไอโซเมตริกและภาพออบลีกของฉากยึด', '5.2 เขียนภาพตัดเต็มและภาพตัดครึ่งของฉากยึด', '5.3 เขียนสัญลักษณ์ลงในแบบฉากยึด ตรวจแบบ'],
         papers: [['กระดาษตารางไอโซเมตริก A4', F + 'paper-isometric.pdf'], ['กระดาษภาพฉาย', F + 'paper-projection.pdf']]},
@@ -285,7 +296,7 @@ const COURSES = [{
   id: 'drawing-20100-1001',
   title: 'เขียนแบบเทคนิคเบื้องต้น (20100-1001 · ปวช. ช่างเชื่อม ปี 1)',
   desc: 'เรียนจากคลิป แล้วลงมือเขียนแบบจริงตามใบงาน ถ่ายรูปส่งให้ครูตรวจ — เส้นและเครื่องมือ เรขาคณิต สเกตช์ ภาพฉาย ไอโซเมตริก ภาพตัด สัญลักษณ์งานเชื่อม',
-  hours: 'คลิป 47 นาที + คลิปเขียนจริง 26 นาที · ใบงานปฏิบัติ 6 ใบ · แบบทดสอบ 30 ข้อ',
+  hours: 'คลิป 40 นาที + คลิปเขียนจริง 14 นาที · ใบงานปฏิบัติ 9 ใบ · แบบทดสอบ 30 ข้อ',
   thumb: 'https://i.ytimg.com/vi/qBpZ18BqvFg/hqdefault.jpg',
   video: 'qBpZ18BqvFg',
   units: [
@@ -300,11 +311,25 @@ const COURSES = [{
       WS.ws2,
     ]},
     {title: 'หน่วยที่ 3 ภาพฉายและวีบล็อก', items: [
-      {v: 'แบบฝึกหัดภาพฉาย มุมที่ 1', vid: 'V791blA_bH0', s: 0, e: 206, k: 'v0'},
-      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 1 (ไม้ที เซต ดินสอ)', vid: 'kX2PTW0Bs3k', s: 0, e: 770, opt: 1, wide: 1},
-      {v: 'แบบฝึกหัดภาพฉาย มุมที่ 3', vid: 'zLXdAbS_Ojk', s: 0, e: 211, k: 'v206'},
-      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 3 (ไม้ที เซต ดินสอ)', vid: 'yGHIs_c2-98', s: 0, e: 769, opt: 1, wide: 1},
-      WS.ws4,
+      // 4 ช่วง: วิดีโอ → คำถามทฤษฎี 2 ข้อ → ใบงาน · ชิ้นงานในใบงาน 4.1–4.3 = ชิ้นที่ 1–3 ในคลิป (คำตอบถูก = ตัวแรก)
+      {v: 'วิดีโอ 4.1 ภาพฉายจากหุ่นจำลอง · ฉากยึดรูปตัว L', vid: 'kX2PTW0Bs3k', s: 0, e: 284, k: 'p41', was: 'ws4', wide: 1, q: [
+        ['ภาพฉายมุมที่ 1 วางภาพด้านบนไว้ที่ใด', ['ใต้ภาพด้านหน้า', 'เหนือภาพด้านหน้า', 'ทางซ้ายของภาพด้านหน้า', 'ทางขวาของภาพด้านหน้า']],
+        ['รูที่ถูกบัง มองไม่เห็นเป็นวงกลม เขียนอย่างไร', ['เส้นประสองเส้น กับเส้นศูนย์กลางหนึ่งเส้น', 'เส้นเต็มหนาสองเส้น', 'วงกลมเส้นประ', 'ไม่ต้องเขียน']]]},
+      WS.ws41,
+      {v: 'วิดีโอ 4.2 ภาพฉาย 3 ด้าน มุมที่ 1 · บล็อกขั้นบันได', vid: 'kX2PTW0Bs3k', s: 285, e: 523, k: 'p42', was: 'ws4', wide: 1, q: [
+        ['ภาพฉายมุมที่ 1 ภาพด้านข้างซ้ายวางไว้ที่ใด', ['ทางขวาของภาพด้านหน้า', 'ทางซ้ายของภาพด้านหน้า', 'ใต้ภาพด้านบน', 'เหนือภาพด้านหน้า']],
+        ['ผิวเอียงของบล็อกขั้นบันได เห็นความยาวจริงในภาพใด', ['ภาพด้านหน้า', 'ภาพด้านบน', 'ภาพด้านข้าง', 'ทุกภาพ']]]},
+      WS.ws42,
+      {v: 'วิดีโอ 4.3 ภาพฉาย 3 ด้าน มุมที่ 3 · ข้อต่อตัวยู', vid: 'yGHIs_c2-98', s: 525, e: 769, k: 'p43', was: 'ws4', wide: 1, q: [
+        ['ภาพฉายมุมที่ 3 วางภาพด้านบนไว้ที่ใด', ['เหนือภาพด้านหน้า', 'ใต้ภาพด้านหน้า', 'ทางซ้ายของภาพด้านหน้า', 'ไม่ต้องเขียนภาพด้านบน']],
+        ['สัญลักษณ์ภาพฉายมุมที่ 3 วางอย่างไร', ['วงกลมอยู่ซ้าย กรวยอยู่ขวา', 'กรวยอยู่ซ้าย วงกลมอยู่ขวา', 'วงกลมอยู่บน กรวยอยู่ล่าง', 'วงกลมสองวงซ้อนกัน']]]},
+      WS.ws43,
+      {v: 'วิดีโอ 4.4 การกำหนดขนาดและตารางรายการ', vid: 'kX2PTW0Bs3k', s: 191, e: 284, k: 'p44', was: 'ws4', wide: 1, q: [
+        ['เส้นช่วยขนาด เว้นห่างจากขอบรูปเท่าใด', ['1 มิลลิเมตร', '5 มิลลิเมตร', '10 มิลลิเมตร', 'ไม่ต้องเว้น ลากติดขอบรูป']],
+        ['รูขนาดเท่ากัน 2 รู เส้นผ่านศูนย์กลาง 10 บอกขนาดอย่างไร', ['เขียนครั้งเดียวว่า 2×Ø10', 'เขียน Ø10 ทุกรูในทุกภาพ', 'เขียน R10 ครั้งเดียว', 'เขียน Ø20 ครั้งเดียว']]]},
+      WS.ws44,
+      {v: 'หมุนดูภาพสามมิติครบ 3 ชิ้น · มุมที่ 1', vid: 'V791blA_bH0', s: 0, e: 206, k: 'v0', opt: 1},
+      {v: 'หมุนดูภาพสามมิติครบ 3 ชิ้น · มุมที่ 3', vid: 'zLXdAbS_Ojk', s: 0, e: 211, k: 'v206', opt: 1},
     ]},
     {title: 'หน่วยที่ 4 ภาพสามมิติ ภาพตัด และฉากยึดงานเชื่อม', items: [
       {v: 'ขั้นตอนเขียนภาพไอโซเมตริก', s: 599, e: 723},
@@ -413,15 +438,16 @@ function applyRestore(j){
     const info = (j.courses || {})[c.id]; if (!info) return;
     const p = prog(c), f = flatten(c).filter(x => !x.opt), done = new Set(info.done || []), ws = info.ws || {};
     let upto = Number(info.steps) || 0;
-    if (f.filter(it => done.has(keyOf(it))).length >= upto) upto = 0;   // มีรายการขั้นที่ทำแล้วครบ → ไม่ต้องเดาจากจำนวน
+    if (done.size) upto = 0;   // มีรายการขั้นที่ทำแล้ว → ใช้รายการนั้น ไม่ต้องเดาจากจำนวน (ลำดับขั้นในหลักสูตรอาจเปลี่ยนไปแล้ว)
     else if (f.some(it => it.moved && ws[it.ws])) upto--;               // ใบงานที่ย้ายไปท้ายถูกนับรวมในจำนวนขั้นเดิม
     f.forEach((it, i) => { if (it.ws && ws[it.ws] && !it.moved) upto = Math.max(upto, i); });
+    f.forEach(it => { const s = it.was && ws[it.was]; if (s) p[it.was] = {sent: s.at, status: s.status, comment: s.comment}; });   // ใบงานเดิมก่อนแยก
     f.forEach((it, i) => {
       const k = keyOf(it), want = done.has(k) || i < upto;
       if (it.ws){
         const s = ws[it.ws];
         if (s) p[k] = {sent: s.at, status: s.status, comment: s.comment};
-        else if (want && !(p[k] && p[k].sent)) p[k] = {sent: Date.now(), status: 'รอตรวจ', comment: ''};
+        else if (want && !wsRec(c, it, p).sent) p[k] = {sent: Date.now(), status: 'รอตรวจ', comment: ''};
       } else if (want && !stepDone(c, it, p)) p[k] = Object.assign({}, p[k], {done: true, quiz: true});
     });
     store.set(progKey(c), p);
@@ -474,10 +500,13 @@ async function syncReg(){
 const keyOf = it => it.ws || it.k || ('v' + (it.vid ? it.vid + '@' : '') + it.s);   // k = คีย์เดิม (ย้ายไปคลิปย่อยแล้วความคืบหน้าไม่หาย)
 const vidOf = it => (it && it.vid) || (course && course.video) || '';
 function flatten(c){ const out = []; c.units.forEach((u, ui) => u.items.forEach(it => out.push(Object.assign({unit: ui}, it)))); return out; }
-function vDone(c, it, p){ const x = (p || prog(c))[keyOf(it)]; return !!(x && (x.done || (x.sec||[]).length >= (it.e - it.s) * WATCH_RATIO)); }
-function wsState(c, it, p){ const x = (p || prog(c))[it.ws]; if (!x || !x.sent) return 'none'; return x.status === 'ผ่าน' ? 'pass' : x.status === 'แก้ไข' ? 'redo' : 'wait'; }
+// was = ใบงานเดิมที่ขั้นนี้แยกออกมา: ส่งใบงานเดิมไปแล้ว → ขั้นนี้ถือว่าทำแล้ว (ใบงานใช้ผลตรวจเดิม)
+const wasSent = (c, it, p) => !!(it.was && ((p || prog(c))[it.was] || {}).sent);
+const wsRec = (c, it, p) => { p = p || prog(c); const x = p[it.ws]; return x && x.sent ? x : wasSent(c, it, p) ? p[it.was] : {}; };
+function vDone(c, it, p){ if (wasSent(c, it, p)) return true; const x = (p || prog(c))[keyOf(it)]; return !!(x && (x.done || (x.sec||[]).length >= (it.e - it.s) * WATCH_RATIO)); }
+function wsState(c, it, p){ const x = wsRec(c, it, p); if (!x.sent) return 'none'; return x.status === 'ผ่าน' ? 'pass' : x.status === 'แก้ไข' ? 'redo' : 'wait'; }
 // ขั้นที่ "ผ่านไปต่อได้": คลิปดูครบ / ใบงานส่งแล้ว (ไม่ต้องรอครูตรวจ)
-function qDone(c, it, p){ return !it.q || !!((p || prog(c))[keyOf(it)] || {}).quiz; }
+function qDone(c, it, p){ return !it.q || wasSent(c, it, p) || !!((p || prog(c))[keyOf(it)] || {}).quiz; }
 // คลิปที่มีคำถาม: ต้องดูครบ + ตอบถูกทุกข้อ จึงไปต่อได้
 function stepDone(c, it, p){ return it.ws ? wsState(c, it, p) !== 'none' : vDone(c, it, p) && qDone(c, it, p); }
 // opt = คลิปดูเพิ่ม: เปิดดูในหน้าเรียนได้ แต่ไม่กั้นขั้นถัดไป ไม่นับเป็นขั้น (คนที่เรียนผ่านไปแล้วไม่ถูกดึงกลับ)
@@ -673,13 +702,14 @@ function checkMq(){
 
 // ── ใบงาน: ดาวน์โหลด ตัวอย่างครู ส่งรูป ──
 function renderWs(it){
-  const p = prog(course), x = p[it.ws] || {}, st = wsState(course, it, p);
+  const p = prog(course), x = wsRec(course, it, p), st = wsState(course, it, p);
   const badge = {none: '', wait: '<span class="badge b-wait">ส่งแล้ว · รอครูตรวจ</span>', pass: '<span class="badge b-pass">✓ ครูตรวจผ่าน</span>', redo: '<span class="badge b-redo">ครูให้แก้ไข</span>'}[st];
   $('wsPane').innerHTML = `
     <h3>✏️ ${esc(it.title)}</h3>
     <div>${badge}${x.sent ? ` <span class="meta">ส่งล่าสุด ${new Date(x.sent).toLocaleString('th-TH')}</span>` : ''}</div>
     ${x.comment ? `<div class="comment">💬 ครู: ${esc(x.comment)}</div>` : ''}
     <p style="margin:10px 0 0"><b>ลงมือทำจริง</b> บนกระดาษตามใบงาน แล้วถ่ายรูปส่งให้ครูตรวจ</p>
+    ${it.pic ? `<a class="wspic" href="${it.pdf}" target="_blank" rel="noopener"><img src="${it.pic}" alt="ภาพสามมิติโจทย์ ${esc(it.title)}"></a>` : ''}
     <ul class="subs">${it.subs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
     <div class="links">
       ${it.pdf ? `<a class="btn btn-navy" href="${it.pdf}" target="_blank" rel="noopener">📄 ใบงาน (PDF)</a>` : ''}
