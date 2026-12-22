@@ -301,9 +301,9 @@ const COURSES = [{
     ]},
     {title: 'หน่วยที่ 3 ภาพฉายและวีบล็อก', items: [
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 1', vid: 'V791blA_bH0', s: 0, e: 206, k: 'v0'},
-      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 1 (ไม้ที เซต ดินสอ)', vid: 'kX2PTW0Bs3k', s: 0, e: 770, opt: 1, wide: 1, still: 769},
+      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 1 (ไม้ที เซต ดินสอ)', vid: 'kX2PTW0Bs3k', s: 0, e: 770, opt: 1, wide: 1},
       {v: 'แบบฝึกหัดภาพฉาย มุมที่ 3', vid: 'zLXdAbS_Ojk', s: 0, e: 211, k: 'v206'},
-      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 3 (ไม้ที เซต ดินสอ)', vid: 'yGHIs_c2-98', s: 0, e: 769, opt: 1, wide: 1, still: 769},
+      {v: '✍️ ดูการเขียนจริงทีละขั้น มุมที่ 3 (ไม้ที เซต ดินสอ)', vid: 'yGHIs_c2-98', s: 0, e: 769, opt: 1, wide: 1},
       WS.ws4,
     ]},
     {title: 'หน่วยที่ 4 ภาพสามมิติ ภาพตัด และฉากยึดงานเชื่อม', items: [
@@ -828,12 +828,22 @@ function setCover(mode){
     : mode === 'end' ? `<div class="big">✅</div><div>ดูจบช่วงนี้แล้ว</div><small>${needQ ? 'แตะเพื่อไปตอบคำถาม ↓' : 'แตะเพื่อไปขั้นถัดไป →'}</small>
        <button class="again" onclick="event.stopPropagation(); replaySeg()">🔁 ดูซ้ำ</button>` : '';
 }
-// ตอนหยุด YouTube ขึ้นปุ่ม ▶ ใหญ่กลางจอ+ชื่อคลิปบังแบบ → คลิปที่มีภาพนิ่ง (still = วินาทีสุดท้าย) เอาภาพของวินาทีนั้นทับแทน
+// ตอนหยุด YouTube ขึ้นปุ่ม ▶ ใหญ่กลางจอ+ชื่อคลิปบังแบบ → เอาภาพนิ่งของวินาทีนั้น (learn-frames/<คีย์>/<วินาที>.webp) ทับแทน
+// STILLS = วินาทีสุดท้ายที่มีภาพของแต่ละคลิป (สร้างภาพใหม่ → แก้ตัวเลขที่นี่) · STILL_JOIN = คลิปรวมที่ต่อจากคลิปย่อย ใช้ภาพของคลิปย่อย
+const STILLS = /*STILLS*/{'0qnC5T9uUXg': 255, '1sop-ugF0Zc': 246, '6l7V8zcEnas': 213, 'BbbFR9FhPGE': 251, 'CuXnqGHje9w': 190, 'GLwb3J1evcs': 235, 'I3v94SPFAPU': 138, 'RiVVVFFLZbc': 247, 'TY-FMokgqZY': 194, 'UPFeYPci57E': 367, 'UUnGnlBibAc': 248, 'Ui5Ee6A1szE': 280, 'V791blA_bH0': 205, 'VrP_dX37AFU': 266, 'Wmi0YG8qF3s': 249, 'YLn5R31hI7k': 182, 'bjUTqNVxITU': 221, 'cJNzdkXEv8g': 207, 'fhCa-3yz1C8': 216, 'hmS0dJ3PU9E': 263, 'hth9k37eJRk': 340, 'k5fhNW3lduI': 232, 'kA1X1_IXq8A': 181, 'kX2PTW0Bs3k': 769, 'm1994': 153, 'm2361': 166, 'm2528': 136, 'm599': 123, 'm723': 125, 'uehB4jIHLbY': 178, 'vgKweWylmqQ': 320, 'yGHIs_c2-98': 769, 'zLXdAbS_Ojk': 211}/*END*/;
+const STILL_JOIN = {qBpZ18BqvFg: [[0, 'V791blA_bH0'], [206, 'zLXdAbS_Ojk'], [417, 'kA1X1_IXq8A'], [599, 'm599'], [723, 'm723'], [848, '0qnC5T9uUXg'],
+  [1104, 'Ui5Ee6A1szE'], [1386, 'hth9k37eJRk'], [1727, 'VrP_dX37AFU'], [1994, 'm1994'], [2148, '6l7V8zcEnas'], [2361, 'm2361'], [2528, 'm2528'], [2665, 'TY-FMokgqZY']]};
+function stillSrc(vid, t){
+  let key = vid, n = Math.floor(t) - 1;   // ภาพที่ n ตัดด้วย ffmpeg fps=1 = ภาพของวินาที n+1 → ใช้ n-1 ให้ได้ภาพ ณ เวลาที่หยุด (ไม่ล้ำหน้า)
+  const j = STILL_JOIN[vid];
+  if (j){ let seg = j[0]; for (const x of j) if (t >= x[0]) seg = x; key = seg[1]; n = Math.floor(t - seg[0]) - 1; }   // จุดเริ่มคลิปย่อยในคลิปรวม วัดจากภาพจริง
+  const max = STILLS[key];
+  return max === undefined ? '' : `learn-frames/${key}/${Math.max(0, Math.min(max, n))}.webp`;
+}
 function showStill(it, on){
   const im = $('still');
-  if (!on || !it || !it.still){ im.classList.add('hidden'); return; }
-  const n = Math.max(0, Math.min(it.still, Math.floor(player.getCurrentTime ? player.getCurrentTime() : 0)));
-  const src = `learn-frames/${it.vid}/${n}.webp`;
+  const src = on && it && player && player.getCurrentTime ? stillSrc(vidOf(it), player.getCurrentTime()) : '';
+  if (!src){ im.classList.add('hidden'); return; }
   if (im.getAttribute('src') !== src){ im.onload = () => im.classList.remove('hidden'); im.src = src; }   // ภาพเดิมค้างไว้จนภาพใหม่โหลดเสร็จ (กรอตอนหยุดไม่กระพริบ)
   else if (im.complete && im.naturalWidth) im.classList.remove('hidden');
 }
