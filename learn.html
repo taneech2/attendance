@@ -869,9 +869,13 @@ async function refreshStatus(){
 
 // ── YouTube: นับวินาทีที่เล่นจริงในช่วงของคลิป (กรอข้ามไม่นับ) ──
 function makePlayer(){
-  if (!course || !course.video) return;
+  if (!course || !course.video || player) return;   // มีเครื่องเล่นแล้ว ห้ามสร้างซ้อน
   const it = flat.find((x, i) => i === cur && !x.ws) || flat.find(x => !x.ws);
-  player = new YT.Player('yt', {videoId: vidOf(it), playerVars: {start: it.s, end: it.e, rel: 0, playsinline: 1, modestbranding: 1, controls: 0, disablekb: 1, iv_load_policy: 3, fs: 0}});
+  player = new YT.Player('yt', {videoId: vidOf(it), playerVars: {start: it.s, end: it.e, rel: 0, playsinline: 1, modestbranding: 1, controls: 0, disablekb: 1, iv_load_policy: 3, fs: 0},
+    events: {onReady: () => {   // กดเปลี่ยนขั้นก่อนเครื่องเล่นพร้อม → เปลี่ยนเป็นคลิปของขั้นปัจจุบัน
+      const now = course && flat[cur];
+      if (now && now !== it && !now.ws && vidOf(now)) player.cueVideoById({videoId: vidOf(now), startSeconds: now.s, endSeconds: now.e});
+    }}});
 }
 window.onYouTubeIframeAPIReady = () => { apiOK = true; if (course && course.video && !player && !flat[cur].ws) makePlayer(); };
 setInterval(() => {
