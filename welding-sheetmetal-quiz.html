@@ -150,7 +150,8 @@ table.rpt tr:hover td{background:#161622}
     <div class="field"><label>ชื่อ (First Name)</label><input id="fname" placeholder="กรอกชื่อ..."></div>
     <div class="field"><label>นามสกุล (Last Name)</label><input id="lname" placeholder="กรอกนามสกุล..."></div>
     <div class="field"><label>สถานศึกษา / หน่วยงาน / จังหวัด</label><input id="dept" placeholder="เช่น วก.บุรีรัมย์ ชย.1 หรือ ประชาชน จ.บุรีรัมย์"></div>
-    <button class="btn-primary" onclick="startExam()">🚀 เริ่มสอบ</button>
+    <button class="btn-primary" id="btnStartExam" onclick="startExam()">🚀 เริ่มสอบ</button>
+    <div id="gateMsg" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#fde68a;font-size:14px;line-height:1.7"></div>
     <button class="btn-ghost" onclick="openReport()">📊 รายงานผลสอบ (สำหรับครู)</button>
   </div>
 </div>
@@ -342,7 +343,37 @@ function certNo(r){ const t = r.submittedAt || Date.now(); const d = new Date(t)
 try { const p = JSON.parse(localStorage.getItem('olcProfile') || 'null');
   if (p) { ['fname','lname','dept'].forEach(k => { const el = document.getElementById(k); if (el && !el.value && p[k]) el.value = p[k]; }); } } catch(e) {}
 
-function startExam(){
+// ─── ด่านก่อนสอบ (เพิ่ม 18 ธ.ค. 69): ต้องเรียนในห้องเรียนออนไลน์ และครูตรวจใบงาน "ผ่าน" ครบทุกใบ ───
+// เช็กจากชีตครู "ห้องเรียนออนไลน์ - ตรวจงาน" ผ่าน Apps Script เดียวกับ learn.html (action=status)
+// ชื่อบนเกียรติบัตรใช้ชื่อที่ลงทะเบียนในห้องเรียนออนไลน์ (แก้ในหน้าสอบไม่ได้)
+const GATE_URL = 'https://script.google.com/macros/s/AKfycbwwLqKx67q-43fusVP27Tq1OBA-9ijO_2tOo_-9wsWKydFYsWtAU-v9kUzMCyl1pN8n/exec';
+const GATE_COURSE = 'wsm-20100-1004';
+const GATE_WS = ['wsm1','wsm2','wsm3','wsm4','wsm5','wsm6'];
+const GATE_LEARN = 'learn.html#wsm-20100-1004';
+let gateProfile = null;
+try { gateProfile = JSON.parse(localStorage.getItem('olcProfile') || 'null'); } catch(e) {}
+if (gateProfile && gateProfile.id) ['fname','lname'].forEach(k => { const el = document.getElementById(k); if (el && gateProfile[k]) { el.value = gateProfile[k]; el.readOnly = true; } });
+function gateShow(html){ const b = document.getElementById('gateMsg'); b.innerHTML = html; b.style.display = 'block'; }
+async function startExam(){
+  const goLearn = `<br><a href="${GATE_LEARN}" style="color:#fbbf24;font-weight:800">🏫 ไปห้องเรียนออนไลน์</a>`;
+  if (!gateProfile || !gateProfile.id){
+    gateShow('🔒 ต้องลงทะเบียนและเรียนในห้องเรียนออนไลน์ก่อน แล้วเข้าสอบจากปุ่มในห้องเรียน' + goLearn); return; }
+  const btn = document.getElementById('btnStartExam'); btn.disabled = true; btn.textContent = '⏳ กำลังตรวจสอบผลใบงาน...';
+  let j = null;
+  try { const r = await fetch(`${GATE_URL}?action=status&id=${encodeURIComponent(gateProfile.id)}&course=${encodeURIComponent(GATE_COURSE)}`); j = await r.json(); } catch(e) {}
+  btn.disabled = false; btn.textContent = '🚀 เริ่มสอบ';
+  if (!j || !j.ok){ gateShow('⚠️ ตรวจสอบผลใบงานไม่ได้ (เน็ตหรือระบบขัดข้อง) กรุณาลองใหม่อีกครั้ง'); return; }
+  const tasks = j.tasks || {};
+  const left = GATE_WS.filter(t => !(tasks[t] && tasks[t].status === 'ผ่าน'));
+  if (left.length){
+    gateShow(`🔒 ยังสอบไม่ได้ ครูตรวจใบงานผ่านแล้ว ${GATE_WS.length - left.length}/${GATE_WS.length} ใบ<br>ใบที่ยังไม่ผ่าน: ${left.map(t => 'ใบงานที่ ' + t.replace('wsm','')).join(', ')}` + goLearn); return; }
+  document.getElementById('fname').value = gateProfile.fname || document.getElementById('fname').value;
+  document.getElementById('lname').value = gateProfile.lname || document.getElementById('lname').value;
+  document.getElementById('gateMsg').style.display = 'none';
+  startExamNow();
+}
+
+function startExamNow(){
   const fname = document.getElementById('fname').value.trim();
   const lname = document.getElementById('lname').value.trim();
   const dept = document.getElementById('dept').value.trim();
