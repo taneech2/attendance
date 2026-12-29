@@ -3596,6 +3596,7 @@ function closeFaceModal() {
   // re-render หลังปิด modal
   if(faceSubject) { renderClass(faceSubject); faceSubject = ''; }
   else if(faceWeek > 0) renderWeek(faceWeek);
+  resetPhotoAttend();
   // reset กลับไปขั้นตอนที่ 1 สำหรับครั้งถัดไป
   document.getElementById('face-step-date').style.display = 'block';
   document.getElementById('face-step-scan').style.display = 'none';
@@ -3770,17 +3771,20 @@ function addFaceLog(msg, cls) {
   if(log.children.length > 20) log.lastChild.remove();
 }
 
+async function loadFaceModels() {
+  if(faceModelsLoaded) return;
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+    faceapi.nets.faceLandmark68TinyNet.loadFromUri(FACE_MODEL_URL),
+    faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL),
+  ]);
+  faceModelsLoaded = true;
+}
+
 async function initFaceSystem() {
   setFaceStatus('⏳ โหลด AI model (ครั้งแรกอาจนาน 10-20 วิ)...');
   try {
-    if(!faceModelsLoaded) {
-      await Promise.all([
-        faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
-        faceapi.nets.faceLandmark68TinyNet.loadFromUri(FACE_MODEL_URL),
-        faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL),
-      ]);
-      faceModelsLoaded = true;
-    }
+    await loadFaceModels();
     setFaceStatus('📷 กำลังเปิดกล้อง...');
     faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: 640, height: 480 } });
     const video = document.getElementById('face-video');
@@ -3891,6 +3895,211 @@ function findBestFaceMatch(descriptor) {
     if(minDist < bestDist) { bestDist = minDist; best = { idx: Number(k), name: students[Number(k)], dist: minDist }; }
   });
   return best;
+}
+
+// ===== เช็คชื่อจากรูปถ่าย =====
+// ประมวลผลในเครื่องครูทั้งหมด รูปไม่ถูกอัปโหลด และไม่บันทึกจนกว่าครูกดยืนยัน
+const PHOTO_SURE = 0.45;   // ใกล้กว่านี้ = ติ๊กให้ (เกณฑ์เดียวกับกล้องสด)
+const PHOTO_MAYBE = 0.55;  // ระหว่างนี้ = เสนอชื่อ แต่ให้ครูติ๊กเอง
+const PHOTO_MARGIN = 0.04; // คนที่ใกล้เป็นอันดับ 2 ห่างไม่ถึงนี้ = ไม่แน่ใจ
+let photoAtt = null;       // { date, faces:[{crop, idx, dist, sure}] }
+let photoAttRun = 0;       // กันผลของรอบเก่ามาทับรอบใหม่
+
+function resetPhotoAttend() {
+  photoAttRun++; photoAtt = null;
+  document.getElementById('face-step-photo').style.display = 'none';
+  document.getElementById('photo-att-imgs').innerHTML = '';
+  document.getElementById('photo-att-rows').innerHTML = '';
+}
+
+function photoAttRecord() {
+  return faceSubject ? classData[faceSubject] : weekData[faceWeek];
+}
+
+function startPhotoAttend() {
+  const st = document.getElementById('face-step-status');
+  if(!document.getElementById('sel-att-date').value) { st.textContent = '⚠️ กรุณาเลือกหรือเพิ่มวันที่ก่อน'; return; }
+  if(!photoCandidates().some(i => faceDescriptors[i]?.length)) { st.textContent = '⚠️ ห้องนี้ยังไม่มีใครลงทะเบียนใบหน้า'; return; }
+  document.getElementById('inp-photo-attend').click();
+}
+
+function photoCandidates() {
+  return students.map((_, i) => i).filter(i => !isGroupHeader(students[i]) && !hiddenStudents.has(i));
+}
+
+async function photoToCanvas(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return c;
+}
+
+// จับคู่แบบ 1 คนต่อ 1 หน้าในรูปเดียวกัน เริ่มจากคู่ที่ใกล้ที่สุด
+function matchPhotoFaces(descs) {
+  const cand = photoCandidates().filter(i => faceDescriptors[i]?.length);
+  const pairs = [], ranked = [];
+  descs.forEach((d, f) => {
+    const r = cand.map(i => ({ f, i, dist: Math.min(...faceDescriptors[i].map(x => faceapi.euclideanDistance(d, x))) }))
+                  .sort((a, b) => a.dist - b.dist);
+    ranked[f] = r;
+    pairs.push(...r.filter(x => x.dist < PHOTO_MAYBE));
+  });
+  pairs.sort((a, b) => a.dist - b.dist);
+  const out = descs.map(() => ({ idx: -1, dist: null, sure: false })), used = new Set();
+  pairs.forEach(p => {
+    if(out[p.f].idx >= 0 || used.has(p.i)) return;
+    used.add(p.i);
+    const rival = ranked[p.f].find(x => x.i !== p.i);
+    const clear = !rival || rival.dist - p.dist >= PHOTO_MARGIN;
+    out[p.f] = { idx: p.i, dist: p.dist, sure: p.dist < PHOTO_SURE && clear };
+  });
+  return out;
+}
+
+function samePhotoFace(a, b) {
+  const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 && w * h > 0.4 * Math.min(a.width * a.height, b.width * b.height);
+}
+
+async function runPhotoAttend(fileList) {
+  const files = Array.from(fileList || []);
+  if(!files.length) return;
+  const date = document.getElementById('sel-att-date').value;
+  resetPhotoAttend();
+  const run = photoAttRun;
+  const el = id => document.getElementById(id);
+  el('face-step-date').style.display = 'none';
+  el('face-step-photo').style.display = 'block';
+  el('photo-att-header').textContent = '🖼️ เช็คชื่อจากรูป วันที่: ' + date;
+  el('btn-photo-save').style.display = 'none';
+  el('photo-att-status').textContent = '⏳ โหลด AI model (ครั้งแรกอาจนาน 10-20 วิ)...';
+  const faces = [], failed = [];
+  try {
+    await loadFaceModels();
+  } catch(e) {
+    if(run === photoAttRun) el('photo-att-status').textContent = '❌ โหลด AI model ไม่สำเร็จ: ' + e.message;
+    return;
+  }
+  for(let n = 0; n < files.length; n++) {
+    if(run !== photoAttRun) return;
+    el('photo-att-status').textContent = `⏳ กำลังหาใบหน้า รูปที่ ${n + 1}/${files.length}...`;
+    await new Promise(r => setTimeout(r, 30));
+    try {
+      const c = await photoToCanvas(files[n]);
+      // ตรวจ 2 ขนาด: 1024 จับหน้าเล็กในรูปหมู่, 416 จับหน้าใหญ่ใกล้กล้อง แล้วตัดหน้าซ้ำออก
+      const res = [];
+      for(const inputSize of [1024, 416]) {
+        const found = await faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize, scoreThreshold: 0.5 }))
+          .withFaceLandmarks(true).withFaceDescriptors();
+        found.forEach(r => { if(!res.some(q => samePhotoFace(q.detection.box, r.detection.box))) res.push(r); });
+      }
+      if(run !== photoAttRun) return;
+      res.sort((a, b) => a.detection.box.x - b.detection.box.x);
+      const m = matchPhotoFaces(res.map(r => r.descriptor));
+      const start = faces.length;
+      res.forEach((r, i) => {
+        const b = r.detection.box, t = document.createElement('canvas');
+        t.width = t.height = 72;
+        const side = Math.max(b.width, b.height) * 1.3;
+        t.getContext('2d').drawImage(c, b.x + b.width / 2 - side / 2, b.y + b.height / 2 - side / 2, side, side, 0, 0, 72, 72);
+        faces.push({ crop: t.toDataURL('image/jpeg', 0.8), ...m[i] });
+      });
+      const ctx = c.getContext('2d'), u = c.width / 600;
+      res.forEach((r, i) => {
+        const b = r.detection.box;
+        ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 2 * u; ctx.strokeRect(b.x, b.y, b.width, b.height);
+        ctx.font = `700 ${16 * u}px Sarabun`; ctx.fillStyle = '#000';
+        ctx.fillRect(b.x, b.y - 20 * u, 26 * u, 20 * u);
+        ctx.fillStyle = '#ffd54a'; ctx.fillText(start + i + 1, b.x + 4 * u, b.y - 4 * u);
+      });
+      c.style.cssText = 'width:100%;border-radius:8px;margin-bottom:8px;display:block';
+      el('photo-att-imgs').appendChild(c);
+    } catch(e) { failed.push(files[n].name); }
+  }
+  if(run !== photoAttRun) return;
+  // คนเดียวกันอยู่หลายรูป — ให้ติ๊กเฉพาะหน้าที่ชัดที่สุด
+  const bestOf = {};
+  faces.forEach(f => { if(f.idx >= 0 && (!bestOf[f.idx] || f.dist < bestOf[f.idx].dist)) bestOf[f.idx] = f; });
+  faces.forEach(f => { if(f.idx >= 0 && bestOf[f.idx] !== f) f.sure = false; });
+  photoAtt = { date, faces };
+  renderPhotoRows();
+  const sure = faces.filter(f => f.sure).length;
+  el('photo-att-status').textContent =
+    (faces.length ? `พบ ${faces.length} ใบหน้า · มั่นใจ ${sure} · ให้ครูดู ${faces.length - sure} — ตรวจชื่อก่อนกดบันทึก` : '❌ ไม่พบใบหน้าในรูป ลองรูปที่เห็นหน้าชัดกว่านี้')
+    + (failed.length ? ` · เปิดไม่ได้: ${failed.join(', ')}` : '');
+  el('btn-photo-save').style.display = faces.length ? '' : 'none';
+}
+
+function renderPhotoRows() {
+  const box = document.getElementById('photo-att-rows');
+  box.innerHTML = '';
+  const cand = photoCandidates(), rec = photoAttRecord();
+  photoAtt.faces.forEach((f, n) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff1a;color:#d4c4a0;font-size:14px';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox'; chk.style.cssText = 'width:22px;height:22px;flex-shrink:0';
+    chk.setAttribute('aria-label', 'บันทึกใบหน้าที่ ' + (n + 1));
+    const no = document.createElement('b'); no.textContent = n + 1;
+    const img = document.createElement('img');
+    img.src = f.crop; img.alt = ''; img.style.cssText = 'width:48px;height:48px;border-radius:6px;flex-shrink:0';
+    const sel = document.createElement('select');
+    sel.style.cssText = 'flex:1;min-width:0;background:#0d1530;border:1px solid #c9a84c55;color:#d4c4a0;padding:8px;border-radius:6px;font-family:Sarabun,sans-serif;font-size:14px';
+    sel.setAttribute('aria-label', 'ชื่อของใบหน้าที่ ' + (n + 1));
+    sel.add(new Option('— ไม่รู้จัก / ไม่บันทึก —', '-1'));
+    cand.forEach(i => sel.add(new Option(students[i], i)));
+    sel.value = String(f.idx);
+    const note = document.createElement('span');
+    note.style.cssText = 'font-size:12px;width:76px;flex-shrink:0;text-align:right';
+    const show = () => {
+      const old = f.idx >= 0 ? rec?.attendance?.[f.idx]?.[photoAtt.date] : 0;
+      if(f.idx < 0) { note.textContent = 'ไม่รู้จัก'; note.style.color = '#90a4ae'; }
+      else if(isMa(old)) { note.textContent = 'เช็คแล้ว'; note.style.color = '#90a4ae'; }
+      else if(old) { note.textContent = 'มีสถานะเดิม'; note.style.color = '#e67e22'; }
+      else if(f.manual) { note.textContent = 'ครูเลือก'; note.style.color = '#4caf8a'; }
+      else { note.textContent = f.sure ? 'มั่นใจ' : 'ไม่แน่ใจ'; note.style.color = f.sure ? '#4caf8a' : '#e67e22'; }
+      chk.disabled = f.idx < 0 || isMa(old);
+      return old;
+    };
+    f.pick = !show() && f.sure;
+    chk.checked = f.pick;
+    chk.onchange = () => { f.pick = chk.checked; };
+    sel.onchange = () => { f.idx = Number(sel.value); f.manual = true; const old = show(); f.pick = f.idx >= 0 && !old; chk.checked = f.pick; };
+    row.append(chk, no, img, sel, note);
+    box.appendChild(row);
+  });
+}
+
+async function savePhotoAttend() {
+  if(!photoAtt) return;
+  const { date, faces } = photoAtt, rec = photoAttRecord(), st = document.getElementById('photo-att-status');
+  if(!rec || !rec.dates.includes(date)) { st.textContent = '⚠️ ไม่พบวันที่: ' + date; return; }
+  const ids = [...new Set(faces.filter(f => f.pick && f.idx >= 0).map(f => f.idx))]
+    .filter(i => !isMa(rec.attendance[i]?.[date]));
+  if(!ids.length) { st.textContent = '⚠️ ยังไม่ได้ติ๊กใคร'; return; }
+  const btn = document.getElementById('btn-photo-save');
+  btn.disabled = true;
+  if(!rec.timestamps) rec.timestamps = {};
+  ids.forEach(i => {
+    if(!rec.attendance[i]) rec.attendance[i] = {};
+    rec.attendance[i][date] = 1;
+    if(!rec.timestamps[i]) rec.timestamps[i] = {};
+    rec.timestamps[i][date] = 'f' + nowHHMM();
+  });
+  const sid = faceSubject;
+  st.textContent = '⏳ กำลังบันทึก...';
+  await saveToFirebase();
+  if(sid && MERGE_SOURCES.length) ids.forEach(i => writeBackToSource(students[i], sid, date, 1, rec.timestamps[i][date]).catch(() => {}));
+  btn.disabled = false;
+  if(!photoAtt) return; // ครูปิดหน้าต่างไประหว่างบันทึก
+  if(sid) renderClass(sid); else renderWeek(faceWeek);
+  renderPhotoRows();
+  playPing();
+  st.textContent = `✅ เช็คชื่อแล้ว ${ids.length} คน: ${ids.map(i => students[i]).join(', ')}`;
 }
 
 // ===== SWITCH CAMERA =====
@@ -5040,8 +5249,20 @@ init();
         <button class="btn" style="padding:10px 16px;white-space:nowrap;" onclick="addFaceDate()">+ เพิ่ม</button>
       </div>
       <button class="btn-confirm-scan" onclick="confirmFaceDate()">📷 เปิดกล้องสแกนใบหน้า</button>
+      <button class="btn-confirm-scan" style="margin-top:8px" onclick="startPhotoAttend()">🖼️ เช็คชื่อจากรูปถ่าย</button>
+      <input id="inp-photo-attend" type="file" accept="image/*" multiple style="display:none" onchange="runPhotoAttend(this.files);this.value=''">
       <button class="btn-register-secondary" onclick="startFaceRegister()">📋 ลงทะเบียนใบหน้านักเรียน</button>
       <div id="face-step-status" style="text-align:center;padding:10px 0 0;font-size:13px;color:#e67e22;min-height:28px;"></div>
+    </div>
+
+    <!-- เช็คชื่อจากรูปถ่าย: ตรวจผลก่อนบันทึก -->
+    <div id="face-step-photo" style="display:none">
+      <div id="photo-att-header" class="face-scan-header"></div>
+      <div id="photo-att-status" class="face-status"></div>
+      <div id="photo-att-imgs"></div>
+      <div id="photo-att-rows"></div>
+      <button id="btn-photo-save" class="btn-confirm-scan" style="margin-top:10px" onclick="savePhotoAttend()">✅ บันทึกเช็คชื่อ</button>
+      <button class="btn-register-secondary" onclick="document.getElementById('inp-photo-attend').click()">🖼️ เลือกรูปใหม่</button>
     </div>
 
     <!-- ขั้นตอนที่ 2: สแกน -->
