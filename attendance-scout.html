@@ -568,6 +568,9 @@ body.hide-names .student-chip span{color:transparent!important;background:#1e2d4
   </div>
 </div>
 
+<script src="firebase-config.js"></script>
+<script src="myatt-shared.js"></script>
+<script src="auth-gate.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -2726,7 +2729,6 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== PIN / LOCK =====
-const MASTER_PIN = 'BRiC2569'; // ← Admin เปลี่ยนได้ ห้ามบอกครู
 let pinUnlocked = false;
 let classPin = '1234';
 
@@ -2744,10 +2746,20 @@ function toggleLock(){
     pinUnlocked=false; updateLockBtn(); showStatus('🔒 ล็อกแล้ว','#c9a84c');
     return;
   }
-  const entered = prompt('ใส่ PIN อาจารย์เพื่อปลดล็อก:');
+  const entered = prompt('ใส่ PIN อาจารย์เพื่อปลดล็อก:' + PIN_HINT);
   if(!entered) return;
-  if(entered===classPin || entered===MASTER_PIN){ pinUnlocked=true; updateLockBtn(); showStatus('🔓 ปลดล็อกแล้ว','#4caf8a'); }
-  else { showStatus('❌ PIN ไม่ถูกต้อง','#c0392b'); }
+  checkPin(entered);
+}
+// ลืม PIN: ยืนยันตัวด้วยบัญชี Google ของครูแทนรหัสกลางที่เคยฝังในโค้ด
+const PIN_HINT = AUTH.enabled ? '\n(ลืม PIN ให้พิมพ์ 0)' : '';
+function checkPin(entered){
+  if(entered===classPin){ pinUnlocked=true; updateLockBtn(); showStatus('🔓 ปลดล็อกแล้ว','#4caf8a'); return true; }
+  if(AUTH.enabled && entered==='0'){
+    AUTH.reauth().then(ok => { if(ok){ pinUnlocked=true; updateLockBtn(); showStatus('🔓 ปลดล็อกแล้ว กดแม่กุญแจเพื่อตั้ง PIN ใหม่','#4caf8a'); } });
+    return false;
+  }
+  showStatus('❌ PIN ไม่ถูกต้อง','#c0392b');
+  return false;
 }
 function updateLockBtn(){
   const btn=document.getElementById('lock-btn');
@@ -2776,10 +2788,8 @@ function togglePrivacy(){
 
 function requireUnlock(){
   if(pinUnlocked) return true;
-  const entered = prompt('ใส่ PIN อาจารย์เพื่อแก้ไขข้อมูล');
-  if(entered===classPin || entered===MASTER_PIN){ pinUnlocked=true; updateLockBtn(); showStatus('🔓 ปลดล็อกแล้ว','#4caf8a'); return true; }
-  if(entered!==null) showStatus('❌ PIN ไม่ถูกต้อง','#c0392b');
-  return false;
+  const entered = prompt('ใส่ PIN อาจารย์เพื่อแก้ไขข้อมูล' + PIN_HINT);
+  return entered!==null && checkPin(entered);
 }
 
 // ===== FIREBASE =====
@@ -4797,6 +4807,7 @@ async function captureDescriptor() {
 }
 
 async function init(){
+  await AUTH.ready(DB_URL); // ยังไม่ล็อกอิน = ไม่โหลดและไม่บันทึกอะไร
   await loadFromFirebase(false);
   // กวาดล้างจุดและวันที่ซ้ำซ้อนในเครื่องอัตโนมัติทุกครั้งที่เปิดเว็บ
   let needsSave = false;

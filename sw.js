@@ -1,4 +1,4 @@
-const CACHE = 'attendance-v23'; // ← bump version → ล้าง cache เก่าทุกเครื่องอัตโนมัติ
+const CACHE = 'attendance-v24'; // ← bump version → ล้าง cache เก่าทุกเครื่องอัตโนมัติ
 const PRECACHE = [
   './index.html',
   './home.html',
@@ -30,6 +30,9 @@ self.addEventListener('fetch', e => {
 
   // ข้าม Firebase, CDN, Fonts — ให้ไปตรงๆ ไม่ cache
   if (url.hostname.includes('firebaseio.com') ||
+      url.hostname.includes('firebasedatabase.app') || // ข้อมูลนักเรียน + token ห้ามเก็บลง cache
+      url.hostname.includes('googleapis.com') ||
+      url.hostname.includes('www.gstatic.com') ||
       url.hostname.includes('justadudewhohacks') ||
       url.hostname.includes('jsdelivr.net') ||
       url.hostname.includes('fonts.googleapis.com') ||

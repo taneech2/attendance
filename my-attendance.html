@@ -161,6 +161,7 @@ table.ov{width:100%;border-collapse:collapse;min-width:720px;font-size:13.5px;}
 <!-- DETAIL SHEET -->
 <div id="detail" onclick="if(event.target===this)closeDetail()"><div class="sheet" id="sheet"></div></div>
 
+<script src="myatt-shared.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 //  ตั้งค่าห้องเรียน (ตารางเรียน 2/2569) — เพิ่มห้องใหม่ที่นี่
@@ -237,7 +238,7 @@ function asObj(v){ // Firebase แปลง key ตัวเลขเป็น a
 }
 async function getJSON(path){
   const r = await fetch(FB + path + '.json', {cache:'no-store'});
-  if(!r.ok) throw new Error('HTTP ' + r.status);
+  if(!r.ok){ const e = new Error('HTTP ' + r.status); e.denied = r.status === 401; throw e; }
   return r.json();
 }
 function parseThaiDate(d){ // "19-ตค-69" → Date
@@ -299,6 +300,14 @@ function flagStats(wd, idx){
 
 // ── ล็อกอิน ─────────────────────────────────────────────────────
 let S = null; // state ของนักเรียนที่ล็อกอิน
+// อ่านสรุปรายคน (ใช้ได้โดยไม่ต้องล็อกอิน และไม่เห็นข้อมูลเพื่อนร่วมห้อง)
+async function findSummary(name, id){
+  const key = await MYATT.key(name, id);
+  const hits = await Promise.all(CLASSES.map(cls => getJSON('myatt/' + cls.db + '/' + key)));
+  const i = hits.findIndex(Boolean);
+  return i < 0 ? null : {cls:CLASSES[i], idx:0, name:hits[i].n, id:normId(id), wd:asObj(hits[i].wd), cd:hits[i].cd || {}};
+}
+// แบบเดิม: ใช้ได้เฉพาะช่วงที่ยังไม่ปิดกฎฐานข้อมูล
 async function findStudent(name, id){
   const nn = normName(name), ni = normId(id);
   for(const cls of CLASSES){
@@ -317,10 +326,14 @@ async function findStudent(name, id){
 async function login(name, id, silent){
   $('btn-go').disabled = true; $('err').textContent = silent ? '' : '⏳ กำลังตรวจสอบ...';
   try{
-    const hit = await findStudent(name, id);
+    const denied = e => { if(e.denied) return null; throw e; };
+    const hit = await findSummary(name, id).catch(denied) || await findStudent(name, id).catch(denied);
     if(!hit){ $('err').textContent = '❌ ไม่พบข้อมูล — ตรวจสอบชื่อ-สกุลและรหัสนักศึกษาอีกครั้ง'; return false; }
-    const [wd, cd] = await Promise.all([getJSON(hit.cls.db + '/weekData'), getJSON(hit.cls.db + '/classData')]);
-    S = {...hit, wd: asObj(wd), cd: cd || {}};
+    if(hit.wd) S = hit;
+    else {
+      const [wd, cd] = await Promise.all([getJSON(hit.cls.db + '/weekData'), getJSON(hit.cls.db + '/classData')]);
+      S = {...hit, wd: asObj(wd), cd: cd || {}};
+    }
     try{ sessionStorage.setItem('myatt', JSON.stringify({name, id})); }catch(e){}
     render();
     $('login').style.display = 'none'; $('app').style.display = 'block'; $('err').textContent = '';

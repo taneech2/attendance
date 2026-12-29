@@ -780,7 +780,8 @@ def git_push():
     all_files = out_files + extra
 
     print("📦  Committing...")
-    subprocess.run(["git", "add"] + all_files + ["attendance.html", "sw.js", "build.py", "CLAUDE.md"], cwd=ROOT, check=True)
+    subprocess.run(["git", "add"] + all_files + ["attendance.html", "sw.js", "build.py", "CLAUDE.md",
+                    "firebase-config.js", "auth-gate.js", "myatt-shared.js", "my-attendance.html"], cwd=ROOT, check=True)
 
     names = "index.html + " + " + ".join(t["out"] for t in TARGETS)
     result = subprocess.run(
